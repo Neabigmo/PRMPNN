@@ -1,0 +1,2 @@
+{"step": 1, "train_nll": 3.937913656234741, "test_accessed": false}
+{"step": 2, "train_nll": 3.348332643508911, "test_accessed": false, "val_nll": 3.107557535171509}

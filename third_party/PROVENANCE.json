@@ -1,0 +1,16 @@
+{
+  "LigandMPNN": {
+    "repository": "https://github.com/dauparas/LigandMPNN",
+    "commit": "26ec57ac976ade5379920dbd43c7f97a91cf82de",
+    "role": "from-scratch protein-side baseline architecture and parser"
+  },
+  "NA-MPNN": {
+    "repository": "https://github.com/baker-laboratory/NA-MPNN",
+    "commit": "9fabc2482092b725e067969fba21297a806b6fda",
+    "role": "from-scratch protein/RNA baseline architecture and parser"
+  },
+  "historical_retrained_assets": {
+    "status": "excluded_by_user_policy",
+    "ids": ["ligandmpnn_retrained_same_data", "na_mpnn_retrained_same_data"]
+  }
+}

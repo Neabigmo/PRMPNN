@@ -1,0 +1,289 @@
+project:
+  name: PRMPNN
+  protocol_version: "systematic-4.1-causal-pair-evidence-balanced"
+  split_version: "cluster_disjoint_v1"
+  test_policy: locked_until_model_and_config_selection
+
+paths:
+  pri_root: /root/autodl-tmp/pri
+  complexes: /root/autodl-tmp/pri/experiments/PRMPNN/data/complexes
+  splits: /root/autodl-tmp/pri/experiments/PRMPNN/data/split/splits.json
+  protein_prior: /root/autodl-tmp/pri/priors/protein/v_48_020.pt
+  rna_prior: /root/autodl-tmp/pri/priors/rna/best.pt
+
+model:
+  name: PRMPNN_directional_conditional_pair_manybody
+  architecture: minimal_bilateral
+  freeze_protein_prior: true
+  freeze_rna_prior: true
+  head_hidden_dim: 64
+  distance_temperature: 4.0
+  # Formal deployment learns and applies residuals only on the audited
+  # identity-neutral safe interface.  Wider propagation happens through the
+  # frozen priors during decoding, not by unconstrained distal residuals.
+  # Safe representative-atom distances are not on the same scale as native
+  # full-atom contact distances. A symmetric 5A cutoff excluded most audited
+  # interface endpoints and made the loss supervise edges that deployment
+  # subsequently discarded. Preserve asymmetric polymer scales.
+  protein_correction_radius_angstrom: 8.0
+  rna_correction_radius_angstrom: 12.0
+  interface_block_fraction_protein: 0.15
+  interface_block_fraction_rna: 0.50
+  # Generated-partner evidence is direction-specific.  These defaults retain
+  # uncertainty for both heads; fixed-partner residues always remain one-hot.
+  # In exact free-running decoding, a committed history token is the actual
+  # argmax symbol fed to the next prior refresh.  ``soft`` would substitute
+  # the current frozen-prior distribution for that generated token, making a
+  # same-history token counterfactual nearly invariant by construction.
+  # Fixed/native partner sites remain one-hot under both modes; this switch
+  # applies only to already-generated design positions.
+  protein_head_partner_mode: one_hot
+  rna_head_partner_mode: one_hot
+  # Both polymers deploy their own categorical value field directly.  Each
+  # independent head is trained to repair prior errors, preserve correct
+  # decisions and remain identity outside its admitted safe-geometry region;
+  # a second scalar gate would change the optimized function at validation.
+  protein_gate_policy: direct
+  # RNA uses the four-class conditional value field as the deployment policy.
+  # The same complete candidate is optimized and evaluated; there is no
+  # separately trained binary gate that can discard class-wise action value
+  # or change the function between delta training and formal validation.
+  # Protein retains its independently validated continuous policy.
+  rna_gate_policy: direct
+  # Keep frozen-prior logits as the base/gate signal, but do not expose their
+  # target-side candidate log-prob/margin features to the interface heads.
+  use_target_prior_features: true
+  # Per-logit trust regions for the independent residual heads.  Training
+  # and deployment use this same bounded correction before gate selection.
+  # Protein prior errors on the admitted interface sites commonly require
+  # more than the old 0.75-logit trust region.  With a frozen hard eligibility
+  # gate the correction is spatially contained, so allow a side-specific
+  # boundary-crossing field without changing the smaller RNA scale.
+  protein_max_correction_logit: 2.0
+  # Val margin audit: RNA prior-wrong median is -0.91 and q90 is -2.68;
+  # the former 0.75 bound made 13/49 audited errors unreachable at scale 1
+  # and saturated gradients near the median.  RNA remains independently
+  # bounded, but its 4-class correction can now cross the observed margins.
+  rna_max_correction_logit: 1.50
+  # Detector and corrector are calibrated independently for each polymer.
+  protein_risk_threshold: 0.60
+  rna_risk_threshold: 0.60
+  protein_correction_scale: 1.50
+  rna_correction_scale: 1.00
+  max_learned_correction_scale: 4.00
+  risk_temperature: 0.05
+
+geometry:
+  # The same geometry is used in directional training and joint deployment.
+  # Native full-atom partner context is retained only for explicit ablations.
+  atom_policy: safe_only
+  interface_eval_threshold_angstrom: 5.0
+  candidate_radius_angstrom: 12.0
+  max_neighbors_per_side: 32
+  interface_labels_are_model_inputs: false
+
+training:
+  reset_correction_scale_on_delta: true
+  protein_directional_mask_sampling: {interface_block: 1.0}
+  # Directional pretraining must see the same causal state family used for
+  # checkpoint selection.  Global-only RNA training exposed the complete
+  # target-chain history, while directional validation decoded a local
+  # interface block; the resulting context shift produced confident
+  # right-to-wrong transitions.  Global/joint calibration is a later stage.
+  rna_directional_mask_sampling: {interface_block: 1.0}
+  task_sampling: {protein_only: 0.30, rna_only: 0.30, joint: 0.40}
+  # Shell-completion frequently has no designed residue inside the formal 5A
+  # cross-evidence region and produced deterministic zero-gradient updates.
+  # Train only task families exercised by the complete formal Val plan.
+  mask_sampling: {global: 0.25, contiguous: 0.15, scattered: 0.15, interface_block: 0.45, shell_completion: 0.0}
+  decode_sampling: {interface_first: 0.40, protein_first: 0.10, protein_first_reverse: 0.10, rna_first: 0.10, rna_first_reverse: 0.10, joint_random: 0.10, alternating: 0.05, alternating_reverse: 0.05}
+  single_side_partner_sampling: {geometry_only: 0.50, known_partner: 0.50}
+  # 0%, partial/generated-history, and 100% partner knowledge. Generated
+  # tokens replace native design-site histories in adapter_free_running.
+  joint_partner_sampling: {geometry_only: 0.25, partial_partner: 0.50, known_partner: 0.25}
+  balanced_schedule: true
+  compatibility_curriculum: false
+  objective: bilateral_decision
+  interface_aux_weight: 0.0
+  non_interface_prior_kl_weight: 0.0
+  generated_interface_condition_probability: 0.0
+  # Train on the same generated histories consumed by deployment.  The
+  # adapter must learn to repair its own committed mistakes, not native
+  # teacher-forced prefixes.
+  # Formal run uses the exact per-rank prior refresh.  The cached adapter
+  # path is retained only as a diagnostic speed mode and is not admitted for
+  # the reported checkpoint.
+  autoregressive_free_running: true
+  adapter_free_running: false
+  prior_history: false
+  # The exact generated-history path must retain an explicit compatibility
+  # objective.  Without this, the pair head only received an indirect and
+  # heavily gated CE gradient, which the full Val counterfactual audit showed
+  # was effectively silent.
+  hybrid_autoregressive: true
+  hybrid_auxiliary_weight: 1.0
+  losses:
+    # The frozen single-side models already supply the global token
+    # likelihood. Reapplying CE over every designed residue made the small
+    # corrector relearn the marginal distribution, including sites with no
+    # cross evidence, and overwhelmed the sparse repair gradient. Delta stages
+    # are trained by the evidence-scoped repair/preserve objective below.
+    protein_ce: 0.0
+    rna_ce: 0.0
+    # The directional sampler now guarantees a deployable, prior-wrong causal
+    # edge on every delta update. Restrict compatibility CE to those repair
+    # opportunities; all-edge CE is dominated by already-correct/common-class
+    # contacts and empirically increased margins without fixing top-1 errors.
+    # A target residue can have many contact edges. Asking every edge to
+    # independently classify the complete residue duplicates high-degree
+    # targets and creates contradictory local explanations, while inference
+    # uses the normalized aggregate. Train the deployed node correction
+    # directly instead of the per-edge surrogate.
+    raw_conditioned_pair: 0.0
+    pair_repair_only: true
+    # Learn the partner-conditioned *increment* over the frozen inverse-
+    # folding prior. A doubly-centred interaction table cannot and should not
+    # reconstruct the full 20/4-class marginal distribution by itself; the
+    # previous standalone CE remained at ln(20)/ln(4). The frozen prior is the
+    # declared base measure, while the pair head learns only its conditional
+    # likelihood-ratio correction.
+    pair_standalone_ce: false
+    raw_conditioned_pair_margin: 0.0
+    deployed_pair_margin_weight: 2.0
+    constructed_decoy_ranking: 0.0
+    complex_contrastive: 0.0
+    contact_auxiliary: 0.0
+    interface_priority: 0.0
+    repair_gate_weight: 1.0
+    repair_gate_target: interface_prior_wrong
+    # Gate calibration is a side-specific regularizer.  A shared unit weight
+    # previously dominated the small residual heads and coupled Protein/RNA
+    # error prevalences.  Keep the oracle target explicit but let each side
+    # use its own calibrated strength.
+    protein_repair_gate_weight: 0.25
+    rna_repair_gate_weight: 0.25
+    # Do not batch-balance the rare error label in the formal gate. Balanced
+    # BCE inflated probabilities and produced a 0.45 prior-correct FPR at the
+    # fixed 0.60 deployment threshold. Keep probability calibration explicit
+    # and side-specific; legacy callers without this key retain old behavior.
+    protein_gate_positive_weight: 1.0
+    rna_gate_positive_weight: 1.0
+    # Refinement gate labels are aggregated over all selected sites before
+    # BCE.  ``auto`` balances the sparse helpful-correction positives without
+    # changing the generic teacher-forced gate contract above.
+    protein_refinement_gate_positive_weight: auto
+    rna_refinement_gate_positive_weight: auto
+    protein_repair_gate_target: interface_prior_wrong
+    # The RNA deployment gate decides whether applying the frozen candidate
+    # is beneficial, not merely whether the prior is wrong.  Label only sites
+    # where the candidate actually crosses to the native top-1; otherwise a
+    # prior-error detector necessarily accepts harmful/non-correcting deltas.
+    rna_repair_gate_target: helpful_correction
+    evidence_scope: native_interface
+    # One normalized objective for prior-first refinement: repair native-
+    # interface prior errors, preserve correct interface decisions, learn a
+    # zero candidate off interface, and train a side-specific calibrated risk
+    # probability under the same continuous policy used at inference.
+    target_scoped_acceptance: true
+    # The explicit partner-conditioned categorical field is a primary
+    # predictor, not merely a diagnostic decomposition of the full residual.
+    # Train its node-aggregated deployed logits under the same repair,
+    # preservation and off-interface identity contract.  This prevents the
+    # auxiliary prior/geometry path from fitting the target while ignoring
+    # opposite-polymer identity.
+    # Protein partner selectivity is learned by its rich independent
+    # directional head (frozen-prior structural/decode states, geometry,
+    # chemistry and visible RNA distribution).  The reduced geometry-only
+    # 20x4 table failed causal identification in repeated fixed-history
+    # audits, so do not duplicate its loss on top of the deployed candidate.
+    protein_pair_primary_acceptance_weight: 0.0
+    rna_pair_primary_acceptance_weight: 1.0
+    off_interface_identity_weight: 2.0
+    protein_off_interface_identity_weight: 2.0
+    # Full Val shows the useful RNA candidate still changes prior-correct and
+    # off-interface decisions almost as often as it repairs errors.  Enforce
+    # exact residual identity more strongly on those two explicitly observed
+    # failure classes while retaining the unchanged repair objective.
+    rna_off_interface_identity_weight: 4.0
+    protein_repair_margin: 0.30
+    rna_repair_margin: 0.30
+    protein_preserve_floor: 0.20
+    rna_preserve_floor: 0.20
+    protein_preserve_cap: 1.0
+    rna_preserve_cap: 1.0
+    # Recovery is decided by argmax crossings, not by a small continuous
+    # margin movement.  Give each directional repair head an explicit CE
+    # weight on prior-wrong sites; the legacy shared value remains only as a
+    # fallback for older callers.
+    protein_repair_ce_weight: 1.0
+    rna_repair_ce_weight: 1.0
+    repair_ce_weight: 0.25
+    residual_l2_weight: 0.01
+    protein_preserve_kl_weight: 2.0
+    rna_preserve_kl_weight: 4.0
+    protein_candidate_pairwise_weight: 0.5
+    rna_candidate_pairwise_weight: 1.0
+    rna_candidate_pairwise_margin: 0.30
+    rna_candidate_pairwise_cap: 1.0
+    # Native partner identity must outperform a within-complex permutation
+    # under an otherwise identical causal history.  This is directional: only
+    # the opposite polymer is intervened on, never the target history itself.
+    counterfactual_partner_weight: 1.0
+    counterfactual_partner_margin: 0.10
+    joint_candidate_consistency_weight: 0.10
+  # Exact AR training uses a separate, audited sampling family.  It does not
+  # alter the fixed Val plan; it prevents updates with no cross evidence or
+  # no repair opportunity from being mistaken for useful causal supervision.
+  causal_sampling: true
+  causal_task_sampling: {protein_only: 0.25, rna_only: 0.25, joint: 0.50}
+  causal_mask_sampling: {interface_block: 1.0}
+  causal_decode_sampling: {interface_first: 0.60, protein_first: 0.15, rna_first: 0.15, joint_random: 0.10}
+  causal_require_evidence: true
+  # Preserve both prior-correct and prior-wrong evidence sites.  Requiring a
+  # prior error at sampling time trains a repair-only distribution and leaves
+  # the deployed gate/calibration problem unidentified.
+  causal_require_prior_error: false
+  causal_max_design_tokens: 4096
+  pair_loss_mode: v3_raw_conditioned
+  pair_loss_weight: 0.0
+  contact_loss_weight: 0.0
+  interface_priority_weight: 0.0
+  optimizer: adamw
+  learning_rate: 0.0005
+  head_lr_multiplier: 1.0
+  independent_side_optimizers: true
+  prior_refinement_sites_per_step: 16
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  complex_sampling: {natural: 0.70, hard_interface_train_only: 0.30}
+  early_stopping:
+    metric: val/free_running_recovery_macro
+    mode: max
+    patience: 3
+    min_steps: 100
+    min_delta: 0.001
+
+inference:
+  policy: interface_first
+  prior_then_bilateral_refine: false
+  prior_refinement_sweeps: 1
+  prior_refinement_side_order: [protein, rna]
+  # Full Val-201 causal audit: shell-1 refinement added no stable gain and
+  # caused avoidable RNA non-interface regressions. Complete both frozen-prior
+  # sequences first, then repair only the audited cross-interface (shell 0).
+  prior_refinement_max_shell: 0
+  interface_priority: safe_geometry
+  beam_size: 8
+  candidates_per_site: 4
+  completion_candidates: 4
+  refinement_sweeps: 1
+  pair_weight: 0.0
+  shells: 3
+  oracle_interface_order: ablation_only
+
+evaluation:
+  seeds: [20261190, 20261191, 20261192]
+  metrics: [recovery, ppl, brier, ece]
+  regions: [overall, interface, shell_1, shell_2, shell_3, distal]
+  calibration_export: artifacts/calibration_val.jsonl
+  access_test: false

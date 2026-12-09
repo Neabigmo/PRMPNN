@@ -1,0 +1,213 @@
+project:
+  name: PRMPNN
+  protocol_version: pair-geometry-v1-predeclared-protein-only
+  split_version: cluster_disjoint_v1
+  test_policy: locked_until_model_and_config_selection
+paths:
+  pri_root: /root/autodl-tmp/pri
+  complexes: /root/autodl-tmp/pri/experiments/PRMPNN/data/complexes
+  splits: /root/autodl-tmp/pri/experiments/PRMPNN/data/split/splits.json
+  protein_prior: /root/autodl-tmp/pri/priors/protein/v_48_020.pt
+  rna_prior: /root/autodl-tmp/pri/priors/rna/best.pt
+model:
+  name: PRMPNN_directional_conditional_pair_manybody
+  architecture: minimal_bilateral
+  freeze_protein_prior: true
+  freeze_rna_prior: true
+  head_hidden_dim: 64
+  distance_temperature: 4.0
+  protein_correction_radius_angstrom: 8.0
+  rna_correction_radius_angstrom: 12.0
+  interface_block_fraction_protein: 0.15
+  interface_block_fraction_rna: 0.5
+  protein_head_partner_mode: one_hot
+  rna_head_partner_mode: one_hot
+  protein_gate_policy: direct
+  rna_gate_policy: direct
+  use_target_prior_features: true
+  protein_max_correction_logit: 2.0
+  rna_max_correction_logit: 1.5
+  protein_risk_threshold: 0.6
+  rna_risk_threshold: 0.6
+  protein_correction_scale: 1.5
+  rna_correction_scale: 1.0
+  max_learned_correction_scale: 4.0
+  risk_temperature: 0.05
+  protein_contact_geometry: true
+  protein_contact_table: false
+geometry:
+  atom_policy: safe_only
+  interface_eval_threshold_angstrom: 5.0
+  candidate_radius_angstrom: 12.0
+  max_neighbors_per_side: 32
+  interface_labels_are_model_inputs: false
+training:
+  reset_correction_scale_on_delta: true
+  protein_directional_mask_sampling:
+    interface_block: 1.0
+  rna_directional_mask_sampling:
+    interface_block: 1.0
+  task_sampling:
+    protein_only: 0.3
+    rna_only: 0.3
+    joint: 0.4
+  mask_sampling:
+    global: 0.25
+    contiguous: 0.15
+    scattered: 0.15
+    interface_block: 0.45
+    shell_completion: 0.0
+  decode_sampling:
+    interface_first: 0.4
+    protein_first: 0.1
+    protein_first_reverse: 0.1
+    rna_first: 0.1
+    rna_first_reverse: 0.1
+    joint_random: 0.1
+    alternating: 0.05
+    alternating_reverse: 0.05
+  single_side_partner_sampling:
+    geometry_only: 0.5
+    known_partner: 0.5
+  joint_partner_sampling:
+    geometry_only: 0.25
+    partial_partner: 0.5
+    known_partner: 0.25
+  balanced_schedule: true
+  compatibility_curriculum: false
+  objective: bilateral_decision
+  interface_aux_weight: 0.0
+  non_interface_prior_kl_weight: 0.0
+  generated_interface_condition_probability: 0.0
+  autoregressive_free_running: true
+  adapter_free_running: false
+  prior_history: false
+  hybrid_autoregressive: true
+  hybrid_auxiliary_weight: 1.0
+  losses:
+    protein_ce: 0.0
+    rna_ce: 0.0
+    raw_conditioned_pair: 0.0
+    pair_repair_only: true
+    pair_standalone_ce: false
+    raw_conditioned_pair_margin: 0.0
+    deployed_pair_margin_weight: 2.0
+    constructed_decoy_ranking: 0.0
+    complex_contrastive: 0.0
+    contact_auxiliary: 0.0
+    interface_priority: 0.0
+    repair_gate_weight: 1.0
+    repair_gate_target: interface_prior_wrong
+    protein_repair_gate_weight: 0.25
+    rna_repair_gate_weight: 0.25
+    protein_gate_positive_weight: 1.0
+    rna_gate_positive_weight: 1.0
+    protein_refinement_gate_positive_weight: auto
+    rna_refinement_gate_positive_weight: auto
+    protein_repair_gate_target: interface_prior_wrong
+    rna_repair_gate_target: helpful_correction
+    evidence_scope: native_interface
+    target_scoped_acceptance: true
+    protein_pair_primary_acceptance_weight: 0.5
+    rna_pair_primary_acceptance_weight: 1.0
+    off_interface_identity_weight: 2.0
+    protein_off_interface_identity_weight: 2.0
+    rna_off_interface_identity_weight: 4.0
+    protein_repair_margin: 0.3
+    rna_repair_margin: 0.3
+    protein_preserve_floor: 0.2
+    rna_preserve_floor: 0.2
+    protein_preserve_cap: 1.0
+    rna_preserve_cap: 1.0
+    protein_repair_ce_weight: 1.0
+    rna_repair_ce_weight: 1.0
+    repair_ce_weight: 0.25
+    residual_l2_weight: 0.01
+    protein_preserve_kl_weight: 2.0
+    rna_preserve_kl_weight: 4.0
+    protein_candidate_pairwise_weight: 0.5
+    rna_candidate_pairwise_weight: 1.0
+    rna_candidate_pairwise_margin: 0.3
+    rna_candidate_pairwise_cap: 1.0
+    counterfactual_partner_weight: 0.0
+    counterfactual_partner_margin: 0.1
+    joint_candidate_consistency_weight: 0.1
+    pair_primary_native_partner_supervision: false
+    gate_only: false
+    native_partner_counterfactual_only: false
+  causal_sampling: true
+  causal_task_sampling:
+    protein_only: 0.25
+    rna_only: 0.25
+    joint: 0.5
+  causal_mask_sampling:
+    interface_block: 1.0
+  causal_decode_sampling:
+    interface_first: 0.6
+    protein_first: 0.15
+    rna_first: 0.15
+    joint_random: 0.1
+  causal_require_evidence: true
+  causal_require_prior_error: false
+  causal_max_design_tokens: 4096
+  pair_loss_mode: v3_raw_conditioned
+  pair_loss_weight: 0.0
+  contact_loss_weight: 0.0
+  interface_priority_weight: 0.0
+  optimizer: adamw
+  learning_rate: 0.0005
+  head_lr_multiplier: 1.0
+  independent_side_optimizers: true
+  prior_refinement_sites_per_step: 8
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  complex_sampling:
+    natural: 0.7
+    hard_interface_train_only: 0.3
+  early_stopping:
+    metric: val/free_running_recovery_macro
+    mode: max
+    patience: 3
+    min_steps: 100
+    min_delta: 0.001
+  phase: protein_refine_delta
+  init_checkpoint: /root/autodl-tmp/pri/experiments/PRMPNN/runs/prmpnn_protein_native_consistent_identification_seed20270404/best.pt
+  init_checkpoint_sha256: 16c290c4d57cc6610e1f355b9b07a6f5c9c2bf67151ecce76b83fb535cd0c893
+  prior_refinement_side: protein
+  prior_refinement_stage: delta
+inference:
+  policy: interface_first
+  prior_then_bilateral_refine: true
+  prior_refinement_sweeps: 1
+  prior_refinement_side_order:
+  - protein
+  - rna
+  prior_refinement_max_shell: 0
+  interface_priority: safe_geometry
+  beam_size: 8
+  candidates_per_site: 4
+  completion_candidates: 4
+  refinement_sweeps: 1
+  pair_weight: 0.0
+  shells: 3
+  oracle_interface_order: ablation_only
+  diagnostic_native_partner_side: none
+evaluation:
+  seeds:
+  - 20261190
+  - 20261191
+  - 20261192
+  metrics:
+  - recovery
+  - ppl
+  - brier
+  - ece
+  regions:
+  - overall
+  - interface
+  - shell_1
+  - shell_2
+  - shell_3
+  - distal
+  calibration_export: artifacts/calibration_val.jsonl
+  access_test: false

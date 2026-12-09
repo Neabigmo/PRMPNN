@@ -1,0 +1,123 @@
+project:
+  name: PRMPNN
+  protocol_version: "4.1-fixed-record-independent-directions"
+  split_version: "cluster_disjoint_v1"
+  test_policy: locked_until_model_and_config_selection
+
+paths:
+  pri_root: /root/autodl-tmp/pri
+  complexes: /root/autodl-tmp/pri/experiments/PRMPNN/data/complexes
+  splits: /root/autodl-tmp/pri/experiments/PRMPNN/data/split/splits.json
+  protein_prior: /root/autodl-tmp/pri/priors/protein/v_48_020.pt
+  rna_prior: /root/autodl-tmp/pri/priors/rna/best.pt
+
+model:
+  name: PRMPNN_v3
+  architecture: pairwise_v3
+  freeze_protein_prior: true
+  freeze_rna_prior: true
+  pair_hidden_dim: 192
+  memory_dim: 128
+  adapter_dim: 128
+  interface_block_fraction_protein: 0.10
+  interface_block_fraction_rna: 0.30
+  pair_message_scale: 1.0
+  disable_pair_unary: true
+  local_edge_pooling: mean
+  # Keep all vocabulary logits differentiable.  The previous compatibility
+  # top-k mask made the native token unrecoverable when absent from the prior
+  # shortlist; compatibility is now a soft partner-dependent correction.
+  compatibility_only: false
+  # RNA has a four-way prior with much larger argmax margins than the
+  # twenty-way protein prior; calibrate output amplitude independently.
+  protein_correction_multiplier: 1.0
+  rna_correction_multiplier: 2.0
+
+geometry:
+  atom_policy: safe_only
+  interface_eval_threshold_angstrom: 5.0
+  candidate_radius_angstrom: 12.0
+  max_neighbors_per_side: 32
+  interface_labels_are_model_inputs: false
+
+training:
+  # Equal task exposure prevents the joint branch and RNA CE from silently
+  # dominating a shared optimizer.  Protein/RNA parameters are disjoint.
+  task_sampling: {protein_only: 0.333333, rna_only: 0.333333, joint: 0.333334}
+  mask_sampling: {global: 0.15, contiguous: 0.10, scattered: 0.10, interface_block: 0.30, shell_completion: 0.35}
+  decode_sampling: {interface_first: 0.35, protein_first: 0.08, protein_first_reverse: 0.08, rna_first: 0.08, rna_first_reverse: 0.08, joint_random: 0.13, alternating: 0.10, alternating_reverse: 0.10}
+  single_side_partner_sampling: {geometry_only: 0.5, known_partner: 0.5}
+  protein_only_decode_sampling: {protein_first: 0.4, protein_first_reverse: 0.3, joint_random: 0.3}
+  rna_only_decode_sampling: {rna_first: 0.4, rna_first_reverse: 0.3, joint_random: 0.3}
+  losses:
+    protein_ce: 1.0
+    rna_ce: 1.0
+    raw_conditioned_pair: 0.25
+    # The conditional interaction branch is a repair module: supervise it
+    # only where the frozen single-side prior is currently wrong, so it cannot
+    # trade already-correct RNA/Protein decisions for NLL on the other side.
+    pair_repair_only: true
+    # The first repaired screen isolates the causal directional path.  The
+    # old donor-built contrastive branch was both a throughput bottleneck and
+    # numerically stuck at its margin; it will be reintroduced only after a
+    # cached, matched-negative implementation is audited.
+    constructed_decoy_ranking: 0.0
+    complex_contrastive: 0.0
+    complex_contrastive_margin: 0.50
+    complex_contrastive_prior_mix: 0.50
+    # Contact logits are fixed safe-geometry scores, so contact CE is not a
+    # trainable objective in the repaired architecture.
+    contact_auxiliary: 0.0
+    interface_priority: 0.2
+    decision_repair_only: true
+    protein_decision_margin_weight: 0.10
+    protein_decision_margin: 0.15
+    rna_decision_margin_weight: 0.25
+    rna_decision_margin: 0.35
+    prior_kl_by_shell: {0: 0.0, 1: 0.05, 2: 0.15, 3: 0.30, 4: 0.50}
+  # Shell-completion training must sometimes consume its own predicted
+  # interface tokens; otherwise deployment remains teacher-forced at the
+  # interface boundary.  The schedule is Train-only and is recorded in the
+  # run provenance.
+  generated_interface_condition_schedule: {start: 0.0, end: 0.5}
+  # Use the declared balanced task/mask distributions rather than the old
+  # joint-heavy curriculum.  This affects only Train sampling, never Val.
+  compatibility_curriculum: false
+  balanced_schedule: true
+  optimizer: adamw
+  learning_rate: 0.0001
+  head_lr_multiplier: 2.0
+  independent_side_optimizers: true
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  objective: prior_anchored_overall
+  pair_loss_weight: 1.0
+  pair_loss_mode: v3_raw_conditioned
+  contact_loss_weight: 0.0
+  interface_priority_weight: 0.2
+  complex_sampling: {natural: 0.70, hard_interface_train_only: 0.30}
+  early_stopping:
+    # Select short screens on the weaker side's interface-first free-running
+    # recovery, using the same predicted priority path as formal generation.
+    metric: val/interface_first/recovery_macro
+    mode: min
+    patience: 2
+    min_steps: 100
+    min_delta: 0.002
+
+inference:
+  policy: interface_first
+  interface_priority: safe_geometry
+  beam_size: 16
+  candidates_per_site: 4
+  completion_candidates: 4
+  refinement_sweeps: 0
+  pair_weight: 1.0
+  shells: 3
+  oracle_interface_order: ablation_only
+
+evaluation:
+  seeds: [20261111, 20261112, 20261113]
+  metrics: [recovery, ppl, brier, ece]
+  regions: [overall, interface, shell_1, shell_2, shell_3, distal]
+  access_test: false

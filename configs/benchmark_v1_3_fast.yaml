@@ -1,0 +1,60 @@
+project:
+  name: PRMPNN
+  protocol_version: "1.3-fast"
+  split_version: "cluster_disjoint_v1"
+  test_policy: locked_until_model_and_config_selection
+
+paths:
+  pri_root: /root/autodl-tmp/pri
+  complexes: /root/autodl-tmp/pri/experiments/PRMPNN/data/complexes
+  splits: /root/autodl-tmp/pri/experiments/PRMPNN/data/split/splits.json
+  protein_prior: /root/autodl-tmp/pri/priors/protein/v_48_020.pt
+  rna_prior: /root/autodl-tmp/pri/priors/rna/best.pt
+
+model:
+  name: PRMPNN_v1_3_fast
+  freeze_protein_prior: true
+  freeze_rna_prior: true
+  adapter_dim: 128
+  adapter_layers: 1
+  residual_output_zero_init: true
+  separate_direction_parameters: true
+  gate_uses_message: true
+  gate_init_bias: -2.0
+
+geometry:
+  atom_policy: task_aware_safe_only
+  interface_eval_threshold_angstrom: 5.0
+  candidate_radius_angstrom: 12.0
+  max_neighbors_per_side: 16
+  rbf_bins: 16
+  cache_raw_geometry_only: true
+
+training:
+  task_sampling: {protein_only: 0.333333, rna_only: 0.333333, joint: 0.333334}
+  mask_sampling: {global: 0.333333, contiguous: 0.333333, scattered: 0.333334}
+  complex_sampling: {natural: 0.70, hard_interface_train_only: 0.30}
+  optimizer: adamw
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  objective: prior_anchored_overall
+  interface_aux_weight: 0.10
+  non_interface_prior_kl_weight: 0.20
+  auxiliary_prior_preservation: true
+  auxiliary_pair_ranking: false
+
+evaluation:
+  sides: [protein, rna]
+  regions: [overall, interface, non_interface]
+  metrics: [nll, ppl, recovery, brier, ece]
+  macro_unit: complex
+  report_micro_as_secondary: true
+  candidate_count: validation_locked_before_test
+  temperatures: validation_locked_before_test
+  bootstrap_unit: complex
+
+baseline_policy:
+  active: [proteinmpnn_official, rna_only_mpnn_prior, direct_dual_prior]
+  excluded_user_policy: [ligandmpnn_retrained_same_data, na_mpnn_retrained_same_data]
+  exclusion_reason: previous retrained evaluation protocol is unclear; never use weights, predictions, or metrics

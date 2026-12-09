@@ -1,0 +1,20 @@
+{
+  "seed": 20261110,
+  "counts": {
+    "train": 1641,
+    "val": 205,
+    "test": 205
+  },
+  "component_count": 387,
+  "difficulty_mean": {
+    "train": 8.47492365479252,
+    "val": 6.690685851920186,
+    "test": 6.717923716783189
+  },
+  "protein_cluster": {
+    "min_sequence_identity": 0.3,
+    "coverage": 0.8
+  },
+  "rna_policy": "chain-aware; >=80% edit identity for non-low-complexity chains",
+  "source_membership_count": 2051
+}

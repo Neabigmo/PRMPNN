@@ -1,0 +1,10 @@
+{
+  "seed": 0,
+  "model": "official NA-MPNN architecture",
+  "random_initialization": true,
+  "manifest": "/root/autodl-tmp/pri/experiments/PRMPNN/baselines/common",
+  "test_accessed": false,
+  "canonical_mapping": "payload CA-coordinate chain assignment; all RNA residues retained",
+  "occupancy_cutoff": 0.0,
+  "invalid_pre_fix_runs_excluded": true
+}

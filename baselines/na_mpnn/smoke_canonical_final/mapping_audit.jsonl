@@ -1,0 +1,1 @@
+{"complex_id": "10BE-ASSEMBLY1", "protein_residues": 792, "source_residues_used": 792, "source_unknown_count": 0, "source_sequence_mismatch_count": 0, "assignments": [{"payload_chain": 0, "source_chain": "0", "length": 792, "source_length": 792, "missing_source_residues": 0, "extra_source_residues": 0, "mean_ca_error": 0.0, "max_ca_error": 0.0}]}

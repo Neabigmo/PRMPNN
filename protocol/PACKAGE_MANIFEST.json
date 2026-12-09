@@ -1,0 +1,31 @@
+{
+  "package": "PRMPNN Research Protocol",
+  "version": "1.2",
+  "date": "2026-11-10",
+  "project_state_assumptions": [
+    "2000+ protein-RNA complexes are already prepared",
+    "train/validation/test split already exists and must not be regenerated",
+    "same-split retrained LigandMPNN and NA-MPNN baselines are already completed"
+  ],
+  "files": {
+    "00_MAIN_PROTOCOL.md": "58fdfd5e3ebc61d2197f0b02b32a2250a39b84704582522f63b98fdb34d1f304",
+    "01_EXISTING_SPLIT_AUDIT.md": "c7e6b7b50efdf63c465459ea31625532f19ba57075d55bd9263d43165b7824e9",
+    "02_PRIOR_WRAPPERS_AND_CAUSAL_FLOW.md": "7b700f97a9473b84e1111a1e0000cba77c536d39a924be2cedbcbc264e304bc2",
+    "03_GEOMETRY_FEATURES_AND_LEAKAGE.md": "f8466a848e1af2aad7c1261b6e0155767855ab7e8aef1cd59a2a6d689f0e77aa",
+    "04_TASKS_LOSSES_AND_OPTIMIZATION.md": "8bf3a7c5cec44123c72688600fed86f6f0d77ac6be9092a7bbc79670d217a2b5",
+    "05_DECODING_AND_INFERENCE.md": "91a2f58d2748d9f11dea90913cf6ab7aa6896764a1964528b7480828c65619b2",
+    "06_BASELINE_FAIRNESS_AND_BENCHMARK.md": "cedf192f69ebedd67858a639e1ab105be4399f3c1ab715f0bd1d585a241eca0a",
+    "07_LOGGING_CHECKPOINTS_AND_REPRODUCIBILITY.md": "c7b806836bc9e408ff6b00a2c750584073b0a32035ed350fb522159515fa8674",
+    "08_IMPLEMENTATION_ROADMAP_AND_QA.md": "da98974e6c8e3eafecade0d985da3d57a96fc61718bf985ef78f4276b414d7a6",
+    "09_EXPERIMENT_TEMPLATES.md": "fa4ac44e8868ebe22c7bfc1f907dd010cc65b1d2a464d5898b3e020b14b3f272",
+    "README.md": "ae761d7e848d364e4ba17e962ce888da47e607efcc524d66afee4842a4455f3d",
+    "templates/baseline_registry_template.csv": "e4e9259364cdd4430014f74eb12e008d503fcc30319f51fc0a544fef66da3006",
+    "templates/complex_audit_template.csv": "6d72d39fc464f841bbc12effe7ae9ca0e2253c73c41b4f9b7e8fb34f809456ee",
+    "templates/metrics_long_template.csv": "f4b7dd5d62faa670e5fde43be92bd9134365338ef42bc010161fa1882c8025d9",
+    "templates/model_config_example.yaml": "d9f339b6c41f0f4a3e8d9fde33bdda30b702e91e49d4e08f11500c60d4600ea0",
+    "templates/prediction_record_schema.json": "9765810deef05a3ef5ce6e159f587e07d6d562fbcf7be076aff3b1f16175d925",
+    "templates/run_registry_template.csv": "2787148f5a6bbeb3be383828f3285e02fd414704609460900ab23a5ce4d1a9d1",
+    "templates/task_spec_example.yaml": "f748e4a1993708044502efa756f4c0b3222ea0a8f869ca384ff715fdb0a7207b"
+  },
+  "naming_update": "Unified project and model naming to PRMPNN."
+}

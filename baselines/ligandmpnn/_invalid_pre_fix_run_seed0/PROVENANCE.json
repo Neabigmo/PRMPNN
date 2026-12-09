@@ -1,0 +1,7 @@
+{
+  "seed": 0,
+  "model": "official LigandMPNN architecture",
+  "random_initialization": true,
+  "manifest": "/root/autodl-tmp/pri/experiments/PRMPNN/baselines/common",
+  "test_accessed": false
+}

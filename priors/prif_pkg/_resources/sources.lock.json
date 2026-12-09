@@ -1,0 +1,86 @@
+{
+  "format_version": 1,
+  "inspected_on": "2026-10-18",
+  "access_method": "Official public source/license pages inspected through web access. Selected excerpts copied/adapted, not a complete git clone. No model weights downloaded.",
+  "upstream_commit_policy": "Only report commits actually identified. Null commits denote inspected branch URLs, not a claimed immutable upstream snapshot. Local adapted files are SHA256 pinned.",
+  "vendored_file_sha256": {
+    "prif/vendor/mpnn.py": "cc2eb65888fbffb350a3d5e4b3882aa9bab4b4c1993028ab7f88669b4153a020",
+    "prif/priors/mpnn.py": "f5ab692dd95cf5d81e4b0233f6bf87348c2d2c4057a81d1cb048a9666cbf7f5f",
+    "prif/vendor/potts.py": "0a7ed7b15076cc0a2daa308814a082870131830cf304d2df82a57bf00735ce8a",
+    "prif/vendor/set_transformer.py": "98e9558fe925d0f368eb1d2ef0d8b5a90ce8766be275abf0d42ed2ad28d8fa78"
+  },
+  "sources": [
+    {
+      "name": "ProteinMPNN",
+      "repository": "https://github.com/dauparas/ProteinMPNN",
+      "commit": "8907e6671bfbfc92303b5f79c4b5e6ce47cdef57",
+      "source_url": "https://raw.githubusercontent.com/dauparas/ProteinMPNN/8907e6671bfbfc92303b5f79c4b5e6ce47cdef57/protein_mpnn_utils.py",
+      "license": "MIT",
+      "license_file": "licenses/ProteinMPNN.txt",
+      "reuse": "Copied/adapted core classes, neighbor gathers, features, and decoder arithmetic; preserve names and channel order. Selected-neighbor RBF and sparse causal mask added.",
+      "local_files": [
+        "prif/vendor/mpnn.py",
+        "prif/priors/mpnn.py"
+      ],
+      "indirect_attribution": "Upstream acknowledges jingraham/neurips19-graph-protein-design."
+    },
+    {
+      "name": "NA-MPNN",
+      "repository": "https://github.com/baker-laboratory/NA-MPNN",
+      "commit": "9fabc2482092b725e067969fba21297a806b6fda",
+      "branch": "main",
+      "source_url": "https://raw.githubusercontent.com/baker-laboratory/NA-MPNN/main/inference/model_utils.py",
+      "license": "MIT for the reused model file; other upstream files have BSD-3-Clause",
+      "license_file": "licenses/NA-MPNN.txt",
+      "reuse": "Adapted encode/score/sample interface and decoder arithmetic. V3 also adapts the MIT-licensed O4'-C1'-C2' virtual N_na anchor formula with strict missing-atom masks. Actual user RNA encoder and checkpoint loaded strictly from original external training archive, not replaced.",
+      "local_files": [
+        "prif/priors/mpnn.py",
+        "prif/priors/load.py"
+      ]
+    },
+    {
+      "name": "PottsMPNN",
+      "repository": "https://github.com/KeatingLab/PottsMPNN",
+      "commit": null,
+      "branch": "main",
+      "source_url": "https://raw.githubusercontent.com/KeatingLab/PottsMPNN/main/etab_utils.py",
+      "license": "MIT",
+      "license_file": "licenses/PottsMPNN.txt",
+      "reuse": "Adapted candidate-neighbor torch.gather contraction from positional_potts_energy to edge-only rectangular 20x4 factors. Full square-Potts pipeline not copied.",
+      "local_files": [
+        "prif/vendor/potts.py"
+      ],
+      "indirect_attribution": "etab_utils.py credits KeatingLab/terminator and Li et al., Protein Science 2023, doi:10.1002/pro.4554."
+    },
+    {
+      "name": "Set Transformer",
+      "repository": "https://github.com/juho-lee/set_transformer",
+      "commit": null,
+      "branch": "master",
+      "source_url": "https://raw.githubusercontent.com/juho-lee/set_transformer/master/modules.py",
+      "license": "MIT",
+      "license_file": "licenses/SetTransformer.txt",
+      "reuse": "Copied/adapted MAB/SAB only. Original scaling preserved; optional geometry-only local set branch, equal-degree unpadded groups.",
+      "local_files": [
+        "prif/vendor/set_transformer.py"
+      ]
+    },
+    {
+      "name": "LigandMPNN",
+      "repository": "https://github.com/dauparas/LigandMPNN",
+      "commit": "26ec57ac976ade5379920dbd43c7f97a91cf82de",
+      "source_url": "https://github.com/dauparas/LigandMPNN/blob/main/model_utils.py",
+      "reuse": "Reviewed for geometry/context design only; no source code copied, no binary or model weights included.",
+      "local_files": []
+    },
+    {
+      "name": "geometric-rna-design",
+      "repository": "https://github.com/chaitjo/geometric-rna-design",
+      "commit": "2453b18778a1981ac25f314790e5395f1e9ab218",
+      "source_url": "https://github.com/chaitjo/geometric-rna-design/blob/2453b18778a1981ac25f314790e5395f1e9ab218/src/data/featurizer.py",
+      "license": "MIT",
+      "reuse": "Reviewed masked RNA internal-coordinate design. No source copied; PRIF implements a smaller sequence-neutral pseudo-torsion branch using virtual N_na instead of a base-identity atom.",
+      "local_files": []
+    }
+  ]
+}

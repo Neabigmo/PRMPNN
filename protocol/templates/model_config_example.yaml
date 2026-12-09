@@ -1,0 +1,28 @@
+model:
+  name: PRMPNN_v1
+  protein_prior_checkpoint: PATH_TO_PROTEINMPNN
+  rna_prior_checkpoint: PATH_TO_RNA_ONLY_MPNN
+  freeze_protein_prior: true
+  freeze_rna_prior: true
+  adapter_dim: 128
+  adapter_layers: 1
+  residual_output_zero_init: true
+  use_partner_token_embedding: true
+  use_prior_soft_partner_embedding: false
+geometry:
+  atom_policy: task_aware
+  candidate_radius_angstrom: 12.0
+  max_neighbors_per_side: 16
+  rbf_bins: 16
+  cache_raw_geometry_only: true
+training:
+  optimizer: adamw
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  use_prior_preservation: false
+  use_pair_ranking: false
+data:
+  split_manifest: PATH_TO_EXISTING_SPLIT_MANIFEST
+  split_hash: FILL_REAL_HASH
+  do_not_resplit: true

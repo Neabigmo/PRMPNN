@@ -1,0 +1,64 @@
+project:
+  name: PRMPNN
+  protocol_version: "2.0-pairwise"
+  split_version: "cluster_disjoint_v1"
+  test_policy: locked_until_model_and_config_selection
+
+paths:
+  pri_root: /root/autodl-tmp/pri
+  complexes: /root/autodl-tmp/pri/experiments/PRMPNN/data/complexes
+  splits: /root/autodl-tmp/pri/experiments/PRMPNN/data/split/splits.json
+  protein_prior: /root/autodl-tmp/pri/priors/protein/v_48_020.pt
+  rna_prior: /root/autodl-tmp/pri/priors/rna/best.pt
+
+model:
+  name: PRMPNN_v2_pairwise
+  freeze_protein_prior: true
+  freeze_rna_prior: true
+  adapter_dim: 128
+  candidate_dim: 8
+  hidden_partner_mode: soft_prior
+  pair_factor_mode: full_rank
+  residual_output_zero_init: true
+
+geometry:
+  atom_policy: task_aware_fixed_partner_full
+  interface_eval_threshold_angstrom: 5.0
+  candidate_radius_angstrom: 12.0
+  max_neighbors_per_side: 16
+  rbf_bins: 16
+  cache_raw_geometry_only: true
+
+training:
+  task_sampling: {protein_only: 0.30, rna_only: 0.25, joint: 0.45}
+  mask_sampling: {interface_region: 0.50, global: 0.20, contiguous: 0.15, scattered: 0.15}
+  single_side_partner_sampling: {known_partner: 0.75, geometry_only: 0.25}
+  complex_sampling: {natural: 0.60, hard_interface_train_only: 0.40}
+  optimizer: adamw
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  objective: prior_anchored_overall
+  interface_aux_weight: 0.50
+  non_interface_prior_kl_weight: 0.30
+  pair_loss_weight: 0.50
+  contact_loss_weight: 0.20
+  auxiliary_prior_preservation: true
+  auxiliary_pair_ranking: true
+
+validation_selection:
+  objective: interface_gain_constrained
+  overall_degradation_tolerance: 0.002
+  overall_degradation_penalty: 5.0
+
+evaluation:
+  sides: [protein, rna]
+  regions: [overall, interface, non_interface]
+  metrics: [nll, ppl, recovery, brier, ece]
+  macro_unit: complex
+  report_micro_as_secondary: true
+  bootstrap_unit: complex
+
+baseline_policy:
+  active: [proteinmpnn_official, rna_only_mpnn_prior, direct_dual_prior]
+  excluded_user_policy: [ligandmpnn_retrained_same_data, na_mpnn_retrained_same_data]

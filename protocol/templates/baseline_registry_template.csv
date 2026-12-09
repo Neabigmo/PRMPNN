@@ -1,0 +1,1 @@
+baseline_id,model_name,status,checkpoint_path,checkpoint_sha256,config_path,config_sha256,code_commit,train_manifest_hash,val_manifest_hash,test_manifest_hash,preprocess_version,atom_policy,task_capabilities,seed,best_epoch,selection_metric,prediction_path,test_coverage,notes

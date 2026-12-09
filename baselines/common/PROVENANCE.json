@@ -1,0 +1,12 @@
+{
+  "project": "PRMPNN",
+  "split_manifest": "/root/autodl-tmp/pri/experiments/PRMPNN/data/split/splits.json",
+  "split_manifest_sha256": "d0a2c237a8ab7b1bc515dc7c676657617e76d2ffcd0e6363e2e434c513c0a0e3",
+  "counts": {
+    "train": 1641,
+    "val": 205,
+    "test": 205
+  },
+  "source": "canonical payload provenance source PDB; no historical retrained baseline assets used",
+  "created_by": "prepare_upstream_manifests.py"
+}

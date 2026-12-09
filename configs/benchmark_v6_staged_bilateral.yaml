@@ -1,0 +1,103 @@
+project:
+  name: PRMPNN
+  protocol_version: "6.0-staged-bilateral"
+  split_version: "cluster_disjoint_v1"
+  test_policy: locked_until_model_and_config_selection
+
+paths:
+  pri_root: /root/autodl-tmp/pri
+  complexes: /root/autodl-tmp/pri/experiments/PRMPNN/data/complexes
+  splits: /root/autodl-tmp/pri/experiments/PRMPNN/data/split/splits.json
+  protein_prior: /root/autodl-tmp/pri/priors/protein/v_48_020.pt
+  rna_prior: /root/autodl-tmp/pri/priors/rna/best.pt
+
+model:
+  name: PRMPNN_clean_staged_bilateral
+  architecture: clean_bilateral
+  freeze_protein_prior: true
+  freeze_rna_prior: true
+  pair_hidden_dim: 160
+  distance_temperature: 4.0
+  protein_correction_radius_angstrom: 8.0
+  rna_correction_radius_angstrom: 12.0
+  # Train-only calibration (first 400 strict-split complexes).  The smooth
+  # gate keeps high-confidence prior decisions inside a trust region.
+  protein_prior_margin_threshold: 0.485
+  rna_prior_margin_threshold: 0.542
+  prior_margin_gate_temperature: 0.05
+  interface_block_fraction_protein: 0.15
+  interface_block_fraction_rna: 0.50
+
+geometry:
+  atom_policy: task_aware_fixed_partner_full
+  interface_eval_threshold_angstrom: 5.0
+  candidate_radius_angstrom: 12.0
+  max_neighbors_per_side: 32
+  interface_labels_are_model_inputs: false
+
+training:
+  # Directional phases override task_type but retain the same mask/decode
+  # implementations.  Joint fine-tuning uses these declared distributions.
+  task_sampling: {protein_only: 0.333333, rna_only: 0.333333, joint: 0.333334}
+  mask_sampling: {global: 0.15, contiguous: 0.10, scattered: 0.10, interface_block: 0.30, shell_completion: 0.35}
+  directional_mask_sampling: {interface_block: 0.75, global: 0.25}
+  decode_sampling: {interface_first: 0.35, protein_first: 0.08, protein_first_reverse: 0.08, rna_first: 0.08, rna_first_reverse: 0.08, joint_random: 0.13, alternating: 0.10, alternating_reverse: 0.10}
+  protein_only_decode_sampling: {protein_first: 0.50, protein_first_reverse: 0.50}
+  rna_only_decode_sampling: {rna_first: 0.50, rna_first_reverse: 0.50}
+  single_side_partner_sampling: {geometry_only: 0.5, known_partner: 0.5}
+  balanced_schedule: false
+  compatibility_curriculum: false
+  objective: bilateral_decision
+  losses:
+    protein_ce: 1.0
+    rna_ce: 1.0
+    evidence_scope: native_interface
+    protein_repair_margin: 0.30
+    rna_repair_margin: 0.30
+    protein_preserve_floor: 0.05
+    rna_preserve_floor: 0.05
+    protein_preserve_cap: 2.0
+    rna_preserve_cap: 2.0
+    repair_ce_weight: 0.25
+    repair_gate_weight: 0.5
+    residual_l2_weight: 0.01
+    raw_conditioned_pair: 0.0
+    contact_auxiliary: 0.0
+    interface_priority: 0.0
+    prior_kl_by_shell: {}
+    constructed_decoy_ranking: 0.0
+    complex_contrastive: 0.0
+  pair_loss_weight: 0.0
+  pair_loss_mode: v3_raw_conditioned
+  contact_loss_weight: 0.0
+  interface_priority_weight: 0.0
+  optimizer: adamw
+  learning_rate: 0.001
+  head_lr_multiplier: 1.0
+  independent_side_optimizers: true
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  complex_sampling: {natural: 0.70, hard_interface_train_only: 0.30}
+  early_stopping:
+    metric: val/free_running_recovery_macro
+    mode: min
+    patience: 2
+    min_steps: 100
+    min_delta: 0.005
+
+inference:
+  policy: interface_first
+  interface_priority: safe_geometry
+  beam_size: 16
+  candidates_per_site: 4
+  completion_candidates: 4
+  refinement_sweeps: 1
+  pair_weight: 0.0
+  shells: 3
+  oracle_interface_order: ablation_only
+
+evaluation:
+  seeds: [20261111, 20261112, 20261113]
+  metrics: [recovery, ppl, brier, ece]
+  regions: [overall, interface, shell_1, shell_2, shell_3, distal]
+  access_test: false

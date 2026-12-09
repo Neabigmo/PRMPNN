@@ -1,0 +1,1 @@
+complex_id,pdb_id,assembly_id,protein_chain_ids,rna_chain_ids,split,structure_hash,protein_length,rna_length,interface_P_count,interface_R_count,interface_edge_count,valid_backbone_fraction,modified_RNA_fraction,parse_status,baseline_LigandMPNN_status,baseline_NA_MPNN_status,notes

@@ -1,0 +1,101 @@
+project:
+  name: PRMPNN
+  protocol_version: "9.0-independent-candidate-interaction"
+  split_version: "cluster_disjoint_v1"
+  test_policy: locked_until_model_and_config_selection
+
+paths:
+  pri_root: /root/autodl-tmp/pri
+  complexes: /root/autodl-tmp/pri/experiments/PRMPNN/data/complexes
+  splits: /root/autodl-tmp/pri/experiments/PRMPNN/data/split/splits.json
+  protein_prior: /root/autodl-tmp/pri/priors/protein/v_48_020.pt
+  rna_prior: /root/autodl-tmp/pri/priors/rna/best.pt
+
+model:
+  name: PRMPNN_v9_independent_candidate_interaction
+  architecture: candidate_bilateral_v9
+  freeze_protein_prior: true
+  freeze_rna_prior: true
+  pair_hidden_dim: 192
+  distance_temperature: 4.0
+  protein_correction_radius_angstrom: 8.0
+  rna_correction_radius_angstrom: 12.0
+  interface_block_fraction_protein: 0.15
+  interface_block_fraction_rna: 0.50
+
+geometry:
+  # v9 is formally safe-geometry + causal partner-sequence.  It does not
+  # consume identity-dependent full-atom features at design sites.
+  atom_policy: safe_only
+  interface_eval_threshold_angstrom: 5.0
+  candidate_radius_angstrom: 12.0
+  max_neighbors_per_side: 32
+  interface_labels_are_model_inputs: false
+
+training:
+  task_sampling: {protein_only: 0.25, rna_only: 0.25, joint: 0.50}
+  mask_sampling: {global: 0.15, contiguous: 0.10, scattered: 0.15, interface_block: 0.30, shell_completion: 0.30}
+  decode_sampling: {interface_first: 0.35, protein_first: 0.10, protein_first_reverse: 0.10, rna_first: 0.10, rna_first_reverse: 0.10, joint_random: 0.10, alternating: 0.075, alternating_reverse: 0.075}
+  single_side_partner_sampling: {geometry_only: 0.40, known_partner: 0.60}
+  balanced_schedule: false
+  compatibility_curriculum: false
+  objective: bilateral_decision
+  interface_aux_weight: 0.0
+  non_interface_prior_kl_weight: 0.0
+  generated_interface_condition_probability: 0.0
+  autoregressive_free_running: true
+  hybrid_autoregressive: false
+  free_running_decision_weight: 1.0
+  losses:
+    protein_ce: 1.0
+    rna_ce: 1.0
+    raw_conditioned_pair: 0.0
+    constructed_decoy_ranking: 0.0
+    complex_contrastive: 0.0
+    complex_contrastive_margin: 0.50
+    complex_contrastive_prior_mix: 0.25
+    contact_auxiliary: 0.0
+    interface_priority: 0.0
+    repair_ce_weight: 0.25
+    residual_l2_weight: 0.001
+    repair_gate_weight: 0.0
+    protein_preserve_kl_weight: 0.0
+    rna_preserve_kl_weight: 0.0
+    protein_candidate_pairwise_weight: 1.0
+    rna_candidate_pairwise_weight: 1.0
+    candidate_pairwise_margin: 0.30
+    candidate_pairwise_cap: 0.60
+  pair_loss_mode: v3_raw_conditioned
+  pair_loss_weight: 0.0
+  contact_loss_weight: 0.0
+  interface_priority_weight: 0.0
+  optimizer: adamw
+  learning_rate: 0.0002
+  head_lr_multiplier: 1.0
+  independent_side_optimizers: true
+  weight_decay: 0.0001
+  gradient_clip_norm: 1.0
+  complex_sampling: {natural: 0.70, hard_interface_train_only: 0.30}
+  early_stopping:
+    metric: val/rank_top1_repair_rate
+    mode: max
+    patience: 3
+    min_steps: 75
+    min_delta: 0.001
+
+inference:
+  policy: interface_first
+  interface_priority: safe_geometry
+  beam_size: 8
+  candidates_per_site: 4
+  completion_candidates: 4
+  refinement_sweeps: 1
+  pair_weight: 1.0
+  shells: 3
+  oracle_interface_order: ablation_only
+
+evaluation:
+  seeds: [20261190, 20261191, 20261192]
+  metrics: [recovery, ppl, brier, ece]
+  regions: [overall, interface, shell_1, shell_2, shell_3, distal]
+  access_test: false

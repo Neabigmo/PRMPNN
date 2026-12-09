@@ -1,0 +1,496 @@
+\documentclass[aspectratio=169,fontset=windows,10pt]{ctexbeamer}
+\usepackage{graphicx,booktabs,amsmath,amssymb,mathtools}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{array,colortbl}
+
+% ---------- 现代学术配色与简洁主题 ----------
+\definecolor{navy}{RGB}{15,41,66}
+\definecolor{ink}{RGB}{30,41,59}
+\definecolor{accent}{RGB}{29,111,165}
+\definecolor{teal}{RGB}{13,138,106}
+\definecolor{amber}{RGB}{180,105,14}
+\definecolor{crimson}{RGB}{176,48,36}
+\definecolor{softbg}{RGB}{244,247,250}
+\definecolor{tealbg}{RGB}{236,249,245}
+\definecolor{bluebg}{RGB}{238,246,252}
+\definecolor{rulegray}{RGB}{203,213,225}
+
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=navy,bg=white}
+\setbeamercolor{alerted text}{fg=crimson}
+\setbeamercolor{block title}{fg=navy,bg=bluebg}
+\setbeamercolor{block body}{fg=ink,bg=softbg}
+\setbeamercolor{block title example}{fg=teal!80!black,bg=tealbg}
+\setbeamercolor{block body example}{fg=ink,bg=tealbg!45!white}
+
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\footnotesize,series=\mdseries}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize item}{\small\raisebox{0.12em}{\textcolor{accent}{$\bullet$}}}
+\setbeamertemplate{itemize subitem}{\scriptsize\raisebox{0.12em}{\textcolor{teal}{$\blacktriangleright$}}}
+\setbeamersize{text margin left=7mm,text margin right=7mm}
+
+\setbeamertemplate{frametitle}{%
+  \vspace{2.0mm}%
+  \insertframetitle%
+  \ifx\insertframesubtitle\@empty\else\\[-0.3mm]{\footnotesize\color{gray!85!black}\insertframesubtitle}\fi%
+  \vspace{0.7mm}%
+  \hrule height 0.6pt depth 0pt \relax%
+}
+
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{%
+    \hspace{7mm}{\scriptsize\color{gray}PRMPNN：蛋白--RNA 复合物逆折叠研究汇报}\hfill%
+    {\scriptsize\color{gray}\insertframenumber{} / \inserttotalframenumber}\hspace{7mm}%
+  }%
+  \vspace{1.8mm}%
+}
+
+\setlength{\abovedisplayskip}{3.2pt}
+\setlength{\belowdisplayskip}{3.2pt}
+
+\begin{document}
+
+% ==============================================================================
+% Slide 1: 封面
+% ==============================================================================
+\begin{frame}[plain]
+  \vfill
+  {\color{accent}\rule{0.62\linewidth}{1.6pt}}\\[0.9em]
+  {\LARGE\bfseries\color{navy} PRMPNN：基于冻结单侧先验与跨界面物理适配的}\\[0.35em]
+  {\LARGE\bfseries\color{navy} 蛋白--RNA 复合物双侧逆折叠模型}\\[1.0em]
+  {\normalsize\color{teal!85!black}\bfseries 核心思路：保留海量单链预训练折叠知识，仅以 2.19 万可训参数补齐单侧缺失的跨分子信息}\\[1.2em]
+  \begin{tikzpicture}
+    \node[draw=rulegray,fill=softbg,rounded corners=4pt,inner sep=7pt,text width=0.92\linewidth,font=\small] {
+      \textbf{研究设定概要：}
+      \begin{itemize}\setlength{\itemsep}{2.5pt}
+        \item \textbf{严格身份中性骨架输入：}蛋白质仅输入 4 个主链原子 $\{\mathrm{N, C_\alpha, C, O}\}$（及解析虚拟 $\mathrm{C_\beta^*}$），RNA 仅输入 12 个糖--磷酸骨架重原子，全程不含任何真实侧链或碱基环原子坐标；
+        \item \textbf{统一因果自由生成：}同一模型支持单侧蛋白设计、单侧 RNA 设计与双侧联合序列生成；
+        \item \textbf{严格同源去重评估：}1,641 个训练复合物 / 205 个验证复合物 / \textbf{205 个独立测试复合物（73 个结构家族簇）}。
+      \end{itemize}
+    };
+  \end{tikzpicture}
+  \vfill
+\end{frame}
+
+% ==============================================================================
+% Slide 2: 研究背景与动机
+% ==============================================================================
+\begin{frame}{一、研究背景与核心思路}{为什么不从头训练大模型，而选择``冻结双单侧先验 + 轻量跨界面适配''？}
+  \begin{center}
+    \includegraphics[width=0.82\linewidth]{figures/clean_fig01_motivation.pdf}
+  \end{center}
+  \vspace{-1.5mm}
+  \begin{columns}[T]
+    \column{0.48\linewidth}
+      \scriptsize
+      \textbf{矛盾 1（单侧模型缺失对侧信息）：}ProteinMPNN 与 RNA-MPNN 已在单链结构库上学好主链折叠与茎环几何，但在复合物界面看不见对方分子（例如蛋白侧将带负电的 RNA 结合槽误判为普通亲水表面，大量填入负电残基）。
+    \column{0.48\linewidth}
+      \scriptsize
+      \textbf{矛盾 2（复合物样本稀缺）：}PDB 中高质量蛋白--RNA 复合物仅千余个。若将两百余万参数从零重训，单链折叠与配对能力反而严重退化。因此应\textbf{锁定单侧先验不变，只用极少参数学习跨分子相互作用修正}。
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% Slide 3: 问题形式化与严格无泄漏约束
+% ==============================================================================
+\begin{frame}{一、问题形式化与输入定义}{纯身份中性骨架表示与任意顺序因果自回归建模}
+  \begin{columns}[T]
+    \column{0.49\linewidth}
+      \begin{block}{1. 身份中性主链几何输入 $\mathcal{X} = (\mathcal{X}_P, \mathcal{X}_R)$}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3pt}
+          \item \textbf{蛋白质（长度 $L_P$，词表 $V_P=20$）：}每残基 $i$ 仅提供主链四原子坐标
+          $\mathcal{X}_{P,i} = \{\mathbf{x}_{i,\mathrm{N}}, \mathbf{x}_{i,\mathrm{C_\alpha}}, \mathbf{x}_{i,\mathrm{C}}, \mathbf{x}_{i,\mathrm{O}}\} \subset \mathbb{R}^3$。
+          \item \textbf{RNA（长度 $L_R$，词表 $V_R=4$）：}每核苷酸 $j$ 仅提供 12 个糖--磷酸骨架重原子：
+          $\{\mathrm{P, OP1, OP2, O5', C5', C4'},\allowbreak \mathrm{O4', C3', O3', C2', O2', C1'}\}$。
+          \item \textbf{为什么无身份泄漏：}20 种氨基酸具有相同主链原子，4 种核糖核苷酸（A/C/G/U）具有完全相同的糖--磷酸骨架；模型无法通过侧链体积或嘌呤/嘧啶环大小窥探真实序列。
+        \end{itemize}
+      \end{block}
+
+    \column{0.48\linewidth}
+      \begin{exampleblock}{2. 统一多任务自回归分解与因果可见集}
+        \footnotesize
+        将复合物位点划分为\textbf{已知固定位点集} $\mathcal{F} = \mathcal{F}_P \cup \mathcal{F}_R$ 与\textbf{待设计位点集} $\mathcal{D} = \mathcal{D}_P \cup \mathcal{D}_R$（总数 $T = |\mathcal{D}|$）：
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{单侧设计：}$\mathcal{D} = \mathcal{D}_P$（固定 RNA 设计蛋白）或 $\mathcal{D} = \mathcal{D}_R$（固定蛋白设计 RNA）；
+          \item \textbf{双侧联合设计（joint）：}$\mathcal{D}_P \neq \emptyset$ 且 $\mathcal{D}_R \neq \emptyset$。
+        \end{itemize}
+        给定解码排列步序 $\mathrm{rank}: \mathcal{D} \to \{0,1,\dots,T-1\}$，在第 $r$ 步预测位点 $u_r$ 时，严格限制可见序列集合为：
+        \[
+          \mathcal{V}(r) = \mathcal{F} \;\cup\; \bigl\{\, v \in \mathcal{D} \;\big|\; \mathrm{rank}(v) < r \,\bigr\}
+        \]
+        联合条件分布分解为逐步因果乘积：
+        \[
+          P(\mathbf{s}_{\mathcal{D}} \mid \mathcal{X}, \mathbf{s}_{\mathcal{F}}) = \prod_{r=0}^{T-1} P\bigl(s_{u_r} \mid \mathcal{X},\, \mathbf{s}_{\mathcal{V}(r)}\bigr)
+        \]
+      \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% Slide 4: 架构总览图
+% ==============================================================================
+\begin{frame}{二、PRMPNN 模型架构总览}{从中性骨架输入到最终序列分布的四步计算流程}
+  \begin{center}
+    \includegraphics[width=0.95\linewidth]{figures/clean_fig02_pipeline.pdf}
+  \end{center}
+\end{frame}
+
+% ==============================================================================
+% Slide 5: 架构环节 1 —— 局部正交坐标系与不变几何算子
+% ==============================================================================
+\begin{frame}{二、架构详解（步骤 1）：局部刚体正交标架与几何不变算子}{保证模型对复合物整体三维平移与旋转严格不变（SE(3) Invariance）}
+  \begin{columns}[T]
+    \column{0.49\linewidth}
+      \begin{block}{1. 虚拟 $\mathrm{C_\beta^*}$ 与蛋白局部正交基 $(\mathbf{o}_i^P, \mathbf{R}_i^P)$}
+        \scriptsize
+        对蛋白残基 $i$，由主链三个键向量解析确定身份中性的虚拟侧链起点 $\mathbf{x}_{i,\mathrm{C_\beta^*}}$（对甘氨酸同样有定义）：
+        \begin{align*}
+          \mathbf{b}_i &= \mathbf{x}_{i,\mathrm{C_\alpha}} - \mathbf{x}_{i,\mathrm{N}}, \qquad \mathbf{d}_i = \mathbf{x}_{i,\mathrm{C}} - \mathbf{x}_{i,\mathrm{C_\alpha}} \\
+          \mathbf{x}_{i,\mathrm{C_\beta^*}} &= \mathbf{x}_{i,\mathrm{C_\alpha}} - 0.583(\mathbf{b}_i \times \mathbf{d}_i) + 0.568\mathbf{b}_i - 0.541\mathbf{d}_i
+        \end{align*}
+        以 $\mathbf{o}_i^P = \mathbf{x}_{i,\mathrm{C_\alpha}}$ 为原点，通过 Gram--Schmidt 正交化构造局部正交矩阵 $\mathbf{R}_i^P = [\mathbf{e}_{i,1}^P, \mathbf{e}_{i,2}^P, \mathbf{e}_{i,3}^P] \in SO(3)$：
+        \begin{align*}
+          \mathbf{e}_{i,1}^P &= \frac{\mathbf{x}_{i,\mathrm{C}} - \mathbf{o}_i^P}{\|\mathbf{x}_{i,\mathrm{C}} - \mathbf{o}_i^P\|_2} \\
+          \mathbf{v}_i &= (\mathbf{x}_{i,\mathrm{N}} - \mathbf{o}_i^P) - \bigl((\mathbf{x}_{i,\mathrm{N}} - \mathbf{o}_i^P)^\top \mathbf{e}_{i,1}^P\bigr)\mathbf{e}_{i,1}^P \\
+          \mathbf{e}_{i,2}^P &= \frac{\mathbf{v}_i}{\|\mathbf{v}_i\|_2}, \qquad \mathbf{e}_{i,3}^P = \mathbf{e}_{i,1}^P \times \mathbf{e}_{i,2}^P
+        \end{align*}
+      \end{block}
+
+    \column{0.48\linewidth}
+      \begin{block}{2. RNA 核糖正交基 $(\mathbf{o}_j^R, \mathbf{R}_j^R)$}
+        \scriptsize
+        以核糖 $\mathbf{o}_j^R = \mathbf{x}_{j,\mathrm{C1'}}$ 为原点，沿核糖指向碱基的方向构造 $\mathbf{e}_{j,1}^R$，并与横向向量 $(\mathbf{x}_{j,\mathrm{C2'}} - \mathbf{x}_{j,\mathrm{O4'}})$ 正交化：
+        \[
+          \mathbf{e}_{j,1}^R = \mathrm{norm}\!\left(\mathbf{o}_j^R - \tfrac{1}{2}(\mathbf{x}_{j,\mathrm{O4'}} + \mathbf{x}_{j,\mathrm{C2'}})\right), \quad
+          \mathbf{e}_{j,3}^R = \mathbf{e}_{j,1}^R \times \mathbf{e}_{j,2}^R
+        \]
+      \end{block}
+
+      \begin{exampleblock}{3. 跨分子距离--方向基本算子 $\phi(\mathbf{o}, \mathbf{R}; \mathcal{G})$}
+        \scriptsize
+        给定参考点 $\mathbf{o}$、标架 $\mathbf{R}$ 与对侧原子集 $\mathcal{G}=\{\mathbf{y}_g\}$，记最近距离 $d_{\min} = \min_{g\in\mathcal{G}} \|\mathbf{y}_g - \mathbf{o}\|_2$，提取高斯距离基与局部方向向量：
+        \[
+          \mathrm{RBF}_k(d_{\min}) = \exp\!\left(-\frac{(d_{\min}-\mu_k)^2}{\sigma^2}\right)
+        \]
+        \[
+          \bar{\mathbf{u}}_{\mathrm{local}} = \mathbf{R}^\top \frac{\sum_{g\in\mathcal{G}} e^{-\|\mathbf{y}_g-\mathbf{o}\|_2/\tau}\, \widehat{(\mathbf{y}_g - \mathbf{o})}}{\sum_{g\in\mathcal{G}} e^{-\|\mathbf{y}_g-\mathbf{o}\|_2/\tau}} \in \mathbb{R}^3
+        \]
+      \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% Slide 6: 架构环节 2 —— 编码端跨界面节点特征修正模块
+% ==============================================================================
+\begin{frame}{二、架构详解（步骤 2）：编码端跨界面节点残差模块}{在自回归解码开始前，向冻结编码器输出的表征 $\mathbf{h}_i^0 \in \mathbb{R}^{128}$ 注入跨界面几何上下文}
+  \begin{columns}[T]
+    \column{0.49\linewidth}
+      \begin{block}{1. 两侧跨分子几何环境向量构造}
+        \scriptsize
+        \textbf{蛋白位点环境向量 $\mathbf{e}_i^P$：}以 $\mathbf{x}_{i,\mathrm{C_\beta^*}}$ 为参考点，计算到三组 RNA 中性骨架点集的距离--方向特征 $\phi$ 并拼接：
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item 对侧负电磷酸基团点集 $\{\mathrm{P, OP1, OP2}\}$；
+          \item 对侧核糖氧原子点集 $\{\mathrm{O2', O4', O3'}\}$；
+          \item 对侧碱基连接区锚点 $\{\mathbf{o}_j^R + 2.6\,\mathbf{e}_{j,1}^R\}$（及固定位点模板供/受体）；
+          \item 邻域 $r_0 \in \{4.5, 6.5, 9.5\}\,\text{\AA}$ 内对侧原子对数计数 $\ln(1 + N_{\le r_0})$ 与主链 $\mathrm{N,O}$ 近程接触项 $\exp(-((d-2.95)/0.7)^2)$。
+        \end{itemize}
+        \vspace{1.5pt}
+        \textbf{RNA 位点环境向量 $\mathbf{e}_j^R$：}在核糖标架下设置碱基平面 4 个几何参考点 $\mathbf{q}_{j,m} = \mathbf{o}_j^R + \alpha_m \mathbf{e}_{j,1}^R + \beta_m \mathbf{e}_{j,2}^R$（配对侧、大沟侧、小沟侧、环中心），计算其到蛋白主链 $\{\mathrm{N, O, C_\beta^*}\}$ 的距离--方向特征 $\phi$、邻域原子计数，以及附近蛋白侧链方向上的氨基酸属性加权和。
+      \end{block}
+
+    \column{0.48\linewidth}
+      \begin{exampleblock}{2. 有界瓶颈 MLP 残差注入公式}
+        \scriptsize
+        记冻结单侧编码器输出的初始节点特征为 $\mathbf{h}_i^0 \in \mathbb{R}^{128}$。归一化环境特征 $\tilde{\mathbf{e}}_i = \mathrm{clip}(\mathbf{e}_i / \boldsymbol{\sigma}_e, -6, 6)$ 后输入瓶颈 MLP：
+        \[
+          \mathbf{z}_i = \mathbf{W}_3\,\mathrm{SiLU}\!\Bigl(\mathbf{W}_2\,\mathrm{SiLU}\bigl(\mathbf{W}_1 [\tilde{\mathbf{e}}_i \,\|\, \mathbf{W}_h \mathrm{LN}(\mathbf{h}_i^0)]\bigr)\Bigr) \in \mathbb{R}^{128}
+        \]
+        \begin{itemize}\setlength{\itemsep}{1pt}
+          \item 投影 $\mathbf{W}_h: 128 \to 16$；瓶颈维：蛋白侧 $32$（\textbf{9,808} 参数），RNA 侧 $20$（\textbf{6,872} 参数）；末层 $\mathbf{W}_3$ \textbf{全零初始化}。
+        \end{itemize}
+        按原节点范数比例 $\alpha$（蛋白 $\alpha_P=0.28$，RNA $\alpha_R=0.16$）施加 $\tanh$ 软上限与界面接近度权重 $g_{\mathrm{iface},i} \in [0,1]$：
+        \[
+          c_i = \alpha \frac{\|\mathbf{h}_i^0\|_2}{\sqrt{128}}, \qquad
+          \Delta\mathbf{h}_i = g_{\mathrm{iface},i} \cdot c_i \tanh\!\left(\frac{\mathbf{z}_i}{c_i}\right)
+        \]
+        \[
+          \widetilde{\mathbf{h}}_i^0 = \mathbf{h}_i^0 + \Delta\mathbf{h}_i \quad (\text{非界面位点 } g_{\mathrm{iface},i}=0 \Rightarrow \widetilde{\mathbf{h}}_i^0 \equiv \mathbf{h}_i^0)
+        \]
+      \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% Slide 7: 架构环节 3A —— 蛋白侧 20 种候选氨基酸物理特征公式
+% ==============================================================================
+\begin{frame}{二、架构详解（步骤 3A）：蛋白侧 20 种候选氨基酸的物理特征计算}{解码到蛋白位点 $i$（步序 $r$）时，将每种候选氨基酸刚体放置到主链标架上检验跨界面相容性}
+  \begin{columns}[T]
+    \column{0.46\linewidth}
+      \begin{block}{1. 训练集标准侧链构象模板刚体放置}
+        \scriptsize
+        预先从训练拟合集聚类提取每种氨基酸 $a \in \{1,\dots,20\}$ 的 $M_P = 8$ 个代表性旋转异构体局部坐标 $\{\boldsymbol{\xi}_{a,m,s}^P\}$，每个重原子 $s$ 带有固定五元物理化学常数：
+        \[
+          \mathbf{p}_{a,s} = \bigl(q_{a,s}^{\mathrm{formal}},\; q_{a,s}^{\mathrm{ESP}},\; D_{a,s},\; A_{a,s},\; \mathrm{Ar}_{a,s}\bigr)
+        \]
+        （形式电荷、部分电荷、氢键供/受体、芳香环指示符）。在当前位点 $i$ 处，候选原子世界坐标由主链正交标架直接确定（无需真实侧链输入）：
+        \[
+          \mathbf{x}_{i,a,m,s} = \mathbf{o}_i^P + \mathbf{R}_i^P \,\boldsymbol{\xi}_{a,m,s}^P
+        \]
+        \textbf{对侧因果可见点云 $\mathcal{Y}_R(r)$：}包含全部 RNA 中性糖--磷酸原子（$\mathrm{OP1/OP2}$ 形式电荷 $-0.5e$），以及已可见位点 $j \in \mathcal{V}_R(r)$ 置于核糖标架上的模板碱基原子。
+      \end{block}
+
+    \column{0.51\linewidth}
+      \begin{exampleblock}{2. 五类基本物理相互作用项与最优构象选取}
+        \scriptsize
+        记候选原子 $s$ 到对侧可见原子 $k \in \mathcal{Y}_R(r)$ 的距离为 $d_{sk} = \|\mathbf{x}_{i,a,m,s} - \mathbf{y}_k\|_2$：
+        \begin{align*}
+          E_{\mathrm{clash}}(a,m) &= \sum_{s,k} \max(0,\, 2.40 - d_{sk})^2 \quad (\text{立体碰撞}) \\[-2pt]
+          E_{\mathrm{elec}}(a,m) &= \sum_{s,k} (-q_{a,s}^{\mathrm{formal}} q_k^{\mathrm{formal}})\, e^{-((d_{sk}-3.60)/1.65)^2} \\[-2pt]
+          E_{\mathrm{ESP}}(a,m) &= \sum_{s,k} (-q_{a,s}^{\mathrm{ESP}} q_k^{\mathrm{ESP}})\, e^{-((d_{sk}-3.20)/0.85)^2} \\[-2pt]
+          E_{\mathrm{hb}}(a,m) &= \sum_{s,k} (D_{a,s} A_k + A_{a,s} D_k)\, e^{-((d_{sk}-3.00)/0.65)^2} \\[-2pt]
+          E_{\mathrm{mm}}(a,m) &= \sum_{s,k} (D_{a,s} D_k + A_{a,s} A_k)\, e^{-((d_{sk}-2.85)/0.55)^2}\mathbb{I}_{d_{sk}<3.5}
+        \end{align*}
+        连同按原子数归一化的阳离子--$\pi$ 与芳香堆积项，在 $M_P=8$ 个构象中选取相容性最优构象 $m^*(a) = \arg\max_m U(a,m)$，组成候选特征向量 $\mathbf{f}_{i,a}^P$。
+      \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% Slide 8: 架构环节 3B —— RNA 侧 4 种候选碱基的三项物理与配对公式
+% ==============================================================================
+\begin{frame}{二、架构详解（步骤 3B）：RNA 侧 4 种候选碱基的物理与配对特征}{针对中性骨架下缺失蛋白侧链坐标与双链茎区配对特性，设计三项无泄漏数学机制}
+  \begin{columns}[T]
+    \column{0.49\linewidth}
+      \begin{block}{1. 主链精确氢键 + 沿 $\mathrm{C_\alpha \to C_\beta^*}$ 方向平滑加权}
+        \scriptsize
+        将候选碱基 $b \in \{\mathrm{A,C,G,U}\}$ 刚性模板置于核糖标架 $\mathbf{x}_{j,b,s} = \mathbf{o}_j^R + \mathbf{R}_j^R\boldsymbol{\xi}_{b,s}^R$：
+        \begin{itemize}\setlength{\itemsep}{1.5pt}
+          \item \textbf{对坐标精确的蛋白主链 $\mathrm{N,O}$：}用窄高斯核（中心 $2.95\,\text{\AA}$，宽度 $0.55\,\text{\AA}$）直接计算氢键、偶极与碰撞；
+          \item \textbf{对无坐标的蛋白侧链：}沿唯一确定的单位方向轴 $\hat{\mathbf{u}}_p = \mathrm{norm}(\mathbf{x}_{p,\mathrm{C_\beta^*}} - \mathbf{x}_{p,\mathrm{C_\alpha}})$ 定义距离--夹角可达权重：
+        \end{itemize}
+        \[
+          W_{j,b,s,p} = e^{-((d_{sp}-r_p)/1.45)^2}\bigl(0.20 + 0.80\max(0,\cos\theta_{sp})^2\bigr)
+        \]
+        蛋白位点 $p$ 的因果化学属性 $\bar{\mathbf{c}}_p$ 在 $p\in\mathcal{V}(r)$ 时取真实氨基酸属性，未解码时取纯结构先验概率期望 $\sum_a p^{\mathrm{struct}}_{p,a}\mathbf{c}_a$，与碱基原子电荷/供受体做加权内积。
+      \end{block}
+
+    \column{0.48\linewidth}
+      \begin{block}{2. 碱基--蛋白接触软门控 $g_{\mathrm{base},j} \in [0,1]$}
+        \scriptsize
+        约 $42\%$ 界面核苷酸仅靠磷酸骨架接触蛋白。记候选碱基到蛋白主链最近距离为 $d_{\mathrm{mc},j}$，定义连续软门控抑制无效修改：
+        \begin{align*}
+          g_{\mathrm{mc},j} &= \sigma\bigl(1.9(5.05 - d_{\mathrm{mc},j})\bigr), \\[-2pt]
+          g_{\mathrm{dir},j} &= \max_p \sigma\bigl(1.6(6.8 - d_{jp})\bigr)\,\sigma\bigl(3.2(\cos\theta_{jp}-0.08)\bigr), \\[-2pt]
+          g_{\mathrm{base},j} &= \max(g_{\mathrm{mc},j},\; g_{\mathrm{dir},j})
+        \end{align*}
+      \end{block}
+
+      \begin{exampleblock}{3. 秩因果同侧双链互补配对项 $w_{\mathrm{pair}}(j,b)$}
+        \scriptsize
+        由核糖几何定位非局部反向伙伴 $j^* = \arg\min_{|k-j|\ge 3}\|\mathbf{q}_j - \mathbf{q}_k\|_2$（几何置信度 $\gamma_j\in[0,1]$）。\textbf{仅当 $j^* \in \mathcal{V}(r)$ 已可见时}查配对矩阵（A--U/G--C 为 $+1$，$\mathrm{G\cdot U}$ 为 $+0.35$，错配为 $-1$，训练含 $18\%$ 随机替换校准）：
+        \[
+          w_{\mathrm{pair}}(j,b) = \gamma_j\,\mathbb{I}\bigl(j^*\!\in\!\mathcal{V}(r)\bigr)\, M_{\mathrm{WC}}(\hat{s}_{j^*}, b)
+        \]
+      \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% Slide 9: 物理特征几何图解
+% ==============================================================================
+\begin{frame}{二、物理特征计算的空间几何直观对照}{蛋白侧候选构象静电/氢键检验（左）与 RNA 侧方向角加权及双链互补约束（右）}
+  \begin{center}
+    \includegraphics[width=0.94\linewidth]{figures/clean_fig03_geometry_physics.pdf}
+  \end{center}
+\end{frame}
+
+% ==============================================================================
+% Slide 10: 架构环节 4A —— 位点内中心化与权值共享候选打分网络
+% ==============================================================================
+\begin{frame}{二、架构详解（步骤 4A）：权值共享候选打分网络与有界残差融合}{同位点候选间共享同一套打分网络参数，杜绝依赖氨基酸/碱基背景频率的捷径过拟合}
+  \begin{columns}[T]
+    \column{0.49\linewidth}
+      \begin{block}{1. 位点内特征中心化与共享权重 MLP}
+        \scriptsize
+        将位点 $i$ 第 $a$ 个候选字符的物理特征按训练集均值/标准差归一化为 $\tilde{\mathbf{f}}_{i,a}$，再减去同位点全部 $V$ 个候选的均值，突出候选间相对物理差异：
+        \[
+          \bar{\mathbf{f}}_{i,a} = \tilde{\mathbf{f}}_{i,a} - \frac{1}{V}\sum_{a'=1}^V \tilde{\mathbf{f}}_{i,a'}
+        \]
+        记冻结解码器输出的先验对数几率为 $\boldsymbol{\ell}_i^{\mathrm{prior}}$，先验概率 $\mathbf{p}_i^{\mathrm{prior}} = \mathrm{softmax}(\boldsymbol{\ell}_i^{\mathrm{prior}})$，归一化熵 $H_i = -\sum_a p_{i,a}^{\mathrm{prior}}\ln p_{i,a}^{\mathrm{prior}} / \ln V$。构造先验状态四元组：
+        \[
+          \mathbf{q}_{i,a} = \Bigl[\,p_{i,a}^{\mathrm{prior}},\; \tfrac{1}{4}\ln p_{i,a}^{\mathrm{prior}},\; \tfrac{1}{4}(\ell_{i,a}^{\mathrm{prior}}-\ell_{i,\max}^{\mathrm{prior}}),\; H_i\,\Bigr]
+        \]
+        对所有候选 $a \in \{1,\dots,V\}$ \textbf{共享同一套三层 SiLU 网络}（$d_{\mathrm{in}} \to 36 \to 18 \to 1$，不含类别偏置）：
+        \begin{align*}
+          u_{i,a} &= \mathrm{MLP}_{\mathrm{phys}}\!\bigl([\bar{\mathbf{f}}_{i,a} \,\|\, \tilde{\mathbf{f}}_{i,a} \,\|\, \mathbf{q}_{i,a} \,\|\, \rho_i,\, s_{\mathrm{stem},i}]\bigr) \\[-2pt]
+          \hat{u}_{i,a} &= u_{i,a} - \tfrac{1}{V}\textstyle\sum_{a'=1}^V u_{i,a'}
+        \end{align*}
+      \end{block}
+
+    \column{0.48\linewidth}
+      \begin{exampleblock}{2. 先验置信度衰减与有界对数几率融合}
+        \scriptsize
+        当冻结先验在结构核心位点已高度确定（最大概率 $p_{\max,i} = \max_a p_{i,a}^{\mathrm{prior}} > \tau_0$）时，二次平滑降低残差权重：
+        \[
+          w_{\mathrm{conf}}(p_{\max,i}) = 1 - \lambda\!\left(\frac{\max(0,\; p_{\max,i}-\tau_0)}{1-\tau_0}\right)^2
+        \]
+        最终输出对数几率为有界残差叠加：
+        \[
+          \ell_{i,a}^{\mathrm{final}} = \ell_{i,a}^{\mathrm{prior}} + \mathbb{I}_{\mathrm{iface},i} \cdot w_{\mathrm{conf}}(p_{\max,i}) \cdot B\tanh\!\left(\frac{\hat{u}_{i,a}}{B}\right)
+        \]
+        \begin{itemize}\setlength{\itemsep}{2pt}
+          \item \textbf{蛋白侧超参数：}$B_P = 2.00,\; \tau_0 = 0.80,\; \lambda = 0.40$；
+          \item \textbf{RNA 侧超参数：}$B_R = 1.15,\; \tau_0 = 0.66,\; \lambda = 0.68$（并乘以双链茎区保护系数 $s_{\mathrm{stem},j}\in[0.28,1.0]$）；
+          \item \textbf{严格零点性质：}末层权重初始化为 $\mathbf{0}$，训练起点 $\ell^{\mathrm{final}} \equiv \ell^{\mathrm{prior}}$；远离界面处 $\mathbb{I}_{\mathrm{iface},i}=0$，完全保留单侧先验预测。
+        \end{itemize}
+      \end{exampleblock}
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% Slide 11: 架构环节 4B —— 参数量明细表与训练目标
+% ==============================================================================
+\begin{frame}{二、架构详解（步骤 4B）：全模型可训练参数明细与训练损失}{总可训练参数仅 21,938 个（不足端到端重训模型的 1\%），冻结双先验参数零更新}
+  \begin{block}{1. PRMPNN 四个可训练子模块结构与精确参数统计}
+    \centering
+    \renewcommand{\arraystretch}{1.24}
+    \resizebox{0.98\linewidth}{!}{%
+    \begin{tabular}{@{}lllc r@{}}
+      \toprule
+      \textbf{所属分支} & \textbf{子模块作用} & \textbf{网络层维度结构} & \textbf{关键控制机制} & \textbf{可训参数量} \\
+      \midrule
+      蛋白侧适配 & 编码端节点残差模块 ($\Delta\mathbf{h}_i^P$) & $\mathbf{W}_h(128\!\to\!16)$；MLP $(76\!\to\!32\!\to\!32\!\to\!128)$ & 范数比例上限 $\alpha_P=0.28$ & 9,808 \\
+      蛋白侧适配 & 解码端共享候选打分头 ($\Delta\ell_{i,a}^P$) & 20 种氨基酸权值共享 MLP $(47\!\to\!36\!\to\!18\!\to\!1)$ & $B_P=2.00,\; \tau_0=0.80$ & 2,413 \\
+      \midrule
+      RNA 侧适配 & 编码端节点残差模块 ($\Delta\mathbf{h}_j^R$) & $\mathbf{W}_h(128\!\to\!16)$；MLP $(84\!\to\!20\!\to\!20\!\to\!128)$ & 范数比例上限 $\alpha_R=0.16 \times g_{\mathrm{base},j}$ & 6,872 \\
+      RNA 侧适配 & 解码端共享候选打分头 ($\Delta\ell_{j,b}^R$) & 4 种碱基权值共享 MLP $(59\!\to\!36\!\to\!18\!\to\!1)$ & $B_R=1.15,\; \tau_0=0.66$ & 2,845 \\
+      \midrule
+      \rowcolor{tealbg}
+      \textbf{全模型合计} & \multicolumn{3}{l}{\textbf{ProteinMPNN 与 RNA-MPNN 全部预训练权重冻结（0 可训参数），适配层末层全零初始化}} & \textbf{21,938} \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{block}
+
+  \vspace{0.5mm}
+  \begin{exampleblock}{2. 秩因果训练目标函数}
+    \scriptsize
+    每次迭代随机采样任务掩码（全链或局部界面；单侧或双侧联合）与因果排列步序 $\mathrm{rank}$，使训练时的前序可见集 $\mathcal{V}(r)$ 与自由自回归推理完全一致，最小化待设计位点集 $\mathcal{D}$ 上的平均负对数似然：
+    \[
+      \mathcal{L}(\theta) = -\frac{1}{|\mathcal{D}|}\sum_{u \in \mathcal{D}} \ln \frac{\exp(\ell_{u, s_u^*}^{\mathrm{final}})}{\sum_{a=1}^{V_u} \exp(\ell_{u, a}^{\mathrm{final}})}
+    \]
+  \end{exampleblock}
+\end{frame}
+
+% ==============================================================================
+% Slide 12: 实验结果 —— Test-205 主结果
+% ==============================================================================
+\begin{frame}{三、研究结果与性能评估：Test-205 独立测试集全面评测}{205 个未见测试复合物（73 个独立同源结构簇），纯中性骨架输入下 12 项任务条件 100\% 正向提升}
+  \begin{center}
+    \includegraphics[width=0.89\linewidth]{figures/clean_fig04_main_results.pdf}
+  \end{center}
+  \vspace{-2mm}
+  \scriptsize
+  \textbf{核心定量结论：}在完全相同的身份中性骨架输入与相同随机种子自由自回归下，\textbf{蛋白侧 6 项条件全部统计显著}（5\AA\ 界面恢复率由 $33.1\% \to 39.1\%$，净提升 $+4.57 \sim +5.98\text{ pp}$，修复/回退比最高达 $2.20:1$）；\textbf{RNA 侧 6 项条件全部净正无退化}，双侧联合随机序显著提升 $+1.39\text{ pp}$（在 $\le 4.0\,\text{\AA}$ 碱基直接接触蛋白位点上达 $+1.71\text{ pp}$，$96$ 次修复 / $40$ 次回退 $= 2.40:1$）。
+\end{frame}
+
+% ==============================================================================
+% Slide 13: 横向对比与跨结构簇泛化
+% ==============================================================================
+\begin{frame}{三、同数据集重训外部基线横向对比与跨家族泛化}{同一 1,641 复合物训练集、同一纯中性骨架输入、同一自由自回归协议下的公平对比}
+  \begin{center}
+    \includegraphics[width=0.92\linewidth]{figures/clean_fig05_baselines_and_clusters.pdf}
+  \end{center}
+  \vspace{-2mm}
+  \scriptsize
+  \textbf{横向对比结论：}在相同训练数据预算与纯中性骨架输入下，仅 \textbf{2.19 万参数}的 PRMPNN 在蛋白侧（$38.8\%\text{--}38.9\%$）全面超越从零训练的 \textbf{LigandMPNN}（262 万参数，$36.4\%\text{--}36.5\%$，且无法设计 RNA）与 \textbf{NA-MPNN}（229 万参数，$32.1\%\text{--}33.1\%$）；在 RNA 侧，同数据从头训练的 NA-MPNN 因小样本过拟合跌至 $53.5\%\text{--}55.0\%$，而 PRMPNN 达 \textbf{$67.1\%\text{--}67.6\%$}，甚至高于在 1.56 万核酸结构上预训练的官方 NA-MPNN*（$60.7\%\text{--}63.5\%$）。
+\end{frame}
+
+% ==============================================================================
+% Slide 14: 可解释性实验（一）—— 为什么蛋白与 RNA 涨幅不同？
+% ==============================================================================
+\begin{frame}{四、模型可解释性实验（一）：界面物理纠偏机制与双侧增益差异解析}{从氨基酸电荷分布与 RNA 界面三维接触结构解释``为什么蛋白涨 +6 pp 而 RNA 涨 +1.4 pp''}
+  \begin{center}
+    \includegraphics[width=0.93\linewidth]{figures/clean_fig06_charge_and_rna_zones.pdf}
+  \end{center}
+  \vspace{-2mm}
+  \begin{columns}[T]
+    \column{0.49\linewidth}
+      \scriptsize
+      \textbf{蛋白侧机制（纠正严重的负电荷误判）：}冻结 ProteinMPNN 看不见带负电的 RNA 磷酸骨架，在 Test-205 界面预测了 \textbf{458 个负电 Asp/Glu}（真实仅 173 个，过猜 2.65 倍）。PRMPNN 将负电残基压回 \textbf{134 个}，消除 $80.4\%$ 的``真实正电 $\to$ 预测负电''冲突（$92 \to 18$），并将极性氢键残基恢复至 706 个（真实 728 个）。
+    \column{0.48\linewidth}
+      \scriptsize
+      \textbf{RNA 侧机制（受接触结构制约，精准作用于单链识别区）：}约 $42\%$ 界面核苷酸仅靠糖--磷酸骨架接触蛋白（四种碱基骨架相同，蛋白几乎不提供碱基区分信息）。PRMPNN 在纯磷酸区与双链茎区保持稳定不乱改，将增益集中于\textbf{单链碱基直接接触区（$54.3\% \to 56.8\%$）}，完整保持茎区互补配对率（$42.7\%$ vs 真实 $43.0\%$）。
+  \end{columns}
+\end{frame}
+
+% ==============================================================================
+% Slide 15: 可解释性实验（二）—— 消融、采样多样性与坐标噪声鲁棒性
+% ==============================================================================
+\begin{frame}{四、模型可解释性实验（二）：两阶段模块消融、采样多样性与噪声鲁棒性}{验证编码端节点修正与解码端候选物理打分的互补性，以及结构扰动下的稳健性}
+  \begin{center}
+    \includegraphics[width=0.93\linewidth]{figures/clean_fig07_ablation_and_robustness.pdf}
+  \end{center}
+  \vspace{-2mm}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{1pt}
+    \item \textbf{两阶段模块消融（图 A）：}在联合蛋白设计上，仅保留步骤 2（编码端节点残差）提升 $+3.29\text{ pp}$，仅保留步骤 3--4（解码端候选物理打分）提升 $+3.07\text{ pp}$，完整模型达 \textbf{$+6.36\text{ pp}$}，证明``解码前全局界面感知''与``解码时逐候选物理检验''高度互补。
+    \item \textbf{多温度采样与噪声鲁棒性（图 B、C）：}在 $T\in[0.1, 0.5]$ 多样性采样下 PRMPNN 全程位于先验曲线上方（$T=0.3$ 时 8 次采样最优恢复率达蛋白 $51.3\%$、RNA $78.0\%$）；在常见实验结构误差（$\sigma=0.2\,\text{\AA}$）下仍保持 $+4.8\text{ pp}$ 蛋白侧优势。
+  \end{itemize}
+\end{frame}
+
+% ==============================================================================
+% Slide 16: 可解释性实验（三）—— 零样本诱饵判别与真实三维复合物案例
+% ==============================================================================
+\begin{frame}{四、模型可解释性实验（三）：零样本诱饵序列判别与三维复合物修复实例}{检验复合物序列--结构匹配似然判别力，并直观展示界面序列纠偏细节}
+  \begin{center}
+    \includegraphics[width=0.92\linewidth]{figures/clean_fig08_cases_and_specificity.pdf}
+  \end{center}
+  \vspace{-2mm}
+  \scriptsize
+  \begin{itemize}\setlength{\itemsep}{1pt}
+    \item \textbf{零样本对数似然判别（图 A）：}不经任何重训，PRMPNN 对``正负电荷对调诱饵''判别 AUROC 从 $92.8\%$ 升至 \textbf{$95.6\%$}，对``同组分打乱诱饵''配对胜率达 \textbf{$100\%$}；对单侧先验盲视生成的高似然诱饵，AUROC 从 $2.9\%$ 提升至 $25.3\%$。
+    \item \textbf{真实三维复合物实例（图 B、C，纯中性骨架输入）：}在 \texttt{9CF3}（蛋白 $+18.5\text{ pp}$ / RNA $+16.7\text{ pp}$）与 \texttt{5N94}（蛋白 $+10.0\text{ pp}$ / RNA $+37.5\text{ pp}$）上，直观可见冻结先验错填的负电 \texttt{D/E} 被修正为亲核酸的 \texttt{R/K/S/N}，同数据重训 NA-MPNN 退化为单一碱基重复串而 PRMPNN 准确恢复界面基序。
+  \end{itemize}
+\end{frame}
+
+% ==============================================================================
+% Slide 17: 总结与展望
+% ==============================================================================
+\begin{frame}{五、研究总结与未来展望}{核心贡献、客观局限与后续研究方向}
+  \begin{columns}[T]
+    \column{0.54\linewidth}
+      \begin{block}{主要研究结论}
+        \footnotesize
+        \begin{enumerate}\setlength{\itemsep}{3.5pt}
+          \item \textbf{验证了``冻结强单侧先验 + 极小参数跨界面物理适配''的有效性：}在稀缺复合物数据（1,641 训练样本）与纯身份中性骨架输入下，仅凭 \textbf{21,938 个可训练参数}，在同口径自由生成评测中双侧全面超越两百余万参数从头重训的 NA-MPNN 与 LigandMPNN。
+          \item \textbf{透明可解释的两阶段数学架构：}通过局部正交标架下的编码端有界节点残差（$\Delta\mathbf{h}_i$）与解码端权值共享候选物理重打分（$\Delta\ell_{i,a}$），兼具严格平移旋转不变性、零初始化无损回退性与明确物理含义。
+          \item \textbf{Test-205 独立终审稳健泛化：}跨 73 个未见结构家族簇，12 项双侧/单侧任务全部取得正向增益（蛋白界面 $+4.57 \sim +5.98\text{ pp}$ 全显著，RNA 联合设计界面 $+1.39\text{ pp}$、直接碱基接触位点 $+1.71\text{ pp}$ 显著）。
+        \end{enumerate}
+      \end{block}
+
+    \column{0.43\linewidth}
+      \begin{block}{客观局限与后续方向}
+        \footnotesize
+        \begin{itemize}\setlength{\itemsep}{3.5pt}
+          \item \textbf{RNA 侧提升空间受纯主链几何制约：}在缺失真实侧链原子坐标的纯中性主链输入下，区分外环氨基与羰基依赖亚埃级氢键细节，部分联合解码顺序下 RNA 置信区间仍跨零；
+          \item \textbf{单侧盲视诱饵的对比判别仍有空间：}当前模型仅用交叉熵训练，后续可引入配对负样本对比损失进一步提升跨分子特异性打分；
+          \item \textbf{下游功能验证：}结合复合物结构预测（如 AlphaFold3 / Boltz）与体外结合实验开展从头界面设计验证。
+        \end{itemize}
+      \end{block}
+
+      \vspace{1.5mm}
+      \begin{tikzpicture}
+        \node[fill=navy,text=white,rounded corners=3pt,inner sep=5.5pt,text width=0.93\linewidth,align=center,font=\scriptsize\bfseries]
+          {21,938 可训参数 $\cdot$ 纯中性骨架零泄漏 $\cdot$ Test-205 全部 12 项任务正向提升};
+      \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+\end{document}
