@@ -1,0 +1,297 @@
+{
+  "split": "test",
+  "atom_policy": "safe_only",
+  "comparison": "LigandMPNN protein plus NA-MPNN RNA versus joint NA-MPNN; exact paired masks, seeds and ranks",
+  "notes": "Both source weights are trained from random initialization on the same data. LigandMPNN sees RNA backbone geometry. NA-MPNN sees committed LigandMPNN protein identities only at earlier global ranks. These are exploratory comparisons.",
+  "n_paired_trajectories": 4064,
+  "conditions": {
+    "global|joint_random/protein|base_readout4A": {
+      "delta_pp": 2.349,
+      "ci95_pp": [
+        -0.927,
+        5.018
+      ],
+      "n_complexes": 202,
+      "n_components": 73,
+      "wins": 108,
+      "ties": 28,
+      "losses": 66
+    },
+    "global|joint_random/protein|global": {
+      "delta_pp": 2.674,
+      "ci95_pp": [
+        1.165,
+        4.183
+      ],
+      "n_complexes": 205,
+      "n_components": 73,
+      "wins": 139,
+      "ties": 7,
+      "losses": 59
+    },
+    "global|joint_random/protein|iface5A": {
+      "delta_pp": 2.349,
+      "ci95_pp": [
+        -0.927,
+        5.018
+      ],
+      "n_complexes": 202,
+      "n_components": 73,
+      "wins": 108,
+      "ties": 28,
+      "losses": 66
+    },
+    "global|joint_random/rna|base_readout4A": {
+      "delta_pp": -0.377,
+      "ci95_pp": [
+        -1.794,
+        0.623
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 19,
+      "ties": 156,
+      "losses": 26
+    },
+    "global|joint_random/rna|global": {
+      "delta_pp": -0.044,
+      "ci95_pp": [
+        -0.519,
+        0.461
+      ],
+      "n_complexes": 205,
+      "n_components": 73,
+      "wins": 31,
+      "ties": 134,
+      "losses": 40
+    },
+    "global|joint_random/rna|iface5A": {
+      "delta_pp": -0.4,
+      "ci95_pp": [
+        -1.007,
+        0.113
+      ],
+      "n_complexes": 202,
+      "n_components": 73,
+      "wins": 22,
+      "ties": 149,
+      "losses": 31
+    },
+    "interface_region|alternating/protein|base_readout4A": {
+      "delta_pp": 4.407,
+      "ci95_pp": [
+        -1.485,
+        11.536
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 86,
+      "ties": 51,
+      "losses": 64
+    },
+    "interface_region|alternating/protein|global": {
+      "delta_pp": 4.368,
+      "ci95_pp": [
+        -1.474,
+        11.321
+      ],
+      "n_complexes": 203,
+      "n_components": 73,
+      "wins": 87,
+      "ties": 52,
+      "losses": 64
+    },
+    "interface_region|alternating/protein|iface5A": {
+      "delta_pp": 4.407,
+      "ci95_pp": [
+        -1.485,
+        11.536
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 86,
+      "ties": 51,
+      "losses": 64
+    },
+    "interface_region|alternating/rna|base_readout4A": {
+      "delta_pp": -0.33,
+      "ci95_pp": [
+        -0.928,
+        0.124
+      ],
+      "n_complexes": 195,
+      "n_components": 71,
+      "wins": 2,
+      "ties": 188,
+      "losses": 5
+    },
+    "interface_region|alternating/rna|global": {
+      "delta_pp": -0.324,
+      "ci95_pp": [
+        -0.895,
+        0.069
+      ],
+      "n_complexes": 203,
+      "n_components": 73,
+      "wins": 2,
+      "ties": 195,
+      "losses": 6
+    },
+    "interface_region|alternating/rna|iface5A": {
+      "delta_pp": -0.327,
+      "ci95_pp": [
+        -0.902,
+        0.069
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 2,
+      "ties": 193,
+      "losses": 6
+    },
+    "interface_region|joint_random/protein|base_readout4A": {
+      "delta_pp": 3.724,
+      "ci95_pp": [
+        -2.289,
+        10.999
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 80,
+      "ties": 39,
+      "losses": 82
+    },
+    "interface_region|joint_random/protein|global": {
+      "delta_pp": 3.692,
+      "ci95_pp": [
+        -2.241,
+        10.843
+      ],
+      "n_complexes": 203,
+      "n_components": 73,
+      "wins": 81,
+      "ties": 40,
+      "losses": 82
+    },
+    "interface_region|joint_random/protein|iface5A": {
+      "delta_pp": 3.724,
+      "ci95_pp": [
+        -2.289,
+        10.999
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 80,
+      "ties": 39,
+      "losses": 82
+    },
+    "interface_region|joint_random/rna|base_readout4A": {
+      "delta_pp": -0.056,
+      "ci95_pp": [
+        -0.675,
+        0.43
+      ],
+      "n_complexes": 195,
+      "n_components": 71,
+      "wins": 12,
+      "ties": 175,
+      "losses": 8
+    },
+    "interface_region|joint_random/rna|global": {
+      "delta_pp": -0.083,
+      "ci95_pp": [
+        -0.498,
+        0.271
+      ],
+      "n_complexes": 203,
+      "n_components": 73,
+      "wins": 14,
+      "ties": 178,
+      "losses": 11
+    },
+    "interface_region|joint_random/rna|iface5A": {
+      "delta_pp": -0.083,
+      "ci95_pp": [
+        -0.506,
+        0.276
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 14,
+      "ties": 176,
+      "losses": 11
+    },
+    "interface_region|rna_first/protein|base_readout4A": {
+      "delta_pp": 4.272,
+      "ci95_pp": [
+        -1.536,
+        11.004
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 82,
+      "ties": 54,
+      "losses": 65
+    },
+    "interface_region|rna_first/protein|global": {
+      "delta_pp": 4.234,
+      "ci95_pp": [
+        -1.498,
+        10.839
+      ],
+      "n_complexes": 203,
+      "n_components": 73,
+      "wins": 83,
+      "ties": 55,
+      "losses": 65
+    },
+    "interface_region|rna_first/protein|iface5A": {
+      "delta_pp": 4.272,
+      "ci95_pp": [
+        -1.536,
+        11.004
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 82,
+      "ties": 54,
+      "losses": 65
+    },
+    "interface_region|rna_first/rna|base_readout4A": {
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "n_complexes": 195,
+      "n_components": 71,
+      "wins": 0,
+      "ties": 195,
+      "losses": 0
+    },
+    "interface_region|rna_first/rna|global": {
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "n_complexes": 203,
+      "n_components": 73,
+      "wins": 0,
+      "ties": 203,
+      "losses": 0
+    },
+    "interface_region|rna_first/rna|iface5A": {
+      "delta_pp": 0.0,
+      "ci95_pp": [
+        0.0,
+        0.0
+      ],
+      "n_complexes": 201,
+      "n_components": 73,
+      "wins": 0,
+      "ties": 201,
+      "losses": 0
+    }
+  }
+}

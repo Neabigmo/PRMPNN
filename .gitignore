@@ -9,3 +9,10 @@ dist/
 .ipynb_checkpoints/
 .DS_Store
 Thumbs.db
+training/cache/
+runs/
+experiments_archive/
+data/complexes/
+*.tar.gz
+baselines/*/best.pt
+baselines/*/run_seed*/best.pt

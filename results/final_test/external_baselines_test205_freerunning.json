@@ -19,11 +19,10 @@
       "atom_tier": "Tier-A strict safe_only (12 RNA sugar-phosphate atoms only in Y)",
       "pdb_overlap_uncontrolled": false
     },
-    "ligandmpnn_retrained_same_data_tierB": {
-      "trainable_params": 2618693,
-      "train_split": "baselines/common/train.jsonl (1,641 complexes, random init)",
-      "selected_step": 8500,
-      "atom_tier": "Tier-B known_partner_full_context (fixed non-design RNA full heavy atoms; designed RNA safe-only)",
+    "alternating_ligandmpnn_nampnn_same_data": {
+      "train_split": "same 1,641 complexes, independently trained from random initialization",
+      "atom_tier": "safe_only",
+      "decode": "LigandMPNN protein choices; NA-MPNN RNA choices; commit at causal global ranks",
       "pdb_overlap_uncontrolled": false
     },
     "na_mpnn_official_pretrained_ref": {
@@ -37,521 +36,345 @@
       "train_split": "Baker Lab official PDB-wide LigandMPNN corpus",
       "atom_tier": "Tier-A safe_only (uncontrolled PDB overlap reference)",
       "pdb_overlap_uncontrolled": true
-    },
-    "ligandmpnn_official_pretrained_tierB_ref": {
-      "trainable_params": 2618693,
-      "train_split": "Baker Lab official PDB-wide LigandMPNN corpus",
-      "atom_tier": "Tier-B full fixed RNA context (uncontrolled PDB overlap reference)",
-      "pdb_overlap_uncontrolled": true
     }
   },
   "summaries": {
-    "ligandmpnn_official_pretrained_tierA_ref": {
+    "alternating_ligandmpnn_nampnn_same_data": {
       "global|joint|joint_random/protein": {
         "clusters": 73,
         "global_prior_acc_macro": 39.499,
-        "global_model_acc_macro": 45.442,
+        "global_model_acc_macro": 33.213,
         "global_model_acc_ci95": [
-          42.144,
-          48.725
+          30.659,
+          34.866
         ],
-        "global_delta_vs_prior_pp": 5.943,
+        "global_delta_vs_prior_pp": -6.285,
         "global_delta_ci95": [
-          4.836,
-          6.659
+          -9.289,
+          -2.645
         ],
-        "global_rep_reg": "7647/4307",
+        "global_rep_reg": "7238/11995",
         "iface5A_clusters": 73,
         "iface5A_prior_acc_macro": 29.958,
-        "iface5A_model_acc_macro": 43.711,
+        "iface5A_model_acc_macro": 30.412,
         "iface5A_model_acc_ci95": [
-          40.146,
-          47.18
+          27.879,
+          32.245
         ],
-        "iface5A_delta_vs_prior_pp": 13.753,
+        "iface5A_delta_vs_prior_pp": 0.454,
         "iface5A_delta_ci95": [
-          11.507,
-          15.704
+          -3.854,
+          5.119
         ],
-        "iface5A_rep_reg": "1613/556",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_rep_reg": "1183/1151",
+        "iface5A_mcnemar_p_seed1": 0.5210879202305881,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 29.958,
-        "base_readout4A_model_acc_macro": 43.711,
+        "base_readout4A_model_acc_macro": 30.412,
         "base_readout4A_model_acc_ci95": [
-          40.146,
-          47.18
+          27.879,
+          32.245
         ],
-        "base_readout4A_delta_vs_prior_pp": 13.753,
+        "base_readout4A_delta_vs_prior_pp": 0.454,
         "base_readout4A_delta_ci95": [
-          11.507,
-          15.704
+          -3.854,
+          5.119
         ],
-        "base_readout4A_rep_reg": "1613/556"
+        "base_readout4A_rep_reg": "1183/1151"
       },
-      "global|protein_only|protein_first/protein": {
+      "global|joint|joint_random/rna": {
         "clusters": 73,
-        "global_prior_acc_macro": 38.098,
-        "global_model_acc_macro": 45.554,
+        "global_prior_acc_macro": 47.99,
+        "global_model_acc_macro": 39.028,
         "global_model_acc_ci95": [
-          42.047,
-          48.869
+          34.979,
+          42.969
         ],
-        "global_delta_vs_prior_pp": 7.456,
+        "global_delta_vs_prior_pp": -8.962,
         "global_delta_ci95": [
-          6.217,
-          8.382
+          -14.9,
+          -4.459
         ],
-        "global_rep_reg": "8906/4392",
+        "global_rep_reg": "2433/4089",
         "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 27.426,
-        "iface5A_model_acc_macro": 43.135,
+        "iface5A_prior_acc_macro": 48.321,
+        "iface5A_model_acc_macro": 36.983,
         "iface5A_model_acc_ci95": [
-          39.905,
-          46.66
+          32.733,
+          40.933
         ],
-        "iface5A_delta_vs_prior_pp": 15.709,
+        "iface5A_delta_vs_prior_pp": -11.338,
         "iface5A_delta_ci95": [
-          12.859,
-          18.714
+          -19.433,
+          -5.209
         ],
-        "iface5A_rep_reg": "1676/528",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_rep_reg": "527/944",
+        "iface5A_mcnemar_p_seed1": 2.0735734493936357e-27,
         "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 27.426,
-        "base_readout4A_model_acc_macro": 43.135,
+        "base_readout4A_prior_acc_macro": 47.406,
+        "base_readout4A_model_acc_macro": 36.598,
         "base_readout4A_model_acc_ci95": [
-          39.905,
-          46.66
+          31.168,
+          42.056
         ],
-        "base_readout4A_delta_vs_prior_pp": 15.709,
+        "base_readout4A_delta_vs_prior_pp": -10.808,
         "base_readout4A_delta_ci95": [
-          12.859,
-          18.714
+          -20.357,
+          -3.608
         ],
-        "base_readout4A_rep_reg": "1676/528"
+        "base_readout4A_rep_reg": "300/468"
       },
       "interface_region|joint|alternating/protein": {
         "clusters": 73,
         "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 48.911,
+        "global_model_acc_macro": 36.218,
         "global_model_acc_ci95": [
-          43.194,
-          55.175
+          31.362,
+          41.121
         ],
-        "global_delta_vs_prior_pp": 15.548,
+        "global_delta_vs_prior_pp": 2.856,
         "global_delta_ci95": [
-          12.072,
-          19.434
+          -2.417,
+          8.948
         ],
-        "global_rep_reg": "1614/408",
+        "global_rep_reg": "1296/1080",
         "iface5A_clusters": 73,
         "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 48.836,
+        "iface5A_model_acc_macro": 36.511,
         "iface5A_model_acc_ci95": [
-          43.165,
-          55.002
+          31.418,
+          41.52
         ],
-        "iface5A_delta_vs_prior_pp": 15.716,
+        "iface5A_delta_vs_prior_pp": 3.392,
         "iface5A_delta_ci95": [
-          12.132,
-          19.767
+          -1.979,
+          9.5
         ],
-        "iface5A_rep_reg": "1614/408",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_rep_reg": "1296/1077",
+        "iface5A_mcnemar_p_seed1": 0.010466454807284475,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 48.836,
+        "base_readout4A_model_acc_macro": 36.511,
         "base_readout4A_model_acc_ci95": [
-          43.165,
-          55.002
+          31.418,
+          41.52
         ],
-        "base_readout4A_delta_vs_prior_pp": 15.716,
+        "base_readout4A_delta_vs_prior_pp": 3.392,
         "base_readout4A_delta_ci95": [
-          12.132,
-          19.767
+          -1.979,
+          9.5
         ],
-        "base_readout4A_rep_reg": "1614/408"
+        "base_readout4A_rep_reg": "1296/1077"
+      },
+      "interface_region|joint|alternating/rna": {
+        "clusters": 73,
+        "global_prior_acc_macro": 67.313,
+        "global_model_acc_macro": 54.104,
+        "global_model_acc_ci95": [
+          43.433,
+          65.23
+        ],
+        "global_delta_vs_prior_pp": -13.209,
+        "global_delta_ci95": [
+          -23.481,
+          -2.287
+        ],
+        "global_rep_reg": "504/1170",
+        "iface5A_clusters": 73,
+        "iface5A_prior_acc_macro": 66.964,
+        "iface5A_model_acc_macro": 53.631,
+        "iface5A_model_acc_ci95": [
+          42.819,
+          64.748
+        ],
+        "iface5A_delta_vs_prior_pp": -13.333,
+        "iface5A_delta_ci95": [
+          -23.671,
+          -2.299
+        ],
+        "iface5A_rep_reg": "504/1170",
+        "iface5A_mcnemar_p_seed1": 8.306679265836326e-21,
+        "base_readout4A_clusters": 71,
+        "base_readout4A_prior_acc_macro": 60.12,
+        "base_readout4A_model_acc_macro": 50.982,
+        "base_readout4A_model_acc_ci95": [
+          40.375,
+          63.033
+        ],
+        "base_readout4A_delta_vs_prior_pp": -9.138,
+        "base_readout4A_delta_ci95": [
+          -26.39,
+          11.945
+        ],
+        "base_readout4A_rep_reg": "414/735"
       },
       "interface_region|joint|joint_random/protein": {
         "clusters": 73,
         "global_prior_acc_macro": 33.609,
-        "global_model_acc_macro": 49.166,
+        "global_model_acc_macro": 36.102,
         "global_model_acc_ci95": [
-          43.614,
-          55.492
+          31.203,
+          40.99
         ],
-        "global_delta_vs_prior_pp": 15.557,
+        "global_delta_vs_prior_pp": 2.493,
         "global_delta_ci95": [
-          12.497,
-          19.254
+          -2.978,
+          8.829
         ],
-        "global_rep_reg": "1626/439",
+        "global_rep_reg": "1288/1098",
         "iface5A_clusters": 73,
         "iface5A_prior_acc_macro": 33.368,
-        "iface5A_model_acc_macro": 49.091,
+        "iface5A_model_acc_macro": 36.394,
         "iface5A_model_acc_ci95": [
-          43.594,
-          55.322
+          31.265,
+          41.386
         ],
-        "iface5A_delta_vs_prior_pp": 15.723,
+        "iface5A_delta_vs_prior_pp": 3.026,
         "iface5A_delta_ci95": [
-          12.618,
-          19.625
+          -2.536,
+          9.396
         ],
-        "iface5A_rep_reg": "1626/439",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_rep_reg": "1288/1095",
+        "iface5A_mcnemar_p_seed1": 0.02058399256326388,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.368,
-        "base_readout4A_model_acc_macro": 49.091,
+        "base_readout4A_model_acc_macro": 36.394,
         "base_readout4A_model_acc_ci95": [
-          43.594,
-          55.322
+          31.265,
+          41.386
         ],
-        "base_readout4A_delta_vs_prior_pp": 15.723,
+        "base_readout4A_delta_vs_prior_pp": 3.026,
         "base_readout4A_delta_ci95": [
-          12.618,
-          19.625
+          -2.536,
+          9.396
         ],
-        "base_readout4A_rep_reg": "1626/439"
+        "base_readout4A_rep_reg": "1288/1095"
+      },
+      "interface_region|joint|joint_random/rna": {
+        "clusters": 73,
+        "global_prior_acc_macro": 66.103,
+        "global_model_acc_macro": 55.381,
+        "global_model_acc_ci95": [
+          46.241,
+          65.15
+        ],
+        "global_delta_vs_prior_pp": -10.722,
+        "global_delta_ci95": [
+          -19.777,
+          -1.499
+        ],
+        "global_rep_reg": "547/1051",
+        "iface5A_clusters": 73,
+        "iface5A_prior_acc_macro": 65.745,
+        "iface5A_model_acc_macro": 54.921,
+        "iface5A_model_acc_ci95": [
+          45.733,
+          64.562
+        ],
+        "iface5A_delta_vs_prior_pp": -10.824,
+        "iface5A_delta_ci95": [
+          -19.976,
+          -1.507
+        ],
+        "iface5A_rep_reg": "547/1051",
+        "iface5A_mcnemar_p_seed1": 9.546101932363423e-13,
+        "base_readout4A_clusters": 71,
+        "base_readout4A_prior_acc_macro": 58.977,
+        "base_readout4A_model_acc_macro": 50.845,
+        "base_readout4A_model_acc_ci95": [
+          40.454,
+          62.275
+        ],
+        "base_readout4A_delta_vs_prior_pp": -8.131,
+        "base_readout4A_delta_ci95": [
+          -25.247,
+          12.575
+        ],
+        "base_readout4A_rep_reg": "412/696"
       },
       "interface_region|joint|rna_first/protein": {
         "clusters": 73,
         "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 48.911,
+        "global_model_acc_macro": 36.218,
         "global_model_acc_ci95": [
-          43.194,
-          55.175
+          31.362,
+          41.121
         ],
-        "global_delta_vs_prior_pp": 15.548,
+        "global_delta_vs_prior_pp": 2.856,
         "global_delta_ci95": [
-          12.072,
-          19.434
+          -2.417,
+          8.948
         ],
-        "global_rep_reg": "1614/408",
+        "global_rep_reg": "1296/1080",
         "iface5A_clusters": 73,
         "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 48.836,
+        "iface5A_model_acc_macro": 36.511,
         "iface5A_model_acc_ci95": [
-          43.165,
-          55.002
+          31.418,
+          41.52
         ],
-        "iface5A_delta_vs_prior_pp": 15.716,
+        "iface5A_delta_vs_prior_pp": 3.392,
         "iface5A_delta_ci95": [
-          12.132,
-          19.767
+          -1.979,
+          9.5
         ],
-        "iface5A_rep_reg": "1614/408",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_rep_reg": "1296/1077",
+        "iface5A_mcnemar_p_seed1": 0.010466454807284475,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 48.836,
+        "base_readout4A_model_acc_macro": 36.511,
         "base_readout4A_model_acc_ci95": [
-          43.165,
-          55.002
+          31.418,
+          41.52
         ],
-        "base_readout4A_delta_vs_prior_pp": 15.716,
+        "base_readout4A_delta_vs_prior_pp": 3.392,
         "base_readout4A_delta_ci95": [
-          12.132,
-          19.767
+          -1.979,
+          9.5
         ],
-        "base_readout4A_rep_reg": "1614/408"
+        "base_readout4A_rep_reg": "1296/1077"
       },
-      "interface_region|protein_only|protein_first/protein": {
+      "interface_region|joint|rna_first/rna": {
         "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 48.911,
+        "global_prior_acc_macro": 67.313,
+        "global_model_acc_macro": 54.185,
         "global_model_acc_ci95": [
-          43.194,
-          55.175
+          43.691,
+          65.15
         ],
-        "global_delta_vs_prior_pp": 15.548,
+        "global_delta_vs_prior_pp": -13.128,
         "global_delta_ci95": [
-          12.072,
-          19.434
+          -23.133,
+          -2.344
         ],
-        "global_rep_reg": "1614/408",
+        "global_rep_reg": "510/1167",
         "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 48.836,
+        "iface5A_prior_acc_macro": 66.964,
+        "iface5A_model_acc_macro": 53.712,
         "iface5A_model_acc_ci95": [
-          43.165,
-          55.002
+          43.113,
+          64.502
         ],
-        "iface5A_delta_vs_prior_pp": 15.716,
+        "iface5A_delta_vs_prior_pp": -13.252,
         "iface5A_delta_ci95": [
-          12.132,
-          19.767
+          -23.337,
+          -2.351
         ],
-        "iface5A_rep_reg": "1614/408",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 48.836,
+        "iface5A_rep_reg": "510/1167",
+        "iface5A_mcnemar_p_seed1": 2.9594544937328615e-20,
+        "base_readout4A_clusters": 71,
+        "base_readout4A_prior_acc_macro": 60.12,
+        "base_readout4A_model_acc_macro": 51.291,
         "base_readout4A_model_acc_ci95": [
-          43.165,
-          55.002
+          40.718,
+          63.311
         ],
-        "base_readout4A_delta_vs_prior_pp": 15.716,
+        "base_readout4A_delta_vs_prior_pp": -8.829,
         "base_readout4A_delta_ci95": [
-          12.132,
-          19.767
+          -26.132,
+          12.154
         ],
-        "base_readout4A_rep_reg": "1614/408"
-      }
-    },
-    "ligandmpnn_official_pretrained_tierB_ref": {
-      "global|joint|joint_random/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 39.499,
-        "global_model_acc_macro": 45.442,
-        "global_model_acc_ci95": [
-          42.144,
-          48.725
-        ],
-        "global_delta_vs_prior_pp": 5.943,
-        "global_delta_ci95": [
-          4.836,
-          6.659
-        ],
-        "global_rep_reg": "7647/4307",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 29.958,
-        "iface5A_model_acc_macro": 43.711,
-        "iface5A_model_acc_ci95": [
-          40.146,
-          47.18
-        ],
-        "iface5A_delta_vs_prior_pp": 13.753,
-        "iface5A_delta_ci95": [
-          11.507,
-          15.704
-        ],
-        "iface5A_rep_reg": "1613/556",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 29.958,
-        "base_readout4A_model_acc_macro": 43.711,
-        "base_readout4A_model_acc_ci95": [
-          40.146,
-          47.18
-        ],
-        "base_readout4A_delta_vs_prior_pp": 13.753,
-        "base_readout4A_delta_ci95": [
-          11.507,
-          15.704
-        ],
-        "base_readout4A_rep_reg": "1613/556"
-      },
-      "global|protein_only|protein_first/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 38.098,
-        "global_model_acc_macro": 46.357,
-        "global_model_acc_ci95": [
-          43.01,
-          49.605
-        ],
-        "global_delta_vs_prior_pp": 8.26,
-        "global_delta_ci95": [
-          7.174,
-          9.107
-        ],
-        "global_rep_reg": "9256/4382",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 27.426,
-        "iface5A_model_acc_macro": 46.214,
-        "iface5A_model_acc_ci95": [
-          43.295,
-          49.877
-        ],
-        "iface5A_delta_vs_prior_pp": 18.788,
-        "iface5A_delta_ci95": [
-          16.024,
-          21.736
-        ],
-        "iface5A_rep_reg": "1892/514",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 27.426,
-        "base_readout4A_model_acc_macro": 46.214,
-        "base_readout4A_model_acc_ci95": [
-          43.295,
-          49.877
-        ],
-        "base_readout4A_delta_vs_prior_pp": 18.788,
-        "base_readout4A_delta_ci95": [
-          16.024,
-          21.736
-        ],
-        "base_readout4A_rep_reg": "1892/514"
-      },
-      "interface_region|joint|alternating/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 49.791,
-        "global_model_acc_ci95": [
-          44.369,
-          55.612
-        ],
-        "global_delta_vs_prior_pp": 16.428,
-        "global_delta_ci95": [
-          13.457,
-          19.736
-        ],
-        "global_rep_reg": "1689/408",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 49.728,
-        "iface5A_model_acc_ci95": [
-          44.432,
-          55.541
-        ],
-        "iface5A_delta_vs_prior_pp": 16.609,
-        "iface5A_delta_ci95": [
-          13.591,
-          20.069
-        ],
-        "iface5A_rep_reg": "1689/408",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 49.728,
-        "base_readout4A_model_acc_ci95": [
-          44.432,
-          55.541
-        ],
-        "base_readout4A_delta_vs_prior_pp": 16.609,
-        "base_readout4A_delta_ci95": [
-          13.591,
-          20.069
-        ],
-        "base_readout4A_rep_reg": "1689/408"
-      },
-      "interface_region|joint|joint_random/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.609,
-        "global_model_acc_macro": 50.124,
-        "global_model_acc_ci95": [
-          44.724,
-          56.225
-        ],
-        "global_delta_vs_prior_pp": 16.515,
-        "global_delta_ci95": [
-          13.915,
-          19.766
-        ],
-        "global_rep_reg": "1709/443",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.368,
-        "iface5A_model_acc_macro": 50.064,
-        "iface5A_model_acc_ci95": [
-          44.747,
-          56.129
-        ],
-        "iface5A_delta_vs_prior_pp": 16.696,
-        "iface5A_delta_ci95": [
-          14.003,
-          20.044
-        ],
-        "iface5A_rep_reg": "1709/443",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.368,
-        "base_readout4A_model_acc_macro": 50.064,
-        "base_readout4A_model_acc_ci95": [
-          44.747,
-          56.129
-        ],
-        "base_readout4A_delta_vs_prior_pp": 16.696,
-        "base_readout4A_delta_ci95": [
-          14.003,
-          20.044
-        ],
-        "base_readout4A_rep_reg": "1709/443"
-      },
-      "interface_region|joint|rna_first/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 49.791,
-        "global_model_acc_ci95": [
-          44.369,
-          55.612
-        ],
-        "global_delta_vs_prior_pp": 16.428,
-        "global_delta_ci95": [
-          13.457,
-          19.736
-        ],
-        "global_rep_reg": "1689/408",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 49.728,
-        "iface5A_model_acc_ci95": [
-          44.432,
-          55.541
-        ],
-        "iface5A_delta_vs_prior_pp": 16.609,
-        "iface5A_delta_ci95": [
-          13.591,
-          20.069
-        ],
-        "iface5A_rep_reg": "1689/408",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 49.728,
-        "base_readout4A_model_acc_ci95": [
-          44.432,
-          55.541
-        ],
-        "base_readout4A_delta_vs_prior_pp": 16.609,
-        "base_readout4A_delta_ci95": [
-          13.591,
-          20.069
-        ],
-        "base_readout4A_rep_reg": "1689/408"
-      },
-      "interface_region|protein_only|protein_first/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 52.399,
-        "global_model_acc_ci95": [
-          47.797,
-          57.953
-        ],
-        "global_delta_vs_prior_pp": 19.036,
-        "global_delta_ci95": [
-          16.331,
-          22.775
-        ],
-        "global_rep_reg": "1869/414",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 52.368,
-        "iface5A_model_acc_ci95": [
-          47.82,
-          57.974
-        ],
-        "iface5A_delta_vs_prior_pp": 19.248,
-        "iface5A_delta_ci95": [
-          16.471,
-          23.141
-        ],
-        "iface5A_rep_reg": "1869/414",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 52.368,
-        "base_readout4A_model_acc_ci95": [
-          47.82,
-          57.974
-        ],
-        "base_readout4A_delta_vs_prior_pp": 19.248,
-        "base_readout4A_delta_ci95": [
-          16.471,
-          23.141
-        ],
-        "base_readout4A_rep_reg": "1869/414"
+        "base_readout4A_rep_reg": "423/732"
       }
     },
     "ligandmpnn_retrained_same_data_tierA_safe": {
@@ -582,7 +405,7 @@
           5.119
         ],
         "iface5A_rep_reg": "1183/1151",
-        "iface5A_mcnemar_p_seed1": 0.521088,
+        "iface5A_mcnemar_p_seed1": 0.5210879202305881,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 29.958,
         "base_readout4A_model_acc_macro": 30.412,
@@ -624,7 +447,7 @@
           7.079
         ],
         "iface5A_rep_reg": "1255/1084",
-        "iface5A_mcnemar_p_seed1": 0.00044,
+        "iface5A_mcnemar_p_seed1": 0.0004396403347198311,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 27.426,
         "base_readout4A_model_acc_macro": 30.23,
@@ -666,7 +489,7 @@
           9.5
         ],
         "iface5A_rep_reg": "1296/1077",
-        "iface5A_mcnemar_p_seed1": 0.010466,
+        "iface5A_mcnemar_p_seed1": 0.010466454807284475,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.12,
         "base_readout4A_model_acc_macro": 36.511,
@@ -708,7 +531,7 @@
           9.396
         ],
         "iface5A_rep_reg": "1288/1095",
-        "iface5A_mcnemar_p_seed1": 0.020584,
+        "iface5A_mcnemar_p_seed1": 0.02058399256326388,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.368,
         "base_readout4A_model_acc_macro": 36.394,
@@ -750,7 +573,7 @@
           9.5
         ],
         "iface5A_rep_reg": "1296/1077",
-        "iface5A_mcnemar_p_seed1": 0.010466,
+        "iface5A_mcnemar_p_seed1": 0.010466454807284475,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.12,
         "base_readout4A_model_acc_macro": 36.511,
@@ -792,7 +615,7 @@
           9.5
         ],
         "iface5A_rep_reg": "1296/1077",
-        "iface5A_mcnemar_p_seed1": 0.010466,
+        "iface5A_mcnemar_p_seed1": 0.010466454807284475,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.12,
         "base_readout4A_model_acc_macro": 36.511,
@@ -806,766 +629,6 @@
           9.5
         ],
         "base_readout4A_rep_reg": "1296/1077"
-      }
-    },
-    "ligandmpnn_retrained_same_data_tierB": {
-      "global|joint|joint_random/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 39.499,
-        "global_model_acc_macro": 33.213,
-        "global_model_acc_ci95": [
-          30.659,
-          34.866
-        ],
-        "global_delta_vs_prior_pp": -6.285,
-        "global_delta_ci95": [
-          -9.289,
-          -2.645
-        ],
-        "global_rep_reg": "7238/11995",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 29.958,
-        "iface5A_model_acc_macro": 30.412,
-        "iface5A_model_acc_ci95": [
-          27.879,
-          32.245
-        ],
-        "iface5A_delta_vs_prior_pp": 0.454,
-        "iface5A_delta_ci95": [
-          -3.854,
-          5.119
-        ],
-        "iface5A_rep_reg": "1183/1151",
-        "iface5A_mcnemar_p_seed1": 0.521088,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 29.958,
-        "base_readout4A_model_acc_macro": 30.412,
-        "base_readout4A_model_acc_ci95": [
-          27.879,
-          32.245
-        ],
-        "base_readout4A_delta_vs_prior_pp": 0.454,
-        "base_readout4A_delta_ci95": [
-          -3.854,
-          5.119
-        ],
-        "base_readout4A_rep_reg": "1183/1151"
-      },
-      "global|protein_only|protein_first/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 38.098,
-        "global_model_acc_macro": 33.909,
-        "global_model_acc_ci95": [
-          31.111,
-          35.815
-        ],
-        "global_delta_vs_prior_pp": -4.189,
-        "global_delta_ci95": [
-          -7.455,
-          -0.15
-        ],
-        "global_rep_reg": "8124/11467",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 27.426,
-        "iface5A_model_acc_macro": 31.385,
-        "iface5A_model_acc_ci95": [
-          28.561,
-          33.822
-        ],
-        "iface5A_delta_vs_prior_pp": 3.958,
-        "iface5A_delta_ci95": [
-          -0.763,
-          9.091
-        ],
-        "iface5A_rep_reg": "1339/1097",
-        "iface5A_mcnemar_p_seed1": 1e-06,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 27.426,
-        "base_readout4A_model_acc_macro": 31.385,
-        "base_readout4A_model_acc_ci95": [
-          28.561,
-          33.822
-        ],
-        "base_readout4A_delta_vs_prior_pp": 3.958,
-        "base_readout4A_delta_ci95": [
-          -0.763,
-          9.091
-        ],
-        "base_readout4A_rep_reg": "1339/1097"
-      },
-      "interface_region|joint|alternating/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 36.36,
-        "global_model_acc_ci95": [
-          31.648,
-          41.126
-        ],
-        "global_delta_vs_prior_pp": 2.998,
-        "global_delta_ci95": [
-          -2.31,
-          9.091
-        ],
-        "global_rep_reg": "1308/1092",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 36.655,
-        "iface5A_model_acc_ci95": [
-          31.814,
-          41.612
-        ],
-        "iface5A_delta_vs_prior_pp": 3.535,
-        "iface5A_delta_ci95": [
-          -1.939,
-          9.732
-        ],
-        "iface5A_rep_reg": "1308/1089",
-        "iface5A_mcnemar_p_seed1": 0.01086,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 36.655,
-        "base_readout4A_model_acc_ci95": [
-          31.814,
-          41.612
-        ],
-        "base_readout4A_delta_vs_prior_pp": 3.535,
-        "base_readout4A_delta_ci95": [
-          -1.939,
-          9.732
-        ],
-        "base_readout4A_rep_reg": "1308/1089"
-      },
-      "interface_region|joint|joint_random/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.609,
-        "global_model_acc_macro": 36.294,
-        "global_model_acc_ci95": [
-          31.538,
-          41.164
-        ],
-        "global_delta_vs_prior_pp": 2.685,
-        "global_delta_ci95": [
-          -2.908,
-          9.241
-        ],
-        "global_rep_reg": "1300/1110",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.368,
-        "iface5A_model_acc_macro": 36.588,
-        "iface5A_model_acc_ci95": [
-          31.637,
-          41.599
-        ],
-        "iface5A_delta_vs_prior_pp": 3.22,
-        "iface5A_delta_ci95": [
-          -2.527,
-          9.741
-        ],
-        "iface5A_rep_reg": "1300/1107",
-        "iface5A_mcnemar_p_seed1": 0.019548,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.368,
-        "base_readout4A_model_acc_macro": 36.588,
-        "base_readout4A_model_acc_ci95": [
-          31.637,
-          41.599
-        ],
-        "base_readout4A_delta_vs_prior_pp": 3.22,
-        "base_readout4A_delta_ci95": [
-          -2.527,
-          9.741
-        ],
-        "base_readout4A_rep_reg": "1300/1107"
-      },
-      "interface_region|joint|rna_first/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 36.36,
-        "global_model_acc_ci95": [
-          31.648,
-          41.126
-        ],
-        "global_delta_vs_prior_pp": 2.998,
-        "global_delta_ci95": [
-          -2.31,
-          9.091
-        ],
-        "global_rep_reg": "1308/1092",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 36.655,
-        "iface5A_model_acc_ci95": [
-          31.814,
-          41.612
-        ],
-        "iface5A_delta_vs_prior_pp": 3.535,
-        "iface5A_delta_ci95": [
-          -1.939,
-          9.732
-        ],
-        "iface5A_rep_reg": "1308/1089",
-        "iface5A_mcnemar_p_seed1": 0.01086,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 36.655,
-        "base_readout4A_model_acc_ci95": [
-          31.814,
-          41.612
-        ],
-        "base_readout4A_delta_vs_prior_pp": 3.535,
-        "base_readout4A_delta_ci95": [
-          -1.939,
-          9.732
-        ],
-        "base_readout4A_rep_reg": "1308/1089"
-      },
-      "interface_region|protein_only|protein_first/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 37.85,
-        "global_model_acc_ci95": [
-          33.251,
-          42.661
-        ],
-        "global_delta_vs_prior_pp": 4.487,
-        "global_delta_ci95": [
-          -0.765,
-          10.639
-        ],
-        "global_rep_reg": "1371/1059",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 38.16,
-        "iface5A_model_acc_ci95": [
-          33.409,
-          43.111
-        ],
-        "iface5A_delta_vs_prior_pp": 5.04,
-        "iface5A_delta_ci95": [
-          -0.476,
-          11.169
-        ],
-        "iface5A_rep_reg": "1371/1056",
-        "iface5A_mcnemar_p_seed1": 0.000256,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 38.16,
-        "base_readout4A_model_acc_ci95": [
-          33.409,
-          43.111
-        ],
-        "base_readout4A_delta_vs_prior_pp": 5.04,
-        "base_readout4A_delta_ci95": [
-          -0.476,
-          11.169
-        ],
-        "base_readout4A_rep_reg": "1371/1056"
-      }
-    },
-    "na_mpnn_official_pretrained_ref": {
-      "global|joint|joint_random/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 39.499,
-        "global_model_acc_macro": 46.572,
-        "global_model_acc_ci95": [
-          40.929,
-          51.99
-        ],
-        "global_delta_vs_prior_pp": 7.073,
-        "global_delta_ci95": [
-          4.037,
-          9.792
-        ],
-        "global_rep_reg": "10649/6391",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 29.958,
-        "iface5A_model_acc_macro": 48.66,
-        "iface5A_model_acc_ci95": [
-          42.021,
-          54.716
-        ],
-        "iface5A_delta_vs_prior_pp": 18.702,
-        "iface5A_delta_ci95": [
-          13.44,
-          23.036
-        ],
-        "iface5A_rep_reg": "2209/649",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 29.958,
-        "base_readout4A_model_acc_macro": 48.66,
-        "base_readout4A_model_acc_ci95": [
-          42.021,
-          54.716
-        ],
-        "base_readout4A_delta_vs_prior_pp": 18.702,
-        "base_readout4A_delta_ci95": [
-          13.44,
-          23.036
-        ],
-        "base_readout4A_rep_reg": "2209/649"
-      },
-      "global|joint|joint_random/rna": {
-        "clusters": 73,
-        "global_prior_acc_macro": 47.99,
-        "global_model_acc_macro": 49.393,
-        "global_model_acc_ci95": [
-          45.289,
-          54.054
-        ],
-        "global_delta_vs_prior_pp": 1.403,
-        "global_delta_ci95": [
-          -3.156,
-          5.27
-        ],
-        "global_rep_reg": "2707/2711",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 48.321,
-        "iface5A_model_acc_macro": 48.538,
-        "iface5A_model_acc_ci95": [
-          43.937,
-          53.546
-        ],
-        "iface5A_delta_vs_prior_pp": 0.217,
-        "iface5A_delta_ci95": [
-          -5.748,
-          5.172
-        ],
-        "iface5A_rep_reg": "603/641",
-        "iface5A_mcnemar_p_seed1": 0.29416,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 47.406,
-        "base_readout4A_model_acc_macro": 48.312,
-        "base_readout4A_model_acc_ci95": [
-          43.278,
-          53.323
-        ],
-        "base_readout4A_delta_vs_prior_pp": 0.906,
-        "base_readout4A_delta_ci95": [
-          -6.689,
-          6.501
-        ],
-        "base_readout4A_rep_reg": "330/341"
-      },
-      "global|protein_only|protein_first/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 38.098,
-        "global_model_acc_macro": 46.424,
-        "global_model_acc_ci95": [
-          40.714,
-          51.819
-        ],
-        "global_delta_vs_prior_pp": 8.326,
-        "global_delta_ci95": [
-          5.234,
-          11.189
-        ],
-        "global_rep_reg": "11524/6262",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 27.426,
-        "iface5A_model_acc_macro": 47.035,
-        "iface5A_model_acc_ci95": [
-          40.095,
-          53.215
-        ],
-        "iface5A_delta_vs_prior_pp": 19.608,
-        "iface5A_delta_ci95": [
-          14.526,
-          24.027
-        ],
-        "iface5A_rep_reg": "2246/607",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 27.426,
-        "base_readout4A_model_acc_macro": 47.035,
-        "base_readout4A_model_acc_ci95": [
-          40.095,
-          53.215
-        ],
-        "base_readout4A_delta_vs_prior_pp": 19.608,
-        "base_readout4A_delta_ci95": [
-          14.526,
-          24.027
-        ],
-        "base_readout4A_rep_reg": "2246/607"
-      },
-      "global|rna_only|rna_first/rna": {
-        "clusters": 73,
-        "global_prior_acc_macro": 47.164,
-        "global_model_acc_macro": 49.183,
-        "global_model_acc_ci95": [
-          44.912,
-          54.126
-        ],
-        "global_delta_vs_prior_pp": 2.019,
-        "global_delta_ci95": [
-          -2.436,
-          6.193
-        ],
-        "global_rep_reg": "3244/2560",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 46.774,
-        "iface5A_model_acc_macro": 47.936,
-        "iface5A_model_acc_ci95": [
-          43.14,
-          53.202
-        ],
-        "iface5A_delta_vs_prior_pp": 1.162,
-        "iface5A_delta_ci95": [
-          -4.363,
-          6.45
-        ],
-        "iface5A_rep_reg": "610/600",
-        "iface5A_mcnemar_p_seed1": 0.795842,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 46.612,
-        "base_readout4A_model_acc_macro": 47.776,
-        "base_readout4A_model_acc_ci95": [
-          42.683,
-          53.171
-        ],
-        "base_readout4A_delta_vs_prior_pp": 1.163,
-        "base_readout4A_delta_ci95": [
-          -5.984,
-          8.333
-        ],
-        "base_readout4A_rep_reg": "331/311"
-      },
-      "interface_region|joint|alternating/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 56.461,
-        "global_model_acc_ci95": [
-          49.634,
-          62.548
-        ],
-        "global_delta_vs_prior_pp": 23.099,
-        "global_delta_ci95": [
-          18.16,
-          27.704
-        ],
-        "global_rep_reg": "2337/564",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 56.496,
-        "iface5A_model_acc_ci95": [
-          49.783,
-          62.531
-        ],
-        "iface5A_delta_vs_prior_pp": 23.377,
-        "iface5A_delta_ci95": [
-          18.397,
-          28.128
-        ],
-        "iface5A_rep_reg": "2337/564",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 56.496,
-        "base_readout4A_model_acc_ci95": [
-          49.783,
-          62.531
-        ],
-        "base_readout4A_delta_vs_prior_pp": 23.377,
-        "base_readout4A_delta_ci95": [
-          18.397,
-          28.128
-        ],
-        "base_readout4A_rep_reg": "2337/564"
-      },
-      "interface_region|joint|alternating/rna": {
-        "clusters": 73,
-        "global_prior_acc_macro": 67.313,
-        "global_model_acc_macro": 61.072,
-        "global_model_acc_ci95": [
-          52.514,
-          70.115
-        ],
-        "global_delta_vs_prior_pp": -6.241,
-        "global_delta_ci95": [
-          -14.847,
-          3.186
-        ],
-        "global_rep_reg": "549/885",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 66.964,
-        "iface5A_model_acc_macro": 60.668,
-        "iface5A_model_acc_ci95": [
-          52.172,
-          69.635
-        ],
-        "iface5A_delta_vs_prior_pp": -6.296,
-        "iface5A_delta_ci95": [
-          -14.915,
-          3.263
-        ],
-        "iface5A_rep_reg": "549/885",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 71,
-        "base_readout4A_prior_acc_macro": 60.12,
-        "base_readout4A_model_acc_macro": 59.012,
-        "base_readout4A_model_acc_ci95": [
-          49.13,
-          70.124
-        ],
-        "base_readout4A_delta_vs_prior_pp": -1.108,
-        "base_readout4A_delta_ci95": [
-          -17.199,
-          18.312
-        ],
-        "base_readout4A_rep_reg": "420/579"
-      },
-      "interface_region|joint|joint_random/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.609,
-        "global_model_acc_macro": 56.5,
-        "global_model_acc_ci95": [
-          49.735,
-          62.553
-        ],
-        "global_delta_vs_prior_pp": 22.891,
-        "global_delta_ci95": [
-          18.207,
-          27.442
-        ],
-        "global_rep_reg": "2314/567",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.368,
-        "iface5A_model_acc_macro": 56.536,
-        "iface5A_model_acc_ci95": [
-          50.026,
-          62.528
-        ],
-        "iface5A_delta_vs_prior_pp": 23.168,
-        "iface5A_delta_ci95": [
-          18.449,
-          27.787
-        ],
-        "iface5A_rep_reg": "2314/567",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.368,
-        "base_readout4A_model_acc_macro": 56.536,
-        "base_readout4A_model_acc_ci95": [
-          50.026,
-          62.528
-        ],
-        "base_readout4A_delta_vs_prior_pp": 23.168,
-        "base_readout4A_delta_ci95": [
-          18.449,
-          27.787
-        ],
-        "base_readout4A_rep_reg": "2314/567"
-      },
-      "interface_region|joint|joint_random/rna": {
-        "clusters": 73,
-        "global_prior_acc_macro": 66.103,
-        "global_model_acc_macro": 63.9,
-        "global_model_acc_ci95": [
-          56.704,
-          71.982
-        ],
-        "global_delta_vs_prior_pp": -2.203,
-        "global_delta_ci95": [
-          -9.984,
-          5.576
-        ],
-        "global_rep_reg": "611/737",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 65.745,
-        "iface5A_model_acc_macro": 63.522,
-        "iface5A_model_acc_ci95": [
-          56.227,
-          71.715
-        ],
-        "iface5A_delta_vs_prior_pp": -2.223,
-        "iface5A_delta_ci95": [
-          -10.142,
-          5.638
-        ],
-        "iface5A_rep_reg": "611/737",
-        "iface5A_mcnemar_p_seed1": 0.05539,
-        "base_readout4A_clusters": 71,
-        "base_readout4A_prior_acc_macro": 58.977,
-        "base_readout4A_model_acc_macro": 61.946,
-        "base_readout4A_model_acc_ci95": [
-          53.209,
-          71.634
-        ],
-        "base_readout4A_delta_vs_prior_pp": 2.97,
-        "base_readout4A_delta_ci95": [
-          -12.257,
-          20.721
-        ],
-        "base_readout4A_rep_reg": "448/491"
-      },
-      "interface_region|joint|rna_first/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 55.727,
-        "global_model_acc_ci95": [
-          48.913,
-          61.57
-        ],
-        "global_delta_vs_prior_pp": 22.364,
-        "global_delta_ci95": [
-          17.402,
-          26.907
-        ],
-        "global_rep_reg": "2295/555",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 55.754,
-        "iface5A_model_acc_ci95": [
-          49.096,
-          61.683
-        ],
-        "iface5A_delta_vs_prior_pp": 22.635,
-        "iface5A_delta_ci95": [
-          17.628,
-          27.241
-        ],
-        "iface5A_rep_reg": "2295/555",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 55.754,
-        "base_readout4A_model_acc_ci95": [
-          49.096,
-          61.683
-        ],
-        "base_readout4A_delta_vs_prior_pp": 22.635,
-        "base_readout4A_delta_ci95": [
-          17.628,
-          27.241
-        ],
-        "base_readout4A_rep_reg": "2295/555"
-      },
-      "interface_region|joint|rna_first/rna": {
-        "clusters": 73,
-        "global_prior_acc_macro": 67.313,
-        "global_model_acc_macro": 61.674,
-        "global_model_acc_ci95": [
-          53.438,
-          70.483
-        ],
-        "global_delta_vs_prior_pp": -5.639,
-        "global_delta_ci95": [
-          -13.957,
-          3.436
-        ],
-        "global_rep_reg": "546/861",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 66.964,
-        "iface5A_model_acc_macro": 61.276,
-        "iface5A_model_acc_ci95": [
-          52.903,
-          70.163
-        ],
-        "iface5A_delta_vs_prior_pp": -5.688,
-        "iface5A_delta_ci95": [
-          -14.031,
-          3.509
-        ],
-        "iface5A_rep_reg": "546/861",
-        "iface5A_mcnemar_p_seed1": 2e-06,
-        "base_readout4A_clusters": 71,
-        "base_readout4A_prior_acc_macro": 60.12,
-        "base_readout4A_model_acc_macro": 59.966,
-        "base_readout4A_model_acc_ci95": [
-          50.327,
-          70.619
-        ],
-        "base_readout4A_delta_vs_prior_pp": -0.154,
-        "base_readout4A_delta_ci95": [
-          -15.455,
-          18.872
-        ],
-        "base_readout4A_rep_reg": "420/561"
-      },
-      "interface_region|protein_only|protein_first/protein": {
-        "clusters": 73,
-        "global_prior_acc_macro": 33.363,
-        "global_model_acc_macro": 56.39,
-        "global_model_acc_ci95": [
-          49.982,
-          62.293
-        ],
-        "global_delta_vs_prior_pp": 23.027,
-        "global_delta_ci95": [
-          18.382,
-          27.833
-        ],
-        "global_rep_reg": "2304/561",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 33.12,
-        "iface5A_model_acc_macro": 56.445,
-        "iface5A_model_acc_ci95": [
-          50.194,
-          62.369
-        ],
-        "iface5A_delta_vs_prior_pp": 23.326,
-        "iface5A_delta_ci95": [
-          18.649,
-          28.166
-        ],
-        "iface5A_rep_reg": "2304/558",
-        "iface5A_mcnemar_p_seed1": 0.0,
-        "base_readout4A_clusters": 73,
-        "base_readout4A_prior_acc_macro": 33.12,
-        "base_readout4A_model_acc_macro": 56.445,
-        "base_readout4A_model_acc_ci95": [
-          50.194,
-          62.369
-        ],
-        "base_readout4A_delta_vs_prior_pp": 23.326,
-        "base_readout4A_delta_ci95": [
-          18.649,
-          28.166
-        ],
-        "base_readout4A_rep_reg": "2304/558"
-      },
-      "interface_region|rna_only|rna_first/rna": {
-        "clusters": 73,
-        "global_prior_acc_macro": 67.313,
-        "global_model_acc_macro": 61.642,
-        "global_model_acc_ci95": [
-          53.341,
-          70.585
-        ],
-        "global_delta_vs_prior_pp": -5.671,
-        "global_delta_ci95": [
-          -14.164,
-          3.56
-        ],
-        "global_rep_reg": "564/870",
-        "iface5A_clusters": 73,
-        "iface5A_prior_acc_macro": 66.964,
-        "iface5A_model_acc_macro": 61.244,
-        "iface5A_model_acc_ci95": [
-          52.991,
-          70.178
-        ],
-        "iface5A_delta_vs_prior_pp": -5.72,
-        "iface5A_delta_ci95": [
-          -14.293,
-          3.611
-        ],
-        "iface5A_rep_reg": "564/870",
-        "iface5A_mcnemar_p_seed1": 4e-06,
-        "base_readout4A_clusters": 71,
-        "base_readout4A_prior_acc_macro": 60.12,
-        "base_readout4A_model_acc_macro": 60.244,
-        "base_readout4A_model_acc_ci95": [
-          50.492,
-          70.978
-        ],
-        "base_readout4A_delta_vs_prior_pp": 0.124,
-        "base_readout4A_delta_ci95": [
-          -16.106,
-          19.629
-        ],
-        "base_readout4A_rep_reg": "438/573"
       }
     },
     "na_mpnn_retrained_same_data": {
@@ -1596,7 +659,7 @@
           1.066
         ],
         "iface5A_rep_reg": "1026/1226",
-        "iface5A_mcnemar_p_seed1": 2.7e-05,
+        "iface5A_mcnemar_p_seed1": 2.7477391201269164e-05,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 29.958,
         "base_readout4A_model_acc_macro": 28.063,
@@ -1638,7 +701,7 @@
           -5.062
         ],
         "iface5A_rep_reg": "532/942",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_mcnemar_p_seed1": 1.687172281155994e-26,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 47.406,
         "base_readout4A_model_acc_macro": 36.975,
@@ -1680,7 +743,7 @@
           4.079
         ],
         "iface5A_rep_reg": "1056/1120",
-        "iface5A_mcnemar_p_seed1": 0.176839,
+        "iface5A_mcnemar_p_seed1": 0.17683919142749244,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 27.426,
         "base_readout4A_model_acc_macro": 28.06,
@@ -1722,7 +785,7 @@
           -6.492
         ],
         "iface5A_rep_reg": "515/925",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_mcnemar_p_seed1": 4.3683231231060455e-27,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 46.612,
         "base_readout4A_model_acc_macro": 35.532,
@@ -1764,7 +827,7 @@
           3.145
         ],
         "iface5A_rep_reg": "1059/1047",
-        "iface5A_mcnemar_p_seed1": 0.90985,
+        "iface5A_mcnemar_p_seed1": 0.9098500327472846,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.12,
         "base_readout4A_model_acc_macro": 32.104,
@@ -1806,7 +869,7 @@
           -1.905
         ],
         "iface5A_rep_reg": "510/1164",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_mcnemar_p_seed1": 4.064254733576482e-20,
         "base_readout4A_clusters": 71,
         "base_readout4A_prior_acc_macro": 60.12,
         "base_readout4A_model_acc_macro": 51.312,
@@ -1848,7 +911,7 @@
           3.034
         ],
         "iface5A_rep_reg": "1078/1024",
-        "iface5A_mcnemar_p_seed1": 0.450015,
+        "iface5A_mcnemar_p_seed1": 0.4500152667494396,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.368,
         "base_readout4A_model_acc_macro": 32.67,
@@ -1890,7 +953,7 @@
           -1.357
         ],
         "iface5A_rep_reg": "549/1055",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_mcnemar_p_seed1": 2.9777687252033924e-13,
         "base_readout4A_clusters": 71,
         "base_readout4A_prior_acc_macro": 58.977,
         "base_readout4A_model_acc_macro": 50.902,
@@ -1932,7 +995,7 @@
           3.125
         ],
         "iface5A_rep_reg": "1065/1035",
-        "iface5A_mcnemar_p_seed1": 0.73373,
+        "iface5A_mcnemar_p_seed1": 0.7337299956962473,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.12,
         "base_readout4A_model_acc_macro": 32.239,
@@ -1974,7 +1037,7 @@
           -2.351
         ],
         "iface5A_rep_reg": "510/1167",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_mcnemar_p_seed1": 2.9594544937328615e-20,
         "base_readout4A_clusters": 71,
         "base_readout4A_prior_acc_macro": 60.12,
         "base_readout4A_model_acc_macro": 51.291,
@@ -2016,7 +1079,7 @@
           3.759
         ],
         "iface5A_rep_reg": "1122/999",
-        "iface5A_mcnemar_p_seed1": 0.13249,
+        "iface5A_mcnemar_p_seed1": 0.13249002850335392,
         "base_readout4A_clusters": 73,
         "base_readout4A_prior_acc_macro": 33.12,
         "base_readout4A_model_acc_macro": 33.122,
@@ -2058,7 +1121,7 @@
           -2.252
         ],
         "iface5A_rep_reg": "513/1182",
-        "iface5A_mcnemar_p_seed1": 0.0,
+        "iface5A_mcnemar_p_seed1": 9.668942948884282e-21,
         "base_readout4A_clusters": 71,
         "base_readout4A_prior_acc_macro": 60.12,
         "base_readout4A_model_acc_macro": 51.433,

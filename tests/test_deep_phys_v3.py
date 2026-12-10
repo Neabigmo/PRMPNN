@@ -11,7 +11,7 @@ from prmpnn_benchmark.deep_phys_v3 import (
     R_ENV_V3_DIM,
     compute_causal_candidate_physics_v3,
     encode_interface_env_v3,
-    generate_deep_phys_v3_autoregressive,
+    generate_env_adapter_autoregressive,
 )
 from prmpnn_benchmark.geometry import rigid_transform
 from prmpnn_benchmark.inference import generate_autoregressive
@@ -20,7 +20,7 @@ from tests.test_deep_phys_v2 import _dummy_lib_v2
 
 
 def test_v3_strict_safe_only_signature_has_no_full_atoms():
-    for fn in (encode_interface_env_v3, compute_causal_candidate_physics_v3, generate_deep_phys_v3_autoregressive):
+    for fn in (encode_interface_env_v3, compute_causal_candidate_physics_v3, generate_env_adapter_autoregressive):
         params = set(inspect.signature(fn).parameters)
         assert "protein_full_atoms" not in params
         assert "rna_full_atoms" not in params
@@ -125,7 +125,7 @@ def test_v3_zero_init_and_target_label_non_leakage_on_local_mask():
         "graph": SimpleNamespace(),
     }
     ref = generate_autoregressive(_DirectPrior(), batch, temperature=0.0)
-    got = generate_deep_phys_v3_autoregressive(model, batch, protein_poly=protein, rna_poly=rna)
+    got = generate_env_adapter_autoregressive(model, batch, protein_poly=protein, rna_poly=rna)
     assert torch.equal(ref.protein_sequence, got.protein_sequence)
     assert torch.equal(ref.rna_sequence, got.rna_sequence)
 
@@ -133,11 +133,11 @@ def test_v3_zero_init_and_target_label_non_leakage_on_local_mask():
     with torch.no_grad():
         for p in model.parameters():
             p.add_(torch.randn_like(p) * 0.05)
-    out1 = generate_deep_phys_v3_autoregressive(model, batch, protein_poly=protein, rna_poly=rna)
+    out1 = generate_env_adapter_autoregressive(model, batch, protein_poly=protein, rna_poly=rna)
     batch_mut = dict(batch)
     batch_mut["protein_target"] = torch.tensor([3, 19, 12, 14])  # Mutate ONLY designed targets!
     batch_mut["rna_target"] = torch.tensor([2, 3, 1])
-    out2 = generate_deep_phys_v3_autoregressive(model, batch_mut, protein_poly=protein, rna_poly=rna)
+    out2 = generate_env_adapter_autoregressive(model, batch_mut, protein_poly=protein, rna_poly=rna)
     assert torch.equal(out1.protein_sequence, out2.protein_sequence)
     assert torch.equal(out1.rna_sequence, out2.rna_sequence)
     assert torch.equal(out1.protein_step_logits[p_des], out2.protein_step_logits[p_des])

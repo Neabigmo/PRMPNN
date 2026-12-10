@@ -1,6 +1,6 @@
 import torch
 
-from scripts.evaluate_prmpnn import _paired, _select_interface_sites
+from evaluation.evaluate_prmpnn import _paired, _select_interface_sites
 from scripts.report_refinement_val import summarize
 
 

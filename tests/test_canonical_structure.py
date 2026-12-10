@@ -1,7 +1,7 @@
 import numpy as np
 import torch
 
-from scripts.canonical_structure import (
+from evaluation.canonical_structure import (
     apply_canonical_protein_mapping,
     build_canonical_protein_mapping,
 )

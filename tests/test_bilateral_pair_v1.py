@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from prmpnn_benchmark.bilateral_pair_v1 import BilateralPairV1
 from prmpnn_benchmark.geometry import build_safe_graph
-from scripts.train_bilateral_pair_v1 import _compact
+from training.build_rollout_cache import _compact
 
 
 def _inputs(synthetic_complex):

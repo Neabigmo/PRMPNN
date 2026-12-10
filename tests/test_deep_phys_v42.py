@@ -11,7 +11,7 @@ from prmpnn_benchmark.deep_phys_v42 import (
     compute_causal_wc_wobble_compat_selfrank_v42,
     compute_rna_base_contact_gate_v42,
     compute_rna_v42_candidate_physics,
-    generate_deep_phys_v42_autoregressive,
+    generate_model_final_autoregressive,
 )
 from prmpnn_benchmark.geometry import rigid_transform
 from prmpnn_benchmark.inference import generate_autoregressive
@@ -199,7 +199,7 @@ def test_v42_se3_leakage_and_zero_init_parity():
         "graph": SimpleNamespace(),
     }
     ref = generate_autoregressive(_DirectPrior(), batch, temperature=0.0)
-    got = generate_deep_phys_v42_autoregressive(
+    got = generate_model_final_autoregressive(
         model, batch, protein_poly=protein, rna_poly=rna,
         protein_full_atoms=p_atoms, rna_full_atoms=r_atoms, allow_partner_full_atoms=True,
     )

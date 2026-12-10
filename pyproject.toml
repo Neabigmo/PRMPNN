@@ -14,10 +14,13 @@ addopts = "-q --strict-markers"
 markers = ["integration: exercises real remote dataset and archived prior checkpoints"]
 
 [tool.coverage.run]
-source = ["prmpnn_benchmark"]
+source = ["prmpnn"]
 branch = true
 
 [tool.coverage.report]
 fail_under = 80
 show_missing = true
 
+
+[tool.setuptools.packages.find]
+include = ["prmpnn", "prmpnn_benchmark", "pri"]

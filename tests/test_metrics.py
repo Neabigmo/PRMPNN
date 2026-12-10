@@ -18,7 +18,7 @@ def test_evaluate_side_reports_each_graph_shell_and_distal():
 
 
 def test_partner_conditions_share_the_same_evaluation_mask_seed() -> None:
-    from scripts.evaluate_prmpnn import _plan
+    from evaluation.evaluate_prmpnn import _plan
     rows = [{"complex_id": "X", "payload_path": "unused", "split": "val"}]
     plan = _plan(rows, 17)
     indexed = {(row["task_type"], row["partner_condition"], row["mask_mode"]): row

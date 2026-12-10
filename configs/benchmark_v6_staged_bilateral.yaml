@@ -25,11 +25,11 @@ model:
   protein_prior_margin_threshold: 0.485
   rna_prior_margin_threshold: 0.542
   prior_margin_gate_temperature: 0.05
-  interface_block_fraction_protein: 0.15
-  interface_block_fraction_rna: 0.50
+  interface_block_fraction_protein: 0.10
+  interface_block_fraction_rna: 0.30
 
 geometry:
-  atom_policy: task_aware_fixed_partner_full
+  atom_policy: safe_only
   interface_eval_threshold_angstrom: 5.0
   candidate_radius_angstrom: 12.0
   max_neighbors_per_side: 32

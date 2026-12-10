@@ -10,7 +10,7 @@ from prmpnn_benchmark.engine import (_interface_priority_weight,
 from prmpnn_benchmark.adapter import MLPBaseline, PairwiseDualPriorAdapter, SparseBidirectionalAdapter
 from prmpnn_benchmark.geometry import build_safe_graph, FEATURE_DIM
 from prmpnn_benchmark.v3 import PRMPNNv3Adapter
-from scripts.train_prmpnn import (_make_plan, _optimizer_parameter_groups,
+from training.train_prmpnn import (_make_plan, _optimizer_parameter_groups,
                                   _resolve_model_type)
 
 

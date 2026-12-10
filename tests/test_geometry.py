@@ -158,7 +158,7 @@ def test_fixed_partner_full_features_require_explicit_visibility(synthetic_compl
 
 
 def test_topk_is_enforced_per_both_sides() -> None:
-    from conftest import _polymer
+    from tests.conftest import _polymer
     p, r = _polymer(25, 0.0, "protein"), _polymer(25, 0.0, "rna")
     pd, rd = _masks(p, r)
     graph = build_safe_graph(p, r, pd, rd, radius=100.0, max_neighbors=3)

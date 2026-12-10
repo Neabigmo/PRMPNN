@@ -12,7 +12,7 @@ from prmpnn_benchmark.rna_cone_field import (
     RNA_CONE_PHYS_DIM,
     compute_rna_cone_candidate_physics,
     encode_rna_cone_env,
-    generate_deep_phys_v31_autoregressive,
+    generate_env_adapter1_autoregressive,
 )
 from tests.test_deep_phys_adapter import _DirectPrior, _make_mock_wrapper, _rich_synthetic_complex
 from tests.test_deep_phys_v2 import _dummy_lib_v2
@@ -103,6 +103,6 @@ def test_v31_zero_init_matches_direct_prior():
         "graph": SimpleNamespace(),
     }
     ref = generate_autoregressive(_DirectPrior(), batch, temperature=0.0)
-    got = generate_deep_phys_v31_autoregressive(model, batch, protein_poly=protein, rna_poly=rna)
+    got = generate_env_adapter1_autoregressive(model, batch, protein_poly=protein, rna_poly=rna)
     assert torch.equal(ref.protein_sequence, got.protein_sequence)
     assert torch.equal(ref.rna_sequence, got.rna_sequence)

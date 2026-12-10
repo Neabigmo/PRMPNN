@@ -1,37 +1,7 @@
 {
-  "preregistered_rule": "docs/FINAL_TEST_PREREGISTER_20261202.md section 2",
-  "catastrophe_threshold_pp": -0.75,
-  "v41_panel": {
-    "tierA:interface_region|joint|alternating/rna:iface5A": 0.327,
-    "tierA:interface_region|joint|rna_first/rna:iface5A": 0.43,
-    "tierA:interface_region|joint|joint_random/rna:iface5A": 0.51,
-    "tierA:interface_region|rna_only|rna_first/rna:iface5A": 0.429,
-    "tierA:global|rna_only|rna_first/rna:iface5A": 2.176,
-    "tierB:interface_region|joint|alternating/rna:iface5A": 1.117,
-    "tierB:interface_region|joint|rna_first/rna:iface5A": 0.983,
-    "tierB:interface_region|joint|joint_random/rna:iface5A": 1.555,
-    "tierB:interface_region|rna_only|rna_first/rna:iface5A": 2.31,
-    "tierB:global|rna_only|rna_first/rna:iface5A": 2.75
-  },
-  "v42_panel": {
-    "tierA:interface_region|joint|alternating/rna:iface5A": 0.824,
-    "tierA:interface_region|joint|rna_first/rna:iface5A": 0.893,
-    "tierA:interface_region|joint|joint_random/rna:iface5A": 0.446,
-    "tierA:interface_region|rna_only|rna_first/rna:iface5A": 1.085,
-    "tierA:global|rna_only|rna_first/rna:iface5A": 2.249,
-    "tierB:interface_region|joint|alternating/rna:iface5A": 1.257,
-    "tierB:interface_region|joint|rna_first/rna:iface5A": 1.112,
-    "tierB:interface_region|joint|joint_random/rna:iface5A": 1.518,
-    "tierB:interface_region|rna_only|rna_first/rna:iface5A": 2.603,
-    "tierB:global|rna_only|rna_first/rna:iface5A": 3.259
-  },
-  "v41_panel_score": 1.2587,
-  "v42_panel_score": 1.5246,
-  "v41_catastrophic_entries": [],
-  "v42_catastrophic_entries": [],
-  "winner": "v42",
-  "reason": "higher pre-registered RNA panel score",
-  "champion_checkpoint": "artifacts/audit/deep_phys_v42_full249_train_only_20261202.pt",
-  "champion_checkpoint_sha256": "106771d082308283519c1a5f7555d875527ba063705aafa5a54f70aa31bcd9e5",
+  "winner": "final",
+  "reason": "Only the final architecture was run",
+  "champion_checkpoint": "/root/autodl-tmp/pri/experiments/PRMPNN/runs/rerun_20261209/output/prmpnn_final.pt",
+  "champion_checkpoint_sha256": "ac3dceff1e66857104126c48aec42384225372fa535f406185541536209ca7b3",
   "test_accessed": false
 }

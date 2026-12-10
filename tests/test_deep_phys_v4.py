@@ -15,7 +15,7 @@ from prmpnn_benchmark.deep_phys_v4 import (
     compute_rna_v4_candidate_physics,
     encode_protein_v4_env,
     encode_rna_v4_env,
-    generate_deep_phys_v4_autoregressive,
+    generate_phys_scorer_autoregressive,
 )
 from prmpnn_benchmark.geometry import rigid_transform
 from prmpnn_benchmark.inference import generate_autoregressive
@@ -250,11 +250,11 @@ def test_v4_se3_invariance_and_zero_init_parity():
         "graph": SimpleNamespace(),
     }
     ref = generate_autoregressive(_DirectPrior(), batch, temperature=0.0)
-    got_full = generate_deep_phys_v4_autoregressive(
+    got_full = generate_phys_scorer_autoregressive(
         model, batch, protein_poly=protein, rna_poly=rna,
         protein_full_atoms=p_atoms, rna_full_atoms=r_atoms, allow_partner_full_atoms=True,
     )
-    got_safe = generate_deep_phys_v4_autoregressive(
+    got_safe = generate_phys_scorer_autoregressive(
         model, batch, protein_poly=protein, rna_poly=rna,
         protein_full_atoms=p_atoms, rna_full_atoms=r_atoms, allow_partner_full_atoms=False,
     )
