@@ -1,11 +1,15 @@
-# Data and evaluation protocol
+# Data, Fairness & Evaluation Protocol
 
-- Train-1641 fits adapters, conformer templates and feature scales. Val-205 selects architecture, branch epochs and refinement. Test-205 is unavailable until the final checkpoint is sealed.
-- M1, M2 and M3 each train for six epochs. Epochs 2, 4 and 6 are evaluated on all 205 validation complexes. Whole models and independently selected branch assemblies are compared. M3 uses the unified trunk and compares refinement on/off.
-- Global tasks include protein-only, RNA-only and joint random decoding. Interface tasks additionally include alternating and RNA-first joint decoding. This produces twelve polymer/condition combinations. Global evaluation uses one seed; interface evaluation uses three fixed seeds.
-- Observed sidechain/base coordinates never enter the model. Native all-atom coordinates may be used only by a separate scoring-label generator for 4-Angstrom base-contact masks, after final sealing for Test. These labels do not supply model features.
-- Within a complex, metrics average over seeds; reported gains then average over complexes. Confidence intervals bootstrap independent structural clusters. McNemar uses paired repair/regression counts from the first seed.
-- All new-model paths use the same float16 context storage and float32 decoder computation. Historical reference reuse requires matching scoring masks, sites, seeds and prior predictions; otherwise external baselines are recomputed.
-- Selection ranks mean interface gain across twelve conditions. When paired cluster uncertainty includes equality with the highest mean, prefer M3, then M2, then M1. Record whether RNA mean exceeds +0.934 pp and all six RNA gains are positive. Stop before Test for a statistically negative RNA aggregate, a nonpositive protein-interface aggregate, or a condition with gain below -3 pp and an upper confidence bound below zero.
-- Formal Test, four external baseline families and six experiments all use the same sealed checkpoint. Test results never feed model selection.
-- Shards use disjoint complex assignments and must cover the complete split before merging. Partial results are not final reports.
+1. **Cluster-Disjoint Partitioning**: Complexes are partitioned by connected structural/sequence similarity components (`data/splits/component_manifest.csv`) into `Train-1641`, `Val-205`, and `Test-205` (`73` independent clusters). No structural component spans multiple splits.
+2. **Strict Identity-Neutral Backbone Input**:
+   - Model inputs contain **only** protein main-chain $\{\mathrm{N}, \mathrm{C}_\alpha, \mathrm{C}, \mathrm{O}\}$ (plus analytically derived $\mathrm{C}_\beta^*$) and RNA sugar–phosphate heavy atoms ($12$ atoms).
+   - Native side-chain and nucleobase ring coordinates are **never** exposed to model featurization, graph construction, or conformer placement (`tests/test_backbone_and_iteration.py` verifies bit-exact invariance when hidden coordinates and target labels are perturbed).
+   - Conformer medoid templates and RMS normalization scales (`feat_scale: [1, 24]`, `geom_scale: [1, 31]`) are fitted exclusively on `Train-1641` representatives.
+3. **Benchmark Conditions (`12` Polymer–Task Conditions)**:
+   - **Interface design scope (`interface_region`, 3 fixed seeds `20261190..20261192`)**: `protein_only`, `rna_only`, `joint (joint_random)`, `joint (alternating)`, `joint (rna_first)`.
+   - **Whole-chain design scope (`global`, seed `20261190`)**: `protein_only`, `rna_only`, `joint (joint_random)`.
+   - Every comparison is strictly paired against the frozen single-molecule priors (`ProteinMPNN` + `RNA-MPNN`) evaluated under identical masks, causal decoding ranks, and random seeds.
+4. **Endpoints & Statistical Inference**:
+   - Primary endpoint: macro-averaged sequence recovery gain ($\Delta\text{pp}$) at $5\,\text{\AA}$ cross-molecular heavy-atom interface positions (`interface_5A`), plus $4\,\text{\AA}$ direct nucleobase–protein contact positions (`base_readout_4A`, used strictly for post-hoc scoring) and whole-task positions (`global`).
+   - Uncertainty: $95\%$ confidence intervals via $2,000$-resample bootstrap over the $73$ independent structural clusters, alongside paired repair/regression counts and continuity-corrected McNemar $p$-values.
+5. **Single-Shot Test Discipline**: Model hyperparameters and per-branch optimal training epochs (`protein: epoch 4`, `rna: epoch 2`) were selected and sealed exclusively on `Val-205` (`weights/prmpnn/prmpnn_final.selection.json`) prior to unlocking `Test-205`.

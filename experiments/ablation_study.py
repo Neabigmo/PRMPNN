@@ -1,65 +1,78 @@
-"""Compare the trained trunks, separate output heads, and iteration depth."""
+"""Architectural and iterative mechanism ablations on the single final PRMPNN checkpoint."""
+from copy import deepcopy
 from dataclasses import replace
-from pathlib import Path
 
 import torch
 
-from evaluation.evaluate_prmpnn import load_model
+from data_pipeline.splits import SplitManifests
+from evaluation.metrics import paired_metrics, summary
 from prmpnn import design_complex
 from prmpnn.inference import direct_prior
-from evaluation.metrics import paired_metrics, summary
-from data_pipeline.splits import SplitManifests
 from . import contexts, setup, write
 
 
 @torch.no_grad()
 def main():
-    args, final, priors, examples = setup(__doc__, (
-        ("--separate", {"type":Path,"required":True}),
-        ("--shared", {"type":Path,"required":True}),
-        ("--iterative", {"type":Path,"required":True}),
-    ))
-    device=next(final.parameters()).device
-    separate=load_model(args.separate,device)
-    shared=load_model(args.shared,device)
-    iterative=load_model(args.iterative,device)
-    options=iterative.options
-    parameters=[head.weight for a in iterative.adapters for head in (a.node_head,a.logit_head)]
-    node_bias=[a.node_head.bias for a in iterative.adapters]
-    baseline_parameters=[v.clone() for v in parameters+node_bias]
-    settings={"separate":(separate,separate.options), "shared":(shared,shared.options),
-              "iterative":(iterative,iterative.options), "final":(final,final.options)}
-    settings.update({f"rounds_{r}": (iterative,replace(options,rounds=r,refine_sweeps=0))
-                     for r in range(4)})
-    settings.update({name:(iterative,options) for name in ("head_hidden_only","head_logit_only")})
-    settings["with_pair_refinement"]=(iterative,replace(options,refine_sweeps=1))
-    settings["without_pair_refinement"]=(iterative,replace(options,refine_sweeps=0))
-    rows=[]
-    for s,task in examples():
-        ctx=contexts(priors,s)
-        prior=direct_prior(priors,s,task,ctx)
-        fields=final.fields(s)
-        for name,(model, opts) in settings.items():
-            iterative.options=options
-            for dest,src in zip(parameters+node_bias,baseline_parameters):
-                dest.copy_(src)
-            if name=="head_hidden_only":
-                for head in parameters[1::2]:
-                    head.zero_()
-            elif name=="head_logit_only":
-                for head in parameters[::2]+node_bias:
-                    head.zero_()
-            model.options=opts
-            details={}
-            prediction=design_complex(model,priors,s,task,contexts=ctx,fields=fields,diagnostics=details)
-            for side,polymer in enumerate(("protein","rna")):
-                metrics=paired_metrics(s.targets[side],prior[side],prediction[side],task.design[side]&s.interface[side])
-                if metrics:
-                    rows.append(dict(metrics,complex_id=s.id,condition=f"{name}/{polymer}",seed=20261190,
-                                     region="interface_5A",accepted_blocks=details["accepted_blocks"]))
-    splits=SplitManifests(args.root,args.checkpoint if args.split=="test" else None)
-    write(args,rows,summary=summary(rows,splits.components()))
+    args, base_model, priors, examples = setup(__doc__)
+    manifests = SplitManifests(args.root, args.checkpoint if args.split == "test" else None)
+    opts = base_model.options
+
+    variants = {}
+    variants["full_prmpnn"] = deepcopy(base_model)
+    variants["single_pass_no_iter"] = deepcopy(base_model)
+    variants["single_pass_no_iter"].options = replace(opts, rounds=0, site_steps=0)
+    variants["no_global_iteration"] = deepcopy(base_model)
+    variants["no_global_iteration"].options = replace(opts, rounds=0, site_steps=2)
+    variants["no_local_self_consistency"] = deepcopy(base_model)
+    variants["no_local_self_consistency"].options = replace(opts, rounds=2, site_steps=0)
+    variants["rounds_1"] = deepcopy(base_model)
+    variants["rounds_1"].options = replace(opts, rounds=1, site_steps=2)
+    variants["rounds_3"] = deepcopy(base_model)
+    variants["rounds_3"].options = replace(opts, rounds=3, site_steps=2)
+
+    m_node = deepcopy(base_model)
+    for a in m_node.adapters:
+        a.logit_head.weight.zero_()
+    variants["dueling_node_only"] = m_node
+
+    m_logit = deepcopy(base_model)
+    for a in m_logit.adapters:
+        a.node_head.weight.zero_()
+        if a.node_head.bias is not None:
+            a.node_head.bias.zero_()
+    variants["dueling_logit_only"] = m_logit
+
+    m_nopeak = deepcopy(base_model)
+    m_nopeak.adapters[0].pool.peak = False
+    variants["no_conformer_peak_pool"] = m_nopeak
+
+    rows = []
+    for s, task in examples():
+        ctx = contexts(priors, s)
+        prior_seq = direct_prior(priors, s, task, ctx)
+        fields = base_model.fields(s)
+        for name, mod in variants.items():
+            pred = design_complex(mod, priors, s, task, contexts=ctx, fields=fields)
+            for side, polymer in enumerate(("protein", "rna")):
+                m = paired_metrics(s.targets[side], prior_seq[side], pred[side], task.design[side] & s.interface[side])
+                if m:
+                    rows.append(dict(
+                        m, complex_id=s.id, condition=f"{name}/{polymer}",
+                        seed=20261190, region="interface_5A",
+                    ))
+        # Also test without RNA stem exposure shield
+        fields_noshield = (fields[0], replace(fields[1], exposed=torch.ones_like(fields[1].exposed)))
+        pred_ns = design_complex(base_model, priors, s, task, contexts=ctx, fields=fields_noshield)
+        for side, polymer in enumerate(("protein", "rna")):
+            m = paired_metrics(s.targets[side], prior_seq[side], pred_ns[side], task.design[side] & s.interface[side])
+            if m:
+                rows.append(dict(
+                    m, complex_id=s.id, condition=f"no_rna_stem_shield/{polymer}",
+                    seed=20261190, region="interface_5A",
+                ))
+
+    write(args, rows, summary=summary(rows, manifests.components()))
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
     main()

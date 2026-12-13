@@ -1,8 +1,13 @@
 __pycache__/
 .pytest_cache/
 *.py[cod]
+*.egg-info/
+build/
+dist/
 *.partial
 *.progress.pt
+*.log
+
 /cache/
 /data/complexes/
 /data/payloads/
@@ -11,10 +16,13 @@ __pycache__/
 /data/shared/
 /weights/priors/
 /weights/baselines/
-/weights/prmpnn/candidate_*.pt
-/results/**/shard_*.json
-/results/**/*.log
-/experiments_archive/
+/baselines/common/
+/baselines/ligandmpnn/
+/baselines/na_mpnn/
+/baselines/third_party/
+/results/benchmark/formal/
+/results/benchmark/validation/
+/results/benchmark/test.json
 
 .env
 .env.*
