@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "prmpnn"
 version = "1.0.0"
-description = "Identity-neutral backbone protein-RNA inverse folding"
+description = "Bilateral protein-RNA sequence design from backbone coordinates"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.2", "numpy", "scipy"]
 license = {file = "LICENSE"}
@@ -14,5 +14,5 @@ license = {file = "LICENSE"}
 test = ["pytest"]
 
 [tool.setuptools.packages.find]
-include = ["prmpnn*", "data_pipeline*", "training*", "evaluation*", "experiments*", "pri*", "baselines*"]
-exclude = ["tests*", "experiments_archive*"]
+include = ["prmpnn*", "data_pipeline*", "training*", "evaluation*", "experiments*", "visualization*", "baselines*"]
+exclude = ["tests*"]

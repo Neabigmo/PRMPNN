@@ -14,11 +14,12 @@ class SplitManifests:
         self.checkpoint = None
         if test_checkpoint is not None:
             checkpoint = Path(test_checkpoint)
-            seal = json.loads(checkpoint.with_suffix(".selection.json").read_text())
+            seal_file = checkpoint.parent / "validation_seal.json"
+            seal = json.loads(seal_file.read_text())
             digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
-            if (checkpoint.name != "prmpnn_final.pt" or seal["split"] != "val" or
+            if (checkpoint.name != "prmpnn.pt" or seal["split"] != "val" or
                     seal["source_count"] != 205 or seal["sha256"] != digest):
-                raise PermissionError("Test-205 requires the Val-205 selected checkpoint and its matching SHA-256.")
+                raise PermissionError("Test-205 requires the Val-205 sealed prmpnn.pt checkpoint and matching SHA-256.")
             self.checkpoint = checkpoint
         self.manifest = self.root / "data/splits"
 

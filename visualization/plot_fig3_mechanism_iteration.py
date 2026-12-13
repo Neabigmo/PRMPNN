@@ -35,13 +35,11 @@ def build_fig3():
     # =========================================================================
     ax_a = fig.add_subplot(gs[:, 0])
     items = [
-        ("full_prmpnn", "Full PRMPNN  (Dueling + R=2 + K=2)"),
-        ("rounds_3", "Reciprocal iteration depth  R = 3, K = 2"),
-        ("rounds_1", "Reciprocal iteration depth  R = 1, K = 2"),
-        ("no_local_self_consistency", "Global soft-field only  (R = 2, K = 0)"),
-        ("single_pass_no_iter", "Single-pass Dueling  (R = 0, K = 0)"),
-        ("dueling_logit_only", "Dueling: Candidate Δℓ only  (Δh = 0)"),
-        ("dueling_node_only", "Dueling: Node Δh only  (Δℓ = 0)"),
+        ("full_prmpnn", "Full PRMPNN  (Site Δh + Candidate Δℓ + 2-level iter.)"),
+        ("no_local_self_consistency", "+ Global soft-cloud rounds  (2 rounds, no local step)"),
+        ("single_pass_no_iter", "Combined single-pass  (Site Δh + Candidate Δℓ)"),
+        ("dueling_logit_only", "Candidate fit Δℓ only  (no chain-wide Δh)"),
+        ("dueling_node_only", "Site context Δh only  (no candidate contrast Δℓ)"),
     ]
     y = np.arange(len(items))[::-1]
     h = 0.36

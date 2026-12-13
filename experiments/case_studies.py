@@ -6,7 +6,7 @@ import torch
 from baselines.safe_rollout import ExternalBaselines
 from data_pipeline.splits import SplitManifests
 from data_pipeline.structures import read_complex
-from data_pipeline.tasks import seed_for, task_for
+from data_pipeline.tasks import benchmark_seed, seed_for, task_for
 from prmpnn import design_complex
 from prmpnn.chemistry import PROTEIN_ALPHABET, RNA_ALPHABET
 from prmpnn.inference import decode, direct_prior, initialize, prepare
@@ -27,7 +27,7 @@ def main():
         iface, _ = labels[cid]
         st = replace(st, interface=iface).to(device)
         task = task_for(st, "interface_region", "joint", "joint_random",
-                        seed_for("deep-phys-eval", 20261190, cid, "joint", "interface_region", "joint_random"))
+                        benchmark_seed(20261190, cid, "joint", "interface_region", "joint_random"))
         if task is None:
             continue
         pm = task.design[0] & st.interface[0]

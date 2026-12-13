@@ -30,7 +30,7 @@ def main(root: Path):
     res = root / "results"
     load = lambda p: json.loads(p.read_text(encoding="utf-8"))
 
-    seal = load(root / "weights/prmpnn/prmpnn_final.selection.json")
+    seal = load(root / "weights/prmpnn/validation_seal.json")
     tsum = load(root / "weights/prmpnn/training_summary.json")
     test_sum = load(res / "benchmark/TEST_SUMMARY.json")
     ext = load(res / "baselines/external.json")["models"]

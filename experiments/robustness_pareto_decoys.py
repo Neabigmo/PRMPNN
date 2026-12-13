@@ -9,7 +9,7 @@ import torch.nn.functional as F
 from baselines.safe_rollout import ExternalBaselines
 from data_pipeline.splits import SplitManifests
 from data_pipeline.structures import read_complex
-from data_pipeline.tasks import seed_for, task_for
+from data_pipeline.tasks import benchmark_seed, seed_for, task_for
 from evaluation.metrics import paired_metrics
 from prmpnn import design_complex
 from prmpnn.chemistry import PROTEIN_ALPHABET
@@ -97,7 +97,7 @@ def main():
         iface, _ = labels[cid]
         st = replace(st, interface=iface).to(device)
         task = task_for(st, "interface_region", "joint", "joint_random",
-                        seed_for("deep-phys-eval", 20261190, cid, "joint", "interface_region", "joint_random"))
+                        benchmark_seed(20261190, cid, "joint", "interface_region", "joint_random"))
         if task is None:
             continue
         ctx = contexts(priors, st)
@@ -144,9 +144,9 @@ def main():
 
         # 3. Bilateral Interface Specificity Decoys (scoring joint bilateral interface pseudo-log-likelihood)
         t_po = task_for(st, "interface_region", "protein_only", "protein_first",
-                        seed_for("deep-phys-eval", 20261190, cid, "protein_only", "interface_region", "protein_first"))
+                        benchmark_seed(20261190, cid, "protein_only", "interface_region", "protein_first"))
         t_ro = task_for(st, "interface_region", "rna_only", "rna_first",
-                        seed_for("deep-phys-eval", 20261190, cid, "rna_only", "interface_region", "rna_first"))
+                        benchmark_seed(20261190, cid, "rna_only", "interface_region", "rna_first"))
         p_inds = torch.where(st.interface[0])[0]
         r_inds = torch.where(st.interface[1])[0]
         if t_po is not None and t_ro is not None and len(p_inds) >= 4 and len(r_inds) >= 3:

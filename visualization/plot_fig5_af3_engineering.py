@@ -29,26 +29,22 @@ def build_fig5():
     gs = gridspec.GridSpec(2, 2, width_ratios=[1.05, 1.0], height_ratios=[1.02, 1.0], wspace=0.28, hspace=0.38)
 
     # =========================================================================
-    # PANEL A (Top Left): AlphaFold 3 Co-Folding Confidence (ipTM & iPAE)
+    # PANEL A (Top Left): AlphaFold 3 De Novo Whole-Complex Co-Folding
     # =========================================================================
     ax_a = fig.add_subplot(gs[0, 0])
     af_sum = af3["summary"]
-    # Compare across interface_region & global designs + native reference
-    conds = ["prior_interface_region", "nampnn_interface_region", "prmpnn_interface_region",
-             "prior_global", "nampnn_global", "prmpnn_global", "native"]
+    conds = ["nampnn_global", "prior_global", "prmpnn_global", "native"]
     present = [c for c in conds if c in af_sum]
     lbl_map = {
-        "prior_interface_region": "Frozen Prior\n(interface)",
-        "nampnn_interface_region": "NA-MPNN\n(interface)",
-        "prmpnn_interface_region": "PRMPNN\n(interface)",
-        "prior_global": "Frozen Prior\n(whole-chain)",
-        "nampnn_global": "NA-MPNN\n(whole-chain)",
-        "prmpnn_global": "PRMPNN\n(whole-chain)",
-        "native": "Crystal Seq.\n(ceiling)",
+        "nampnn_global": "Same-Data\nNA-MPNN\n(2.29M)",
+        "prior_global": "Frozen\nPriors\n(partner-blind)",
+        "prmpnn_global": "PRMPNN\n(Ours)\n(31.8k)",
+        "native": "Crystal\nSequence\n(ceiling)",
     }
     col_map = {
-        "prior_interface_region": "#94A3B8", "nampnn_interface_region": "#FCA5A5", "prmpnn_interface_region": "#2563EB",
-        "prior_global": "#CBD5E1", "nampnn_global": "#FECACA", "prmpnn_global": "#1D4ED8",
+        "nampnn_global": "#FCA5A5",
+        "prior_global": "#94A3B8",
+        "prmpnn_global": "#2563EB",
         "native": "#0F172A",
     }
     ax_a2 = ax_a.twinx()
@@ -57,29 +53,30 @@ def build_fig5():
     x = np.arange(len(present))
     w = 0.36
     iptms = [af_sum[c]["mean_iptm"] for c in present]
-    irmsds = [af_sum[c]["median_interface_irmsd"] for c in present]
+    irmsds = [af_sum[c]["mean_interface_irmsd"] for c in present]
+    hconf = [af_sum[c]["high_conf_iptm_ge_050_pct"] for c in present]
 
     for i, c in enumerate(present):
-        ax_a.bar(x[i] - w / 2, iptms[i], w, color=col_map[c], edgecolor="#0F172A", lw=0.9,
+        ax_a.bar(x[i] - w / 2, iptms[i], w, color=col_map[c], edgecolor="#0F172A", lw=0.95,
                  label="Mean AF3 ipTM ↑" if i == 2 else None)
-        ax_a.text(x[i] - w / 2, iptms[i] + 0.012, f"{iptms[i]:.2f}", ha="center", va="bottom",
-                  fontsize=6.4, fontweight="bold" if "prmpnn" in c else "normal", color="#0F172A")
-    ax_a2.plot(x + w / 2 + 0.04, irmsds, "D--", color="#D97706", lw=1.8, markersize=5.2, label="Median pocket iRMSD (Å) ↓")
+        ax_a.text(x[i] - w / 2, iptms[i] + 0.015, f"{iptms[i]:.2f}\n({hconf[i]:.0f}%≥0.5)", ha="center", va="bottom",
+                  fontsize=6.5, fontweight="bold" if "prmpnn" in c else "normal", color="#0F172A")
+    ax_a2.plot(x + w / 2 + 0.03, irmsds, "D--", color="#D97706", lw=1.9, markersize=5.8, label="Mean pocket iRMSD (Å) ↓")
     for i in range(len(present)):
-        ax_a2.text(x[i] + w / 2 + 0.06, irmsds[i] + 0.55, f"{irmsds[i]:.1f}Å", ha="center", va="bottom",
-                   fontsize=6.1, color="#B45309", fontweight="bold")
+        ax_a2.text(x[i] + w / 2 + 0.05, irmsds[i] + 0.55, f"{irmsds[i]:.1f} Å", ha="center", va="bottom",
+                   fontsize=6.6, color="#B45309", fontweight="bold")
 
     ax_a.set_xticks(x)
-    ax_a.set_xticklabels([lbl_map[c] for c in present], fontsize=6.9)
-    ax_a.set_ylim(0, max(iptms) * 1.28 + 0.05)
-    ax_a2.set_ylim(0, max(irmsds) * 1.32 + 1.0)
+    ax_a.set_xticklabels([lbl_map[c] for c in present], fontsize=7.4)
+    ax_a.set_ylim(0, 0.62)
+    ax_a2.set_ylim(8, 22.5)
     ax_a.set_ylabel("AlphaFold 3 Complex ipTM ↑", fontsize=8.2, fontweight="bold")
     ax_a2.set_ylabel("Pocket iRMSD (Å) ↓", fontsize=8.0, fontweight="bold", color="#B45309")
 
     h1, l1 = ax_a.get_legend_handles_labels()
     h2, l2 = ax_a2.get_legend_handles_labels()
     ax_a.legend(h1 + h2, l1 + l2, frameon=False, fontsize=7.0, loc="upper left")
-    ax_a.set_title(f"a   AlphaFold 3 single-sequence co-folding ({af3['n_complexes_evaluated']} clusters)",
+    ax_a.set_title("a   De novo whole-complex AlphaFold 3 co-folding (20 clusters)",
                    loc="left", fontsize=9.4, fontweight="bold", pad=8)
 
     # =========================================================================

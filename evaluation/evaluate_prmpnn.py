@@ -10,7 +10,7 @@ import torch
 
 from data_pipeline.splits import SplitManifests
 from data_pipeline.structures import read_complex
-from data_pipeline.tasks import seed_for, task_for
+from data_pipeline.tasks import benchmark_seed, seed_for, task_for
 from prmpnn import PRMPNN, PriorsBundle, design_complex
 from prmpnn.inference import direct_prior
 from prmpnn.model import ModelOptions
@@ -49,7 +49,7 @@ def save_model(model, path):
 
 
 def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=False, static=None):
-    if split == "test" and (not allow_test or Path(checkpoint).name != "prmpnn_final.pt"):
+    if split == "test" and (not allow_test or Path(checkpoint).name != "prmpnn.pt"):
         raise PermissionError("Test-205 requires the sealed final model and explicit unlock")
     manifests = SplitManifests(root, checkpoint if allow_test else None)
     cids = manifests.rows(split)
@@ -93,7 +93,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
         for scope, task_name, policy, seed in task_specs():
             task = task_for(
                 structure, scope, task_name, policy,
-                seed_for("deep-phys-eval", seed, cid, task_name, scope, policy),
+                benchmark_seed(seed, cid, task_name, scope, policy),
             )
             if task is None:
                 skipped += 1
@@ -128,7 +128,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
                 "seconds": time.monotonic() - started,
             }), flush=True)
     result = {
-        "split": split, "checkpoint": str(checkpoint), "atom_policy": "safe_only",
+        "split": split, "checkpoint": str(checkpoint), "input_mode": "backbone_only",
         "source": list(source), "cids": assigned, "skip": skipped,
         "records": records, "summary": summary(records, comp), "diagnostics": diagnostics,
         "base_readout_labels_available": any(r["region"] == "base_readout_4A" for r in records),

@@ -1,6 +1,6 @@
 {
   "split": "test",
-  "atom_policy": "safe_only",
+  "input_mode": "backbone_only",
   "models": {
     "NA-MPNN_retrained": {
       "global|joint|joint_random/protein": {

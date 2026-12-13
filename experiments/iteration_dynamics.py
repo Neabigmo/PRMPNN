@@ -9,7 +9,7 @@ import torch.nn.functional as F
 
 from data_pipeline.splits import SplitManifests
 from data_pipeline.structures import read_complex
-from data_pipeline.tasks import seed_for, task_for
+from data_pipeline.tasks import benchmark_seed, seed_for, task_for
 from prmpnn import design_complex
 from prmpnn.chemistry import PROTEIN_ALPHABET
 from prmpnn.inference import direct_prior, decode, initialize, prepare
@@ -57,7 +57,7 @@ def main():
         iface, _ = labels[cid]
         st = replace(st, interface=iface).to(device)
         task = task_for(st, "interface_region", "joint", "joint_random",
-                        seed_for("deep-phys-eval", 20261190, cid, "joint", "interface_region", "joint_random"))
+                        benchmark_seed(20261190, cid, "joint", "interface_region", "joint_random"))
         if task is None:
             continue
         ctx = contexts(priors, st)
@@ -116,7 +116,7 @@ def main():
         seqs_by_mode = {"prior": [], "single_pass": [], "prmpnn": []}
         for pol in order_policies:
             t_pol = task_for(st, "interface_region", "joint", pol,
-                             seed_for("deep-phys-eval", 20261190, cid, "joint", "interface_region", pol))
+                             benchmark_seed(20261190, cid, "joint", "interface_region", pol))
             if t_pol is None:
                 continue
             seqs_by_mode["prior"].append(direct_prior(priors, st, t_pol, ctx))

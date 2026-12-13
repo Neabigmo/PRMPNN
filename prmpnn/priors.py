@@ -494,7 +494,31 @@ class PriorsBundle:
         self.rna = FrozenMPNNWrapper(rna)
 
     @classmethod
-    def load(cls, device):
-        from pri.priors import load
-
-        return cls(*load(str(device)))
+    def load(cls, device, priors_dir=None):
+        import sys
+        from pathlib import Path
+        pdir = Path(priors_dir) if priors_dir is not None else Path(__file__).resolve().parents[1] / "weights" / "priors"
+        if str(pdir) not in sys.path:
+            sys.path.insert(0, str(pdir))
+        from prif_pkg.priors.load import load_priors
+        cfg = {
+            "protein": {
+                "checkpoint": str(pdir / "protein/v_48_020.pt"),
+                "checkpoint_alphabet": "ACDEFGHIKLMNPQRSTVWYX",
+                "num_edges": 48,
+                "source_file": str(pdir / "protein/vendor_mpnn.py"),
+            },
+            "rna": {
+                "checkpoint": str(pdir / "rna/best.pt"),
+                "config": str(pdir / "rna/configs/na_mpnn_fixbb.json"),
+                "training_root": str(pdir / "rna/training_code"),
+                "official_root": str(pdir / "rna/training_code/third_party_na_mpnn"),
+            },
+            "scoring": {
+                "seed": 20261018,
+                "order_mode": "random_fixed",
+                "candidate_batch": 32,
+                "score_mode": "full_sequence_delta",
+            },
+        }
+        return cls(*load_priors(cfg, device=str(device)))

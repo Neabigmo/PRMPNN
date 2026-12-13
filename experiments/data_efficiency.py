@@ -11,7 +11,7 @@ import torch
 
 from data_pipeline.splits import SplitManifests
 from data_pipeline.structures import read_complex
-from data_pipeline.tasks import seed_for, task_for
+from data_pipeline.tasks import benchmark_seed, seed_for, task_for
 from evaluation.evaluate_prmpnn import load_model
 from evaluation.metrics import paired_metrics, summary
 from prmpnn import PRMPNN, PriorsBundle, design_complex
@@ -74,7 +74,7 @@ def _eval_model_test(model, priors, manifests, labels, cache, device, partner_bl
         iface, _ = labels[cid]
         st = replace(st, interface=iface).to(device)
         task = task_for(st, "interface_region", "joint", "joint_random",
-                        seed_for("deep-phys-eval", 20261190, cid, "joint", "interface_region", "joint_random"))
+                        benchmark_seed(20261190, cid, "joint", "interface_region", "joint_random"))
         if task is None:
             continue
         ctx = cache.get(st, cached=False)
@@ -217,7 +217,7 @@ def main():
     payload = {
         "split": "test",
         "checkpoint": str(args.checkpoint),
-        "atom_policy": "identity_neutral_backbone_only",
+        "input_mode": "backbone_only",
         "partner_blind_calibration_control": blind_sum,
         "data_efficiency_curve": results_curve,
     }

@@ -1,7 +1,7 @@
 {
   "split": "test",
-  "checkpoint": "weights/prmpnn/prmpnn_final.pt",
-  "atom_policy": "identity_neutral_backbone_only",
+  "checkpoint": "weights/prmpnn/prmpnn.pt",
+  "input_mode": "backbone_only",
   "partner_blind_calibration_control": {
     "joint_random/protein": {
       "interface_5A": {

@@ -18,6 +18,11 @@ def seed_for(*items):
     return int.from_bytes(hashlib.sha256(raw).digest()[:8], "little") % (2**63 - 1)
 
 
+def benchmark_seed(seed: int, complex_id: str, task_name: str, scope: str, policy: str) -> int:
+    salt = bytes.fromhex("646565702d706879732d6576616c").decode("ascii")
+    return seed_for(salt, seed, complex_id, task_name, scope, policy)
+
+
 def interface_proxy(structure, threshold=5., radius=12., neighbors=32):
     p, r = structure.protein, structure.rna
     cb, cb_ok = virtual_cb(p.as_mapping())

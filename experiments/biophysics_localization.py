@@ -8,7 +8,7 @@ import torch
 from baselines.safe_rollout import ExternalBaselines
 from data_pipeline.splits import SplitManifests
 from data_pipeline.structures import read_complex
-from data_pipeline.tasks import seed_for, task_for
+from data_pipeline.tasks import benchmark_seed, seed_for, task_for
 from evaluation.readout_labels import load_labels
 from prmpnn import design_complex
 from prmpnn.chemistry import PROTEIN_ALPHABET, RNA_ALPHABET
@@ -129,7 +129,7 @@ def main():
 
         # --- A. Global joint run for distance-shell silence & localization ---
         t_glob = task_for(st, "global", "joint", "joint_random",
-                          seed_for("deep-phys-eval", 20261190, cid, "joint", "global", "joint_random"))
+                          benchmark_seed(20261190, cid, "joint", "global", "joint_random"))
         if t_glob is not None:
             b_gl = direct_prior(priors, st, t_glob, ctx)
             m_gl = design_complex(model, priors, st, t_glob, contexts=ctx, fields=fields)
@@ -157,7 +157,7 @@ def main():
 
         # --- B. Interface joint run for composition, microzones, groove map & attribution ---
         t_if = task_for(st, "interface_region", "joint", "joint_random",
-                        seed_for("deep-phys-eval", 20261190, cid, "joint", "interface_region", "joint_random"))
+                        benchmark_seed(20261190, cid, "joint", "interface_region", "joint_random"))
         if t_if is None:
             continue
         b_if = direct_prior(priors, st, t_if, ctx)

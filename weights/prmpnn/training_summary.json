@@ -16,7 +16,7 @@
   },
   "train_complexes": 1641,
   "val_complexes": 205,
-  "atom_policy": "identity_neutral_backbone_only",
+  "input_mode": "backbone_only",
   "checkpoint_sha256": "67ce6936183169ab525c77a110a6c2016ef7ba1b7b3445c41ea1536da55a707c",
   "validation": {
     "split": "val",

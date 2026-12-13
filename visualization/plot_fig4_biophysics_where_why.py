@@ -38,7 +38,7 @@ def build_fig4():
 
     p_gain = [bio["distance_shells"]["protein"][k]["net_gain_pp"] for k in sh_keys]
     r_gain = [bio["distance_shells"]["rna"][k]["net_gain_pp"] for k in sh_keys]
-    p_mod = [bio["distance_shells"]["protein"][k]["modification_rate_pct"] for k in sh_keys]
+    r_mod = [bio["distance_shells"]["rna"][k]["modification_rate_pct"] for k in sh_keys]
 
     ax_a2 = ax_a.twinx()
     ax_a2.spines["top"].set_visible(False)
@@ -46,18 +46,19 @@ def build_fig4():
     ax_a.axhline(0, color="#64748B", lw=0.9, ls="--")
     ax_a.bar(sx - w / 2, p_gain, w, color="#2563EB", edgecolor="#1E3A8A", lw=0.9, label="Protein net gain (pp)")
     ax_a.bar(sx + w / 2, r_gain, w, color="#DC2626", edgecolor="#7F1D1D", lw=0.9, label="RNA net gain (pp)")
-    ax_a2.plot(sx, p_mod, "--o", color="#D97706", lw=1.9, markersize=5.5, label="Prot. modified sites (%)")
+    ax_a2.plot(sx, r_mod, "--o", color="#D97706", lw=1.9, markersize=5.5, label="RNA modified sites (%)")
 
     for i in range(4):
-        ax_a.text(sx[i] - w / 2, max(p_gain[i], 0) + 0.25, f"{p_gain[i]:+.1f}", ha="center", va="bottom", fontsize=6.6, color="#1E3A8A", fontweight="bold")
-        ax_a2.text(sx[i] + 0.08, p_mod[i] + 1.8, f"{p_mod[i]:.1f}%", ha="left", va="bottom", fontsize=6.5, color="#B45309")
+        ax_a.text(sx[i] - w / 2, max(r_gain[i], p_gain[i], 0) + 0.25 if i == 3 else max(p_gain[i], 0) + 0.25,
+                  f"{p_gain[i]:+.1f}", ha="center", va="bottom", fontsize=6.6, color="#1E3A8A", fontweight="bold")
+        ax_a2.text(sx[i] + 0.12, r_mod[i] + 0.45, f"{r_mod[i]:.1f}%", ha="left", va="bottom", fontsize=6.5, color="#B45309", fontweight="bold")
 
     ax_a.set_xticks(sx)
     ax_a.set_xticklabels(sh_lbls, fontsize=7.4)
     ax_a.set_ylabel("Net Recovery Gain (pp)", fontsize=8.1, fontweight="bold")
     ax_a2.set_ylabel("Sequence Modified (%)", fontsize=7.9, fontweight="bold", color="#B45309")
     ax_a.set_ylim(-1.0, max(p_gain) + 2.4)
-    ax_a2.set_ylim(0, max(p_mod) * 1.28 + 3)
+    ax_a2.set_ylim(0, max(r_mod) * 1.45 + 1.2)
 
     h1, l1 = ax_a.get_legend_handles_labels()
     h2, l2 = ax_a2.get_legend_handles_labels()
@@ -66,31 +67,34 @@ def build_fig4():
                    loc="left", fontsize=9.1, fontweight="bold", pad=8)
 
     # =========================================================================
-    # PANEL B (Top Middle): Protein 2D Groove Orientation x PO4 Potential Map
+    # PANEL B (Top Middle): Protein 2D Groove Orientation x PO4 Field Map
     # =========================================================================
     ax_b = fig.add_subplot(gs[0, 1])
     grid_info = bio["protein_groove_2d_grid"]
     cells = grid_info["cells"]
-    mat = np.zeros((3, 4))
-    annot = [["" for _ in range(4)] for _ in range(3)]
+    # Pool non-groove (away + side, cos <= 0.25) vs oblique (0.25..0.65) vs into-groove (>0.65) for >=200 sites/cell
+    mat = np.zeros((3, 3))
+    annot = [["" for _ in range(3)] for _ in range(3)]
+    col_groups = [(0, 1), (2,), (3,)]
     for pi in range(3):
-        for ci in range(4):
-            c = cells[pi][ci]
-            n = max(c["n"], 1)
-            dpp = 100.0 * (c["rep"] - c["reg"]) / n
-            mat[pi, ci] = dpp
-            annot[pi][ci] = f"{dpp:+.1f} pp\n(n={c['n']})"
+        for gi, c_idxs in enumerate(col_groups):
+            n = sum(cells[pi][ci]["n"] for ci in c_idxs)
+            rep = sum(cells[pi][ci]["rep"] for ci in c_idxs)
+            reg = sum(cells[pi][ci]["reg"] for ci in c_idxs)
+            dpp = 100.0 * (rep - reg) / max(n, 1)
+            mat[pi, gi] = dpp
+            annot[pi][gi] = f"{dpp:+.1f} pp\n(n={n})"
 
-    im = ax_b.imshow(mat, cmap="YlOrRd", aspect="auto", origin="lower", vmin=-1.0, vmax=max(10.0, float(mat.max())))
+    im = ax_b.imshow(mat, cmap="YlOrRd", aspect="auto", origin="lower", vmin=0.0, vmax=max(12.0, float(mat.max())))
     for pi in range(3):
-        for ci in range(4):
-            val = mat[pi, ci]
-            tc = "#FFFFFF" if val > 0.62 * mat.max() else "#0F172A"
-            ax_b.text(ci, pi, annot[pi][ci], ha="center", va="center", fontsize=6.8,
+        for gi in range(3):
+            val = mat[pi, gi]
+            tc = "#FFFFFF" if val > 0.58 * mat.max() else "#0F172A"
+            ax_b.text(gi, pi, annot[pi][gi], ha="center", va="center", fontsize=7.2,
                       fontweight="bold" if val > 4.0 else "normal", color=tc)
 
-    ax_b.set_xticks(range(4))
-    ax_b.set_xticklabels(["Away\n(<-0.25)", "Side\n(-0.25..0.25)", "Oblique\n(0.25..0.65)", "Into groove\n(>0.65)"], fontsize=7.0)
+    ax_b.set_xticks(range(3))
+    ax_b.set_xticklabels(["Non-groove\n(cos ≤ 0.25)", "Oblique\n(0.25..0.65)", "Into groove\n(cos > 0.65)"], fontsize=7.2)
     ax_b.set_yticks(range(3))
     ax_b.set_yticklabels(["Low PO4", "Med PO4", "Deep PO4\ngroove"], fontsize=7.3)
     ax_b.set_xlabel("Sidechain Launch Alignment  $\\cos\\angle(\\mathrm{C}_\\alpha{\\to}\\mathrm{C}_\\beta^*,\\, \\mathrm{RNA})$", fontsize=7.8, fontweight="bold")

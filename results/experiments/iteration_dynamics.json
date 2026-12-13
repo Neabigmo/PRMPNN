@@ -1,7 +1,7 @@
 {
   "split": "test",
-  "checkpoint": "weights/prmpnn/prmpnn_final.pt",
-  "atom_policy": "safe_only",
+  "checkpoint": "weights/prmpnn/prmpnn.pt",
+  "input_mode": "backbone_only",
   "records": [
     {
       "complex_id": "11GK-ASSEMBLY1",

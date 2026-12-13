@@ -8,7 +8,7 @@ from .metrics import paired_metrics, summary
 from .evaluate_prmpnn import task_specs
 from .readout_labels import load_labels
 from data_pipeline.structures import read_complex
-from data_pipeline.tasks import seed_for, task_for
+from data_pipeline.tasks import benchmark_seed, seed_for, task_for
 from prmpnn import PriorsBundle
 from training.build_cache import move_static
 from prmpnn.inference import direct_prior
@@ -73,7 +73,7 @@ def recompute(root, manifests, split, device):
             (priors.protein,priors.rna),(s.protein,s.rna)))
         ctx=move_static(move_static(ctx,"cpu",compact=True),device,restore=True)
         for scope,name,policy,seed in task_specs():
-            task=task_for(s,scope,name,policy,seed_for("deep-phys-eval",seed,cid,name,scope,policy))
+            task=task_for(s,scope,name,policy,benchmark_seed(seed,cid,name,scope,policy))
             if task is None:
                 continue
             reference=direct_prior(priors,s,task,ctx)
@@ -114,7 +114,7 @@ def main():
                          "cuda" if torch.cuda.is_available() else "cpu")
     args.output.parent.mkdir(parents=True,exist_ok=True)
     partial=args.output.with_suffix(".partial")
-    partial.write_text(json.dumps({"split":benchmark["split"],"atom_policy":"safe_only","models":result},indent=2))
+    partial.write_text(json.dumps({"split":benchmark["split"],"input_mode":"backbone_only","models":result},indent=2))
     partial.replace(args.output)
 
 

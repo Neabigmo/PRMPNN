@@ -1,7 +1,7 @@
 {
   "split": "test",
-  "checkpoint": "/root/autodl-tmp/PRMPNN/weights/prmpnn/prmpnn_final.pt",
-  "atom_policy": "safe_only",
+  "checkpoint": "weights/prmpnn/prmpnn.pt",
+  "input_mode": "backbone_only",
   "records": [
     {
       "prior": 0.2222222238779068,

@@ -8,7 +8,7 @@ import torch
 
 from data_pipeline.splits import SplitManifests
 from data_pipeline.structures import read_complex
-from data_pipeline.tasks import seed_for, task_for
+from data_pipeline.tasks import benchmark_seed, seed_for, task_for
 from evaluation.evaluate_prmpnn import load_model
 from prmpnn import PriorsBundle
 from training.build_cache import move_static
@@ -35,7 +35,7 @@ def setup(description, extra=()):
             interface, _ = labels[cid]
             structure = replace(structure,interface=interface).to(device)
             scope = "interface_region"
-            task = task_for(structure,scope,name,policy,seed_for("deep-phys-eval",seed,cid,name,scope,policy))
+            task = task_for(structure,scope,name,policy,benchmark_seed(seed,cid,name,scope,policy))
             if task is not None:
                 yield structure, task
     return args, model, priors, examples
@@ -49,6 +49,6 @@ def contexts(priors, structure):
 def write(args, records, **metadata):
     args.output.parent.mkdir(parents=True,exist_ok=True)
     tmp=args.output.with_suffix(".partial")
-    tmp.write_text(json.dumps({"split":args.split,"checkpoint":str(args.checkpoint),"atom_policy":"safe_only",
+    tmp.write_text(json.dumps({"split":args.split,"checkpoint":str(args.checkpoint),"input_mode":"backbone_only",
                                "records":records,**metadata},indent=2))
     tmp.replace(args.output)
