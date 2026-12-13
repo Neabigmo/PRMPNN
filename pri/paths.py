@@ -1,12 +1,10 @@
-import os
 from pathlib import Path
-
-PRI = Path(os.environ.get('PRMPNN_PRI_ROOT', '/root/autodl-tmp/pri'))
+PRI = Path(__file__).resolve().parents[1]
 DATA = PRI / 'data'
 RECORDS = DATA / 'complex_records'
 COMPLEXES = DATA / 'complexes'
-STRUCTURES = DATA / 'structures/raw'
-PRIORS = PRI / 'priors'
+STRUCTURES = DATA / 'raw_structures'
+PRIORS = PRI / 'weights' / 'priors'
 REFERENCE = PRI / 'reference'
 WORK = PRI / 'work'
 SPLITS_JSON = DATA / 'splits.json'

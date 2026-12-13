@@ -1,3 +1,11 @@
-"""Protocol-aligned PRMPNN benchmark infrastructure."""
+"""PRMPNN protein–RNA inverse folding."""
+from .model import PRMPNN
+from .priors import PriorsBundle
 
-__version__ = "1.2.0"
+
+def design_complex(*args, **kwargs):
+    from .inference import design_complex as design
+    return design(*args, **kwargs)
+
+
+__all__ = ["PRMPNN", "PriorsBundle", "design_complex"]

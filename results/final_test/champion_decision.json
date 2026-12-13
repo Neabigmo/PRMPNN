@@ -1,7 +1,0 @@
-{
-  "winner": "final",
-  "reason": "Only the final architecture was run",
-  "champion_checkpoint": "/root/autodl-tmp/pri/experiments/PRMPNN/runs/rerun_20261209/output/prmpnn_final.pt",
-  "champion_checkpoint_sha256": "ac3dceff1e66857104126c48aec42384225372fa535f406185541536209ca7b3",
-  "test_accessed": false
-}

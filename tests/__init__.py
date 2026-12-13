@@ -1,1 +1,1 @@
-"""PRMPNN regression tests."""
+"""PRMPNN tests."""

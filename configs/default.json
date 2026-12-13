@@ -1,0 +1,15 @@
+{
+  "epochs": 6,
+  "validation_count": 205,
+  "protein": {"learning_rate": 0.0009, "weight_decay": 0.02, "gradient_clip": 1.4},
+  "rna": {"learning_rate": 0.00065, "weight_decay": 0.03, "gradient_clip": 1.0},
+  "train_context_budget_gib": 35,
+  "val_context_budget_gib": 2,
+  "context_storage_dtype": "float16",
+  "decoder_compute_dtype": "float32",
+  "partner_categories": 4,
+  "partner_conformers": "all_collision_free",
+  "M1": {"shared": false, "rounds": 0, "site_steps": 0, "refine_sweeps": 0},
+  "M2": {"shared": true, "rounds": 0, "site_steps": 0, "refine_sweeps": 0},
+  "M3": {"shared": true, "rounds": 2, "site_steps": 2, "refine_sweeps": [0, 1]}
+}

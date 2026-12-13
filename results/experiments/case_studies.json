@@ -1,0 +1,610 @@
+{
+  "split": "test",
+  "checkpoint": "/root/autodl-tmp/PRMPNN/weights/prmpnn/prmpnn_final.pt",
+  "atom_policy": "safe_only",
+  "records": [
+    {
+      "complex_id": "9YYH-ASSEMBLY1",
+      "site_changes": {
+        "protein": [
+          {
+            "index": 5,
+            "native": "A",
+            "prior": "E",
+            "prmpnn": "S",
+            "kind": "other"
+          },
+          {
+            "index": 88,
+            "native": "A",
+            "prior": "E",
+            "prmpnn": "S",
+            "kind": "other"
+          },
+          {
+            "index": 103,
+            "native": "V",
+            "prior": "K",
+            "prmpnn": "V",
+            "kind": "repair"
+          },
+          {
+            "index": 104,
+            "native": "G",
+            "prior": "K",
+            "prmpnn": "G",
+            "kind": "repair"
+          },
+          {
+            "index": 226,
+            "native": "R",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "repair"
+          },
+          {
+            "index": 231,
+            "native": "R",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "repair"
+          },
+          {
+            "index": 237,
+            "native": "R",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "repair"
+          },
+          {
+            "index": 254,
+            "native": "N",
+            "prior": "K",
+            "prmpnn": "A",
+            "kind": "other"
+          },
+          {
+            "index": 258,
+            "native": "D",
+            "prior": "K",
+            "prmpnn": "A",
+            "kind": "other"
+          },
+          {
+            "index": 265,
+            "native": "T",
+            "prior": "D",
+            "prmpnn": "T",
+            "kind": "repair"
+          },
+          {
+            "index": 285,
+            "native": "M",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 288,
+            "native": "H",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 291,
+            "native": "A",
+            "prior": "K",
+            "prmpnn": "A",
+            "kind": "repair"
+          }
+        ],
+        "rna": []
+      },
+      "net_repairs": {
+        "protein": 7,
+        "rna": 0
+      }
+    },
+    {
+      "complex_id": "8EXA-ASSEMBLY1",
+      "site_changes": {
+        "protein": [
+          {
+            "index": 4,
+            "native": "A",
+            "prior": "E",
+            "prmpnn": "S",
+            "kind": "other"
+          },
+          {
+            "index": 8,
+            "native": "R",
+            "prior": "T",
+            "prmpnn": "K",
+            "kind": "other"
+          },
+          {
+            "index": 83,
+            "native": "N",
+            "prior": "K",
+            "prmpnn": "N",
+            "kind": "repair"
+          },
+          {
+            "index": 87,
+            "native": "A",
+            "prior": "D",
+            "prmpnn": "A",
+            "kind": "repair"
+          },
+          {
+            "index": 143,
+            "native": "K",
+            "prior": "S",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 228,
+            "native": "S",
+            "prior": "K",
+            "prmpnn": "S",
+            "kind": "repair"
+          },
+          {
+            "index": 230,
+            "native": "R",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "repair"
+          },
+          {
+            "index": 235,
+            "native": "A",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 236,
+            "native": "R",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "repair"
+          },
+          {
+            "index": 257,
+            "native": "D",
+            "prior": "R",
+            "prmpnn": "N",
+            "kind": "other"
+          },
+          {
+            "index": 261,
+            "native": "K",
+            "prior": "E",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 264,
+            "native": "T",
+            "prior": "L",
+            "prmpnn": "T",
+            "kind": "repair"
+          },
+          {
+            "index": 284,
+            "native": "R",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "repair"
+          },
+          {
+            "index": 290,
+            "native": "A",
+            "prior": "A",
+            "prmpnn": "S",
+            "kind": "regression"
+          }
+        ],
+        "rna": []
+      },
+      "net_repairs": {
+        "protein": 6,
+        "rna": 0
+      }
+    },
+    {
+      "complex_id": "6QIC-ASSEMBLY1",
+      "site_changes": {
+        "protein": [
+          {
+            "index": 66,
+            "native": "R",
+            "prior": "E",
+            "prmpnn": "R",
+            "kind": "repair"
+          },
+          {
+            "index": 110,
+            "native": "G",
+            "prior": "E",
+            "prmpnn": "G",
+            "kind": "repair"
+          },
+          {
+            "index": 228,
+            "native": "G",
+            "prior": "T",
+            "prmpnn": "S",
+            "kind": "other"
+          },
+          {
+            "index": 260,
+            "native": "S",
+            "prior": "R",
+            "prmpnn": "S",
+            "kind": "repair"
+          },
+          {
+            "index": 291,
+            "native": "A",
+            "prior": "E",
+            "prmpnn": "S",
+            "kind": "other"
+          },
+          {
+            "index": 307,
+            "native": "K",
+            "prior": "R",
+            "prmpnn": "K",
+            "kind": "repair"
+          },
+          {
+            "index": 599,
+            "native": "T",
+            "prior": "R",
+            "prmpnn": "T",
+            "kind": "repair"
+          }
+        ],
+        "rna": []
+      },
+      "net_repairs": {
+        "protein": 5,
+        "rna": 0
+      }
+    },
+    {
+      "complex_id": "9K6S-ASSEMBLY1",
+      "site_changes": {
+        "protein": [
+          {
+            "index": 115,
+            "native": "K",
+            "prior": "D",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 137,
+            "native": "V",
+            "prior": "I",
+            "prmpnn": "V",
+            "kind": "repair"
+          },
+          {
+            "index": 138,
+            "native": "Q",
+            "prior": "L",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 152,
+            "native": "N",
+            "prior": "D",
+            "prmpnn": "N",
+            "kind": "repair"
+          },
+          {
+            "index": 153,
+            "native": "L",
+            "prior": "F",
+            "prmpnn": "L",
+            "kind": "repair"
+          },
+          {
+            "index": 193,
+            "native": "A",
+            "prior": "P",
+            "prmpnn": "A",
+            "kind": "repair"
+          },
+          {
+            "index": 339,
+            "native": "R",
+            "prior": "V",
+            "prmpnn": "R",
+            "kind": "repair"
+          },
+          {
+            "index": 370,
+            "native": "R",
+            "prior": "G",
+            "prmpnn": "R",
+            "kind": "repair"
+          }
+        ],
+        "rna": [
+          {
+            "index": 2,
+            "native": "C",
+            "prior": "C",
+            "prmpnn": "A",
+            "kind": "regression"
+          },
+          {
+            "index": 37,
+            "native": "U",
+            "prior": "G",
+            "prmpnn": "C",
+            "kind": "other"
+          }
+        ]
+      },
+      "net_repairs": {
+        "protein": 6,
+        "rna": -1
+      }
+    },
+    {
+      "complex_id": "9NYB-ASSEMBLY1",
+      "site_changes": {
+        "protein": [
+          {
+            "index": 12,
+            "native": "K",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "regression"
+          },
+          {
+            "index": 15,
+            "native": "E",
+            "prior": "E",
+            "prmpnn": "A",
+            "kind": "regression"
+          },
+          {
+            "index": 22,
+            "native": "T",
+            "prior": "E",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 29,
+            "native": "K",
+            "prior": "Q",
+            "prmpnn": "A",
+            "kind": "other"
+          },
+          {
+            "index": 33,
+            "native": "D",
+            "prior": "D",
+            "prmpnn": "A",
+            "kind": "regression"
+          },
+          {
+            "index": 40,
+            "native": "K",
+            "prior": "R",
+            "prmpnn": "T",
+            "kind": "other"
+          },
+          {
+            "index": 58,
+            "native": "K",
+            "prior": "L",
+            "prmpnn": "V",
+            "kind": "other"
+          },
+          {
+            "index": 201,
+            "native": "T",
+            "prior": "E",
+            "prmpnn": "A",
+            "kind": "other"
+          },
+          {
+            "index": 202,
+            "native": "K",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "regression"
+          },
+          {
+            "index": 246,
+            "native": "T",
+            "prior": "E",
+            "prmpnn": "P",
+            "kind": "other"
+          }
+        ],
+        "rna": []
+      },
+      "net_repairs": {
+        "protein": -4,
+        "rna": 0
+      }
+    },
+    {
+      "complex_id": "36UK-ASSEMBLY1",
+      "site_changes": {
+        "protein": [
+          {
+            "index": 25,
+            "native": "N",
+            "prior": "N",
+            "prmpnn": "D",
+            "kind": "regression"
+          },
+          {
+            "index": 48,
+            "native": "S",
+            "prior": "S",
+            "prmpnn": "K",
+            "kind": "regression"
+          },
+          {
+            "index": 54,
+            "native": "A",
+            "prior": "K",
+            "prmpnn": "S",
+            "kind": "other"
+          },
+          {
+            "index": 55,
+            "native": "V",
+            "prior": "E",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 66,
+            "native": "Q",
+            "prior": "R",
+            "prmpnn": "K",
+            "kind": "other"
+          },
+          {
+            "index": 94,
+            "native": "Y",
+            "prior": "Y",
+            "prmpnn": "A",
+            "kind": "regression"
+          }
+        ],
+        "rna": []
+      },
+      "net_repairs": {
+        "protein": -3,
+        "rna": 0
+      }
+    },
+    {
+      "complex_id": "9OWX-ASSEMBLY1",
+      "site_changes": {
+        "protein": [
+          {
+            "index": 25,
+            "native": "N",
+            "prior": "N",
+            "prmpnn": "D",
+            "kind": "regression"
+          },
+          {
+            "index": 49,
+            "native": "K",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "regression"
+          }
+        ],
+        "rna": []
+      },
+      "net_repairs": {
+        "protein": -2,
+        "rna": 0
+      }
+    },
+    {
+      "complex_id": "6LSE-ASSEMBLY1",
+      "site_changes": {
+        "protein": [
+          {
+            "index": 107,
+            "native": "E",
+            "prior": "P",
+            "prmpnn": "K",
+            "kind": "other"
+          },
+          {
+            "index": 110,
+            "native": "D",
+            "prior": "D",
+            "prmpnn": "N",
+            "kind": "regression"
+          },
+          {
+            "index": 113,
+            "native": "T",
+            "prior": "T",
+            "prmpnn": "S",
+            "kind": "regression"
+          },
+          {
+            "index": 120,
+            "native": "S",
+            "prior": "D",
+            "prmpnn": "T",
+            "kind": "other"
+          },
+          {
+            "index": 175,
+            "native": "I",
+            "prior": "Y",
+            "prmpnn": "F",
+            "kind": "other"
+          },
+          {
+            "index": 177,
+            "native": "A",
+            "prior": "R",
+            "prmpnn": "G",
+            "kind": "other"
+          },
+          {
+            "index": 400,
+            "native": "S",
+            "prior": "K",
+            "prmpnn": "R",
+            "kind": "other"
+          },
+          {
+            "index": 409,
+            "native": "N",
+            "prior": "K",
+            "prmpnn": "T",
+            "kind": "other"
+          },
+          {
+            "index": 412,
+            "native": "D",
+            "prior": "E",
+            "prmpnn": "A",
+            "kind": "other"
+          },
+          {
+            "index": 416,
+            "native": "S",
+            "prior": "E",
+            "prmpnn": "G",
+            "kind": "other"
+          }
+        ],
+        "rna": []
+      },
+      "net_repairs": {
+        "protein": -2,
+        "rna": 0
+      }
+    }
+  ],
+  "count_with_changes": 194,
+  "selection": "Four highest and four lowest net repair counts"
+}

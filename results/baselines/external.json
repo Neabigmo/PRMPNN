@@ -1,0 +1,1262 @@
+{
+  "split": "test",
+  "atom_policy": "safe_only",
+  "models": {
+    "NA-MPNN_retrained": {
+      "global|joint|joint_random/protein": {
+        "global": {
+          "prior_recovery": 0.39503059525315354,
+          "model_recovery": 0.3054594101702295,
+          "delta_pp": -8.957118515561266,
+          "ci95_pp": [
+            -11.062238279638233,
+            -6.5971537022783
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 5485,
+          "regressions": 12159,
+          "seed1_mcnemar": 0.0
+        },
+        "interface_5A": {
+          "prior_recovery": 0.29966606922668987,
+          "model_recovery": 0.2797958464315622,
+          "delta_pp": -1.9870222684475456,
+          "ci95_pp": [
+            -4.927310609110933,
+            0.9537742579479258
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 1026,
+          "regressions": 1230,
+          "seed1_mcnemar": 1.920651113468361e-05
+        }
+      },
+      "global|joint|joint_random/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.4740573779045053,
+          "model_recovery": 0.3707256188514221,
+          "delta_pp": -10.333175868240755,
+          "ci95_pp": [
+            -18.914218854301332,
+            -3.5656348693615043
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 302,
+          "regressions": 462,
+          "seed1_mcnemar": 8.797588575852935e-09
+        },
+        "global": {
+          "prior_recovery": 0.4799009552452622,
+          "model_recovery": 0.39122141941291527,
+          "delta_pp": -8.867953619578989,
+          "ci95_pp": [
+            -14.677478424721302,
+            -4.345479972282081
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 2439,
+          "regressions": 4087,
+          "seed1_mcnemar": 2.1464226432042217e-92
+        },
+        "interface_5A": {
+          "prior_recovery": 0.48320985358614144,
+          "model_recovery": 0.37423388091939513,
+          "delta_pp": -10.897597275895647,
+          "ci95_pp": [
+            -18.495104751136537,
+            -4.973376262832747
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 532,
+          "regressions": 942,
+          "seed1_mcnemar": 1.687172281155994e-26
+        }
+      },
+      "global|protein_only|protein_first/protein": {
+        "global": {
+          "prior_recovery": 0.3810623914366815,
+          "model_recovery": 0.3024805307388306,
+          "delta_pp": -7.858186073419525,
+          "ci95_pp": [
+            -9.841301130399723,
+            -5.686245718217619
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 5945,
+          "regressions": 11608,
+          "seed1_mcnemar": 0.0
+        },
+        "interface_5A": {
+          "prior_recovery": 0.2743759038904221,
+          "model_recovery": 0.28070565781528406,
+          "delta_pp": 0.6329754053956211,
+          "ci95_pp": [
+            -2.7088926196628704,
+            4.075974855055812
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 1057,
+          "regressions": 1121,
+          "seed1_mcnemar": 0.17703807583277453
+        }
+      },
+      "global|rna_only|rna_first/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.46612362874977625,
+          "model_recovery": 0.3537750067328339,
+          "delta_pp": -11.234862101611807,
+          "ci95_pp": [
+            -21.962779948687704,
+            -3.461844414025171
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 296,
+          "regressions": 435,
+          "seed1_mcnemar": 3.3234722695228534e-07
+        },
+        "global": {
+          "prior_recovery": 0.47164177337615953,
+          "model_recovery": 0.3829516629802018,
+          "delta_pp": -8.869011013246164,
+          "ci95_pp": [
+            -13.435770243414728,
+            -5.225768612521585
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 2743,
+          "regressions": 3856,
+          "seed1_mcnemar": 1.1843155867179847e-42
+        },
+        "interface_5A": {
+          "prior_recovery": 0.4677397340978726,
+          "model_recovery": 0.3452641749109077,
+          "delta_pp": -12.247555931605914,
+          "ci95_pp": [
+            -20.186431303768423,
+            -6.522289847163867
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 514,
+          "regressions": 924,
+          "seed1_mcnemar": 4.026557437770684e-27
+        }
+      },
+      "interface_region|joint|alternating/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.3185048839582011,
+          "delta_pp": -1.5122828004982671,
+          "ci95_pp": [
+            -5.020688348684666,
+            2.8978715010715383
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1059,
+          "regressions": 1053,
+          "seed1_mcnemar": 0.9699357118177172
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.32104287715397073,
+          "delta_pp": -1.015238834554283,
+          "ci95_pp": [
+            -4.153017992294022,
+            3.1454252601031287
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1059,
+          "regressions": 1047,
+          "seed1_mcnemar": 0.9098500327472845
+        }
+      },
+      "interface_region|joint|alternating/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.6012001959177163,
+          "model_recovery": 0.5144013449549675,
+          "delta_pp": -8.67988530641947,
+          "ci95_pp": [
+            -25.996524442366532,
+            12.42460013897314
+          ],
+          "components": 71,
+          "complexes": 195,
+          "repairs": 420,
+          "regressions": 726,
+          "seed1_mcnemar": 2.3710699012936882e-07
+        },
+        "global": {
+          "prior_recovery": 0.6731290174235264,
+          "model_recovery": 0.545513279736042,
+          "delta_pp": -12.761573809121042,
+          "ci95_pp": [
+            -22.796574544660754,
+            -1.7765394967287327
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 510,
+          "regressions": 1158,
+          "seed1_mcnemar": 7.65015410105875e-20
+        },
+        "interface_5A": {
+          "prior_recovery": 0.6696396591651499,
+          "model_recovery": 0.5408251861953617,
+          "delta_pp": -12.881447337753144,
+          "ci95_pp": [
+            -23.030429273395914,
+            -1.7880460886927023
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 510,
+          "regressions": 1158,
+          "seed1_mcnemar": 7.65015410105875e-20
+        }
+      },
+      "interface_region|joint|joint_random/protein": {
+        "global": {
+          "prior_recovery": 0.3360875782683761,
+          "model_recovery": 0.3232371614472132,
+          "delta_pp": -1.2850416790577779,
+          "ci95_pp": [
+            -4.684583352674472,
+            2.5943066339169385
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1077,
+          "regressions": 1035,
+          "seed1_mcnemar": 0.5467782394274812
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3336796080616379,
+          "model_recovery": 0.3258222419811819,
+          "delta_pp": -0.7857366049566477,
+          "ci95_pp": [
+            -3.796992480523474,
+            2.9117796983120834
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1077,
+          "regressions": 1029,
+          "seed1_mcnemar": 0.49721208812032613
+        }
+      },
+      "interface_region|joint|joint_random/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.5898606087916938,
+          "model_recovery": 0.5092844556412127,
+          "delta_pp": -8.057615527739891,
+          "ci95_pp": [
+            -25.22737472249237,
+            12.52662719881438
+          ],
+          "components": 71,
+          "complexes": 195,
+          "repairs": 415,
+          "regressions": 704,
+          "seed1_mcnemar": 2.79671739569955e-07
+        },
+        "global": {
+          "prior_recovery": 0.6611174424782957,
+          "model_recovery": 0.5544945321157452,
+          "delta_pp": -10.662291097425669,
+          "ci95_pp": [
+            -19.705261765857124,
+            -1.4239143105078074
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 550,
+          "regressions": 1057,
+          "seed1_mcnemar": 2.0563770997208191e-13
+        },
+        "interface_5A": {
+          "prior_recovery": 0.6575401540518201,
+          "model_recovery": 0.5498958042703852,
+          "delta_pp": -10.764435039922766,
+          "ci95_pp": [
+            -19.888243631841338,
+            -1.4271339920694808
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 550,
+          "regressions": 1057,
+          "seed1_mcnemar": 2.0563770997208191e-13
+        }
+      },
+      "interface_region|joint|rna_first/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.3202947933832413,
+          "delta_pp": -1.333291854324012,
+          "ci95_pp": [
+            -4.759377304684354,
+            2.9238527048785974
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1071,
+          "regressions": 1041,
+          "seed1_mcnemar": 0.7344588714158228
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.32285059662304116,
+          "delta_pp": -0.8344668839404832,
+          "ci95_pp": [
+            -3.87686117469571,
+            3.1676315887892685
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1071,
+          "regressions": 1035,
+          "seed1_mcnemar": 0.6780187427259466
+        }
+      },
+      "interface_region|joint|rna_first/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.6012001959177163,
+          "model_recovery": 0.5129056185101851,
+          "delta_pp": -8.829457950897705,
+          "ci95_pp": [
+            -26.131921992764216,
+            12.154440553016043
+          ],
+          "components": 71,
+          "complexes": 195,
+          "repairs": 423,
+          "regressions": 732,
+          "seed1_mcnemar": 2.0100975091033327e-07
+        },
+        "global": {
+          "prior_recovery": 0.6731290174235264,
+          "model_recovery": 0.541846065502155,
+          "delta_pp": -13.128295232509744,
+          "ci95_pp": [
+            -23.13303959283246,
+            -2.3435955590729187
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 510,
+          "regressions": 1167,
+          "seed1_mcnemar": 2.9594544937328615e-20
+        },
+        "interface_5A": {
+          "prior_recovery": 0.6696396591651499,
+          "model_recovery": 0.5371214822676051,
+          "delta_pp": -13.251817730528797,
+          "ci95_pp": [
+            -23.337064609427955,
+            -2.350959775992522
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 510,
+          "regressions": 1167,
+          "seed1_mcnemar": 2.9594544937328615e-20
+        }
+      },
+      "interface_region|protein_only|protein_first/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.3291374951454219,
+          "delta_pp": -0.44902167810595095,
+          "ci95_pp": [
+            -3.997258248157414,
+            3.495204296688497
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1128,
+          "regressions": 1005,
+          "seed1_mcnemar": 0.13358404596198054
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.3317920541881922,
+          "delta_pp": 0.05967887257462117,
+          "ci95_pp": [
+            -3.1906571799764527,
+            3.8722048321252855
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1128,
+          "regressions": 999,
+          "seed1_mcnemar": 0.11471659820358354
+        }
+      },
+      "interface_region|rna_only|rna_first/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.6012001959177163,
+          "model_recovery": 0.5143260495402874,
+          "delta_pp": -8.6874148555291,
+          "ci95_pp": [
+            -26.003813774317347,
+            12.439352730607306
+          ],
+          "components": 71,
+          "complexes": 195,
+          "repairs": 420,
+          "regressions": 744,
+          "seed1_mcnemar": 5.569407580140246e-08
+        },
+        "global": {
+          "prior_recovery": 0.6731290174235264,
+          "model_recovery": 0.5401671935478455,
+          "delta_pp": -13.296182438951408,
+          "ci95_pp": [
+            -23.322925620146734,
+            -2.2207875733106013
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 513,
+          "regressions": 1182,
+          "seed1_mcnemar": 9.668942948884167e-21
+        },
+        "interface_5A": {
+          "prior_recovery": 0.6696396591651499,
+          "model_recovery": 0.5354259051197204,
+          "delta_pp": -13.421375456437543,
+          "ci95_pp": [
+            -23.620980973658156,
+            -2.2520875106197153
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 513,
+          "regressions": 1182,
+          "seed1_mcnemar": 9.668942948884167e-21
+        }
+      }
+    },
+    "LigandMPNN_retrained": {
+      "global|joint|joint_random/protein": {
+        "global": {
+          "prior_recovery": 0.39503059525315354,
+          "model_recovery": 0.3325005952904864,
+          "delta_pp": -6.2529999962667135,
+          "ci95_pp": [
+            -9.268389019231082,
+            -2.6163343374455605
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 7245,
+          "regressions": 11996,
+          "seed1_mcnemar": 5.4256872958970354e-257
+        },
+        "interface_5A": {
+          "prior_recovery": 0.29966606922668987,
+          "model_recovery": 0.304148141995515,
+          "delta_pp": 0.44820728794773024,
+          "ci95_pp": [
+            -3.8891540951794163,
+            5.1357409882141996
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 1183,
+          "regressions": 1153,
+          "seed1_mcnemar": 0.5484967258193792
+        }
+      },
+      "global|protein_only|protein_first/protein": {
+        "global": {
+          "prior_recovery": 0.3810623914366815,
+          "model_recovery": 0.3323480594448927,
+          "delta_pp": -4.871433195544452,
+          "ci95_pp": [
+            -7.877872221371514,
+            -1.2721140853173303
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 7911,
+          "regressions": 11542,
+          "seed1_mcnemar": 2.492427643284908e-149
+        },
+        "interface_5A": {
+          "prior_recovery": 0.2743759038904221,
+          "model_recovery": 0.30200424617027294,
+          "delta_pp": 2.7628342408945064,
+          "ci95_pp": [
+            -1.4981976027091979,
+            7.0617697877132075
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 1255,
+          "regressions": 1087,
+          "seed1_mcnemar": 0.0005588743431159929
+        }
+      },
+      "interface_region|joint|alternating/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.36177259584512617,
+          "delta_pp": 2.814488485455513,
+          "ci95_pp": [
+            -2.4653180784528472,
+            8.91141462374977
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1293,
+          "regressions": 1080,
+          "seed1_mcnemar": 0.012813414715900178
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.36469762483194695,
+          "delta_pp": 3.3502360314723862,
+          "ci95_pp": [
+            -2.01516064941308,
+            9.426370449226418
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1293,
+          "regressions": 1077,
+          "seed1_mcnemar": 0.011534759973566866
+        }
+      },
+      "interface_region|joint|joint_random/protein": {
+        "global": {
+          "prior_recovery": 0.3360875782683761,
+          "model_recovery": 0.36108956331836767,
+          "delta_pp": 2.500198578403892,
+          "ci95_pp": [
+            -2.9645316310488203,
+            8.829886535452458
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1287,
+          "regressions": 1097,
+          "seed1_mcnemar": 0.02269916519535977
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3336796080616379,
+          "model_recovery": 0.36400779596163857,
+          "delta_pp": 3.032818866606375,
+          "ci95_pp": [
+            -2.533613012839323,
+            9.391402030244821
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1287,
+          "regressions": 1094,
+          "seed1_mcnemar": 0.020583992563263858
+        }
+      },
+      "interface_region|joint|rna_first/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.36177259584512617,
+          "delta_pp": 2.814488485455513,
+          "ci95_pp": [
+            -2.4653180784528472,
+            8.91141462374977
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1293,
+          "regressions": 1080,
+          "seed1_mcnemar": 0.012813414715900178
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.36469762483194695,
+          "delta_pp": 3.3502360314723862,
+          "ci95_pp": [
+            -2.01516064941308,
+            9.426370449226418
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1293,
+          "regressions": 1077,
+          "seed1_mcnemar": 0.011534759973566866
+        }
+      },
+      "interface_region|protein_only|protein_first/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.36177259584512617,
+          "delta_pp": 2.814488485455513,
+          "ci95_pp": [
+            -2.4653180784528472,
+            8.91141462374977
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1293,
+          "regressions": 1080,
+          "seed1_mcnemar": 0.012813414715900178
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.36469762483194695,
+          "delta_pp": 3.3502360314723862,
+          "ci95_pp": [
+            -2.01516064941308,
+            9.426370449226418
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1293,
+          "regressions": 1077,
+          "seed1_mcnemar": 0.011534759973566866
+        }
+      }
+    },
+    "NA-MPNN_official": {
+      "global|joint|joint_random/protein": {
+        "global": {
+          "prior_recovery": 0.39503059525315354,
+          "model_recovery": 0.4650936718394117,
+          "delta_pp": 7.006307651356953,
+          "ci95_pp": [
+            3.976794404764639,
+            9.718709909878754
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 10628,
+          "regressions": 6391,
+          "seed1_mcnemar": 2.7829415702767654e-231
+        },
+        "interface_5A": {
+          "prior_recovery": 0.29966606922668987,
+          "model_recovery": 0.4860222032017047,
+          "delta_pp": 18.635613412255108,
+          "ci95_pp": [
+            13.44255213251493,
+            22.928533012864794
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 2207,
+          "regressions": 650,
+          "seed1_mcnemar": 2.6189235584368484e-186
+        }
+      },
+      "global|joint|joint_random/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.4740573779045053,
+          "model_recovery": 0.4851767868544925,
+          "delta_pp": 1.1119408987054777,
+          "ci95_pp": [
+            -6.549062311689379,
+            7.0915315829217365
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 332,
+          "regressions": 339,
+          "seed1_mcnemar": 0.8168274000362207
+        },
+        "global": {
+          "prior_recovery": 0.4799009552452622,
+          "model_recovery": 0.49331293476790916,
+          "delta_pp": 1.3411979050171086,
+          "ci95_pp": [
+            -3.2537928293259664,
+            5.196150585913962
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 2707,
+          "regressions": 2705,
+          "seed1_mcnemar": 0.989154544586872
+        },
+        "interface_5A": {
+          "prior_recovery": 0.48320985358614144,
+          "model_recovery": 0.48487864866262614,
+          "delta_pp": 0.16687950949267585,
+          "ci95_pp": [
+            -5.773381015823012,
+            5.1438192800281834
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 605,
+          "regressions": 641,
+          "seed1_mcnemar": 0.3214233251288972
+        }
+      },
+      "global|protein_only|protein_first/protein": {
+        "global": {
+          "prior_recovery": 0.3810623914366815,
+          "model_recovery": 0.4635363879727154,
+          "delta_pp": 8.247399649968962,
+          "ci95_pp": [
+            5.1375574688020285,
+            11.129858291678335
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 11509,
+          "regressions": 6260,
+          "seed1_mcnemar": 0.0
+        },
+        "interface_5A": {
+          "prior_recovery": 0.2743759038904221,
+          "model_recovery": 0.47000066670450835,
+          "delta_pp": 19.56247626112239,
+          "ci95_pp": [
+            14.469230491085831,
+            23.98000716117623
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 2242,
+          "regressions": 607,
+          "seed1_mcnemar": 8.219442555146997e-206
+        }
+      },
+      "global|rna_only|rna_first/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.46612362874977625,
+          "model_recovery": 0.4813327435682069,
+          "delta_pp": 1.5209114373619876,
+          "ci95_pp": [
+            -5.617770464573938,
+            8.56006231968106
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 334,
+          "regressions": 311,
+          "seed1_mcnemar": 0.38635354304504455
+        },
+        "global": {
+          "prior_recovery": 0.47164177337615953,
+          "model_recovery": 0.4904017313587956,
+          "delta_pp": 1.8759957900861415,
+          "ci95_pp": [
+            -2.6317857591365366,
+            6.010972511732691
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 3238,
+          "regressions": 2553,
+          "seed1_mcnemar": 2.5100070127302723e-19
+        },
+        "interface_5A": {
+          "prior_recovery": 0.4677397340978726,
+          "model_recovery": 0.4798374828873294,
+          "delta_pp": 1.2097749010761185,
+          "ci95_pp": [
+            -4.296379301979984,
+            6.5531578156854415
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 611,
+          "regressions": 597,
+          "seed1_mcnemar": 0.7083797874164439
+        }
+      },
+      "interface_region|joint|alternating/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.56493783162292,
+          "delta_pp": 23.131011943952203,
+          "ci95_pp": [
+            18.162141561299745,
+            27.796113199043518
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 2331,
+          "regressions": 558,
+          "seed1_mcnemar": 1.3443267781143797e-80
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.5652890835902584,
+          "delta_pp": 23.409381786833947,
+          "ci95_pp": [
+            18.411760996907514,
+            28.159117101617046
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 2331,
+          "regressions": 558,
+          "seed1_mcnemar": 1.3443267781143797e-80
+        }
+      },
+      "interface_region|joint|alternating/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.6012001959177163,
+          "model_recovery": 0.598192184437544,
+          "delta_pp": -0.3008012893872383,
+          "ci95_pp": [
+            -16.06684763645209,
+            18.75618533037332
+          ],
+          "components": 71,
+          "complexes": 195,
+          "repairs": 426,
+          "regressions": 573,
+          "seed1_mcnemar": 0.00852885215405189
+        },
+        "global": {
+          "prior_recovery": 0.6731290174235264,
+          "model_recovery": 0.6148004406338254,
+          "delta_pp": -5.832857664289145,
+          "ci95_pp": [
+            -14.381016983518581,
+            3.504171018696969
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 555,
+          "regressions": 876,
+          "seed1_mcnemar": 1.2135851582129848e-06
+        },
+        "interface_5A": {
+          "prior_recovery": 0.6696396591651499,
+          "model_recovery": 0.6108017715796903,
+          "delta_pp": -5.88378874371894,
+          "ci95_pp": [
+            -14.471107672104797,
+            3.5615319808914108
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 555,
+          "regressions": 876,
+          "seed1_mcnemar": 1.2135851582129848e-06
+        }
+      },
+      "interface_region|joint|joint_random/protein": {
+        "global": {
+          "prior_recovery": 0.3360875782683761,
+          "model_recovery": 0.5666147192882007,
+          "delta_pp": 23.052714090971723,
+          "ci95_pp": [
+            18.369600965013667,
+            27.59917371957483
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 2317,
+          "regressions": 562,
+          "seed1_mcnemar": 2.3253091724138505e-81
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3336796080616379,
+          "model_recovery": 0.5669901119313433,
+          "delta_pp": 23.331050373379075,
+          "ci95_pp": [
+            18.607790048204176,
+            27.97954774224959
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 2317,
+          "regressions": 562,
+          "seed1_mcnemar": 2.3253091724138505e-81
+        }
+      },
+      "interface_region|joint|joint_random/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.5898606087916938,
+          "model_recovery": 0.6205664769324484,
+          "delta_pp": 3.070586670158256,
+          "ci95_pp": [
+            -12.05821548168056,
+            20.929035268702634
+          ],
+          "components": 71,
+          "complexes": 195,
+          "repairs": 451,
+          "regressions": 492,
+          "seed1_mcnemar": 0.34344876405101354
+        },
+        "global": {
+          "prior_recovery": 0.6611174424782957,
+          "model_recovery": 0.6406558061688405,
+          "delta_pp": -2.0461636125943548,
+          "ci95_pp": [
+            -9.768010818168735,
+            5.759006244260147
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 614,
+          "regressions": 735,
+          "seed1_mcnemar": 0.061328300522068765
+        },
+        "interface_5A": {
+          "prior_recovery": 0.6575401540518201,
+          "model_recovery": 0.6368986104876051,
+          "delta_pp": -2.064154337887741,
+          "ci95_pp": [
+            -9.870897466310629,
+            5.820841023648018
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 614,
+          "regressions": 735,
+          "seed1_mcnemar": 0.061328300522068765
+        }
+      },
+      "interface_region|joint|rna_first/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.5568893186637921,
+          "delta_pp": 22.326160626017987,
+          "ci95_pp": [
+            17.33752243077836,
+            27.006530654368557
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 2289,
+          "regressions": 555,
+          "seed1_mcnemar": 2.3323801911480965e-78
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.5571604859250695,
+          "delta_pp": 22.596521998074518,
+          "ci95_pp": [
+            17.51347054624562,
+            27.282071564332348
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 2289,
+          "regressions": 555,
+          "seed1_mcnemar": 2.3323801911480965e-78
+        }
+      },
+      "interface_region|joint|rna_first/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.6012001959177163,
+          "model_recovery": 0.5994457459984681,
+          "delta_pp": -0.17544513329481468,
+          "ci95_pp": [
+            -15.461509503368532,
+            18.92930108923322
+          ],
+          "components": 71,
+          "complexes": 195,
+          "repairs": 420,
+          "regressions": 561,
+          "seed1_mcnemar": 0.010965202499878996
+        },
+        "global": {
+          "prior_recovery": 0.6731290174235264,
+          "model_recovery": 0.6173729638160743,
+          "delta_pp": -5.575605331383315,
+          "ci95_pp": [
+            -13.893318412932357,
+            3.5874615318600567
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 546,
+          "regressions": 858,
+          "seed1_mcnemar": 1.9246745038407847e-06
+        },
+        "interface_5A": {
+          "prior_recovery": 0.6696396591651499,
+          "model_recovery": 0.6133998920075336,
+          "delta_pp": -5.623976686107579,
+          "ci95_pp": [
+            -13.999806551764038,
+            3.662686415608606
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 546,
+          "regressions": 858,
+          "seed1_mcnemar": 1.9246745038407847e-06
+        }
+      },
+      "interface_region|protein_only|protein_first/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.5613377104178437,
+          "delta_pp": 22.770999794082687,
+          "ci95_pp": [
+            18.065216469263454,
+            27.508425818415944
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 2292,
+          "regressions": 555,
+          "seed1_mcnemar": 1.5252958480981619e-78
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.5618685135126706,
+          "delta_pp": 23.067324749421125,
+          "ci95_pp": [
+            18.278809223614175,
+            27.88141216429603
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 2292,
+          "regressions": 552,
+          "seed1_mcnemar": 6.866292197423402e-79
+        }
+      },
+      "interface_region|rna_only|rna_first/rna": {
+        "base_readout_4A": {
+          "prior_recovery": 0.6012001959177163,
+          "model_recovery": 0.6096209412583938,
+          "delta_pp": 0.8420744232642345,
+          "ci95_pp": [
+            -15.342632448838412,
+            20.19587812230393
+          ],
+          "components": 71,
+          "complexes": 195,
+          "repairs": 444,
+          "regressions": 570,
+          "seed1_mcnemar": 0.025740406451426973
+        },
+        "global": {
+          "prior_recovery": 0.6731290174235264,
+          "model_recovery": 0.6198875600187649,
+          "delta_pp": -5.324145740476148,
+          "ci95_pp": [
+            -13.80773873760106,
+            3.9451057817888864
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 570,
+          "regressions": 864,
+          "seed1_mcnemar": 9.13583325749389e-06
+        },
+        "interface_5A": {
+          "prior_recovery": 0.6696396591651499,
+          "model_recovery": 0.6159395090679625,
+          "delta_pp": -5.370015009718748,
+          "ci95_pp": [
+            -13.91362429081284,
+            3.9600911754218546
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 570,
+          "regressions": 864,
+          "seed1_mcnemar": 9.13583325749389e-06
+        }
+      }
+    },
+    "LigandMPNN_official": {
+      "global|joint|joint_random/protein": {
+        "global": {
+          "prior_recovery": 0.39503059525315354,
+          "model_recovery": 0.4547295490052642,
+          "delta_pp": 5.969895375211064,
+          "ci95_pp": [
+            4.868824673471627,
+            6.692150965536036
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 7657,
+          "regressions": 4308,
+          "seed1_mcnemar": 9.700942190872072e-206
+        },
+        "interface_5A": {
+          "prior_recovery": 0.29966606922668987,
+          "model_recovery": 0.43749484272286443,
+          "delta_pp": 13.782877364371082,
+          "ci95_pp": [
+            11.53917057361489,
+            15.746137189503381
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 1612,
+          "regressions": 557,
+          "seed1_mcnemar": 2.128892815101379e-113
+        }
+      },
+      "global|protein_only|protein_first/protein": {
+        "global": {
+          "prior_recovery": 0.3810623914366815,
+          "model_recovery": 0.45528258928438514,
+          "delta_pp": 7.42201978840479,
+          "ci95_pp": [
+            6.193525324501028,
+            8.331140383828917
+          ],
+          "components": 73,
+          "complexes": 205,
+          "repairs": 8895,
+          "regressions": 4391,
+          "seed1_mcnemar": 0.0
+        },
+        "interface_5A": {
+          "prior_recovery": 0.2743759038904221,
+          "model_recovery": 0.4305376486096642,
+          "delta_pp": 15.616174451637976,
+          "ci95_pp": [
+            12.64475858576224,
+            18.66208627912151
+          ],
+          "components": 73,
+          "complexes": 202,
+          "repairs": 1673,
+          "regressions": 531,
+          "seed1_mcnemar": 1.7733753291759939e-130
+        }
+      },
+      "interface_region|joint|alternating/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.4892673774305823,
+          "delta_pp": 15.56396661647435,
+          "ci95_pp": [
+            12.08090325259289,
+            19.492894454595987
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1614,
+          "regressions": 411,
+          "seed1_mcnemar": 1.7409252092226493e-53
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.48851736431098103,
+          "delta_pp": 15.732209951575122,
+          "ci95_pp": [
+            12.16771563305202,
+            19.761294201877313
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1614,
+          "regressions": 411,
+          "seed1_mcnemar": 1.7409252092226493e-53
+        }
+      },
+      "interface_region|joint|joint_random/protein": {
+        "global": {
+          "prior_recovery": 0.3360875782683761,
+          "model_recovery": 0.4913976612594132,
+          "delta_pp": 15.531008337029485,
+          "ci95_pp": [
+            12.489940139896722,
+            19.250273204873984
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1626,
+          "regressions": 442,
+          "seed1_mcnemar": 5.6798347669016435e-50
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3336796080616379,
+          "model_recovery": 0.49064758382922974,
+          "delta_pp": 15.696797615062339,
+          "ci95_pp": [
+            12.625009839762658,
+            19.545550475513533
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1626,
+          "regressions": 442,
+          "seed1_mcnemar": 5.6798347669016435e-50
+        }
+      },
+      "interface_region|joint|rna_first/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.4892673774305823,
+          "delta_pp": 15.56396661647435,
+          "ci95_pp": [
+            12.08090325259289,
+            19.492894454595987
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1614,
+          "regressions": 411,
+          "seed1_mcnemar": 1.7409252092226493e-53
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.48851736431098103,
+          "delta_pp": 15.732209951575122,
+          "ci95_pp": [
+            12.16771563305202,
+            19.761294201877313
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1614,
+          "regressions": 411,
+          "seed1_mcnemar": 1.7409252092226493e-53
+        }
+      },
+      "interface_region|protein_only|protein_first/protein": {
+        "global": {
+          "prior_recovery": 0.333627711889779,
+          "model_recovery": 0.4892673774305823,
+          "delta_pp": 15.56396661647435,
+          "ci95_pp": [
+            12.08090325259289,
+            19.492894454595987
+          ],
+          "components": 73,
+          "complexes": 203,
+          "repairs": 1614,
+          "regressions": 411,
+          "seed1_mcnemar": 1.7409252092226493e-53
+        },
+        "interface_5A": {
+          "prior_recovery": 0.3311952654253784,
+          "model_recovery": 0.48851736431098103,
+          "delta_pp": 15.732209951575122,
+          "ci95_pp": [
+            12.16771563305202,
+            19.761294201877313
+          ],
+          "components": 73,
+          "complexes": 201,
+          "repairs": 1614,
+          "regressions": 411,
+          "seed1_mcnemar": 1.7409252092226493e-53
+        }
+      }
+    }
+  }
+}

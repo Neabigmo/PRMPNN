@@ -1,163 +1,231 @@
-from __future__ import annotations
-
 from dataclasses import dataclass
-from typing import Any
 
 import torch
+import torch.nn.functional as F
+
+from .physics import ACTIVE_GATE, features
 
 
-@dataclass(frozen=True)
-class GenerationResult:
-    protein_sequence: torch.Tensor
-    rna_sequence: torch.Tensor
-    protein_step_logits: torch.Tensor
-    rna_step_logits: torch.Tensor
-    trace: list[dict[str, Any]]
-    protein_prior_step_logits: torch.Tensor | None = None
-    rna_prior_step_logits: torch.Tensor | None = None
+@dataclass
+class Prepared:
+    wrappers: tuple
+    contexts: tuple
+    fields: tuple
+    task: object
+    tokens: tuple
+    visible: tuple
+    rna_damping: torch.Tensor
 
 
-def _model_inputs(batch: dict[str, Any], p_output, r_output,
-                  protein_tokens: torch.Tensor, rna_tokens: torch.Tensor) -> dict[str, Any]:
-    inputs = {
-        "protein_prior_logits": p_output.logits,
-        "rna_prior_logits": r_output.logits,
-        "protein_decode": p_output.h_decode,
-        "rna_decode": r_output.h_decode,
-        "protein_struct": p_output.h_struct,
-        "rna_struct": r_output.h_struct,
-        "protein_tokens": protein_tokens,
-        "rna_tokens": rna_tokens,
-        "protein_visible": batch["protein_visible"],
-        "rna_visible": batch["rna_visible"],
-        "protein_rank": batch["protein_rank"],
-        "rna_rank": batch["rna_rank"],
-        "graph": batch["graph"],
-    }
-    # Some adapters use the immutable design mask to distinguish designable
-    # positions from fixed context.  The regular interface-first evaluator
-    # passes these explicitly; the generic autoregressive path must do the
-    # same or its model-visible candidate set can drift with decode history.
-    if getattr(batch.get("model"), "requires_design_masks", False):
-        inputs["protein_design"] = batch["protein_design"]
-        inputs["rna_design"] = batch["rna_design"]
-    if getattr(batch.get("model"), "requires_structure_only_proposals", False):
-        inputs["protein_structure_only_logits"] = batch[
-            "protein_structure_only_logits"]
-        inputs["rna_structure_only_logits"] = batch[
-            "rna_structure_only_logits"]
-        inputs["protein_structure_only_decode"] = batch[
-            "protein_structure_only_decode"]
-        inputs["rna_structure_only_decode"] = batch[
-            "rna_structure_only_decode"]
-    if getattr(batch.get("model"), "requires_fixed_partner_masks", False):
-        inputs["protein_fixed"] = batch.get(
-            "protein_fixed", batch["protein_visible"])
-        inputs["rna_fixed"] = batch.get(
-            "rna_fixed", batch["rna_visible"])
-    return inputs
+@dataclass
+class BeliefState:
+    logits: tuple
+    belief: tuple
+    shift: tuple
+
+
+def prepare(model, priors, structure, task, contexts=None, fields=None):
+    wrappers = priors.protein, priors.rna
+    if contexts is None:
+        contexts = tuple(w.encode(p, structure.id) for w, p in zip(wrappers, (structure.protein, structure.rna)))
+    fields = model.fields(structure) if fields is None else fields
+    fixed = tuple(~mask for mask in task.design)
+    tokens = tuple(torch.where(seen, target, 0) for target, seen in zip(structure.targets, fixed))
+    return Prepared(wrappers, contexts, fields, task, tokens, fixed, (task.design[1].sum()/12.).clamp(.35,1.))
+
+
+def decode(prepared, side, tokens, visible, delta=None):
+    wrapper, ctx = prepared.wrappers[side], prepared.contexts[side]
+    return wrapper.forward_exact_prefixes_differentiable(ctx, tokens[None], visible[None], delta)[0][0]
+
+
+def pin(tokens, visible, probabilities):
+    return torch.where(visible[..., None], F.one_hot(tokens, probabilities.shape[-1]).to(probabilities.dtype), probabilities)
+
+
+def initialize(model, prepared, tokens=None, visible=None, *, iterations=None, observer=None):
+    tokens = prepared.tokens if tokens is None else tokens
+    visible = prepared.visible if visible is None else visible
+    prior = tuple(decode(prepared, i, tokens[i], visible[i]) for i in (0, 1))
+    belief = tuple(pin(t, v, l.softmax(-1)) for t, v, l in zip(tokens, visible, prior))
+    shift = tuple(torch.zeros_like(ctx.h[0]) for ctx in prepared.contexts)
+    support = tuple(torch.where((f.gate > ACTIVE_GATE) & prepared.task.design[i])[0] for i, f in enumerate(prepared.fields))
+    rounds = model.options.rounds if iterations is None else iterations
+
+    def update(side, context_belief, step):
+        ids = support[side]
+        dh, dl = model.terms(prepared.fields, side, ids, prepared.contexts[side].h[0], prior[side], context_belief)
+        if side == 1:
+            dh, dl = dh*prepared.rna_damping, dl*prepared.rna_damping
+        h = shift[side].index_copy(0, ids, dh)
+        l = decode(prepared, side, tokens[side], visible[side], h).index_add(0, ids, dl)
+        temp = 1.0 + .2 * max(rounds - step, 0) / max(rounds, 1)
+        proposal = l.div(temp).softmax(-1)
+        alpha = model.options.damping if step > 0 else 1.0
+        q = pin(tokens[side], visible[side], (1 - alpha) * context_belief[side] + alpha * proposal)
+        return l, q, h
+
+    lp, qp, hp = update(0, belief, 0)
+    lr, qr, hr = update(1, (qp, belief[1]), 0)
+    state = BeliefState((lp, lr), (qp, qr), (hp, hr))
+    if observer:
+        observer(state)
+    for step in range(1, rounds + 1):
+        next_values = [update(side, tuple(q.detach() for q in state.belief), step) for side in (0, 1)]
+        state = BeliefState(*(tuple(values) for values in zip(*next_values)))
+        if observer:
+            observer(state)
+    return state
+
+
+def site_logits(model, prepared, side, idx, base, belief, steps, **prefix):
+    if prepared.fields[side].gate[idx] <= ACTIVE_GATE:
+        return base
+    ids = torch.tensor([idx], device=base.device)
+    return batch_site_logits(model,prepared,side,ids,base[None],belief,steps,**prefix)[0]
+
+
+def batch_site_logits(model,prepared,side,ids,base,belief,steps,*,tokens=None,visible=None,shift=None):
+    field,partner=prepared.fields[side],prepared.fields[1-side]
+    q=base.softmax(-1)
+    output=base
+    current_prior=base
+    data=features(field,partner,belief[side],belief[1-side],ids)
+    adapter=model.adapters[side]
+    update_node=steps>0 and tokens is not None
+    for _ in range(max(1,steps)):
+        dh,dl=adapter(data,field.conformer_ok[ids],prepared.contexts[side].h[0][ids],
+                      current_prior,q,field.gate[ids],field.geometry[ids],field.exposed[ids],
+                      candidate_only=not update_node)
+        damp=prepared.rna_damping if side==1 else 1.
+        if update_node:
+            rows=torch.arange(len(ids),device=ids.device)
+            delta=shift[None].expand(len(ids),-1,-1).clone()
+            delta=delta.index_put((rows,ids),dh*damp)
+            current_prior,_=prepared.wrappers[side].forward_exact_prefixes_differentiable(
+                prepared.contexts[side],tokens,visible,delta,queries=ids)
+        output=current_prior+dl*damp
+        q=torch.lerp(q,output.softmax(-1),model.options.damping)
+    return output
+
+
+def _one_site(model, prepared, state, side, idx, tokens, visible, steps, prior=None):
+    base = decode(prepared,side,tokens[side],visible[side],state.shift[side])[idx] if prior is None else prior
+    if prepared.fields[side].gate[idx] <= ACTIVE_GATE:
+        return base
+    belief = tuple(pin(t,v,p) for t,v,p in zip(tokens,visible,state.belief))
+    return site_logits(model,prepared,side,idx,base,belief,steps,
+                       tokens=tokens[side][None],visible=visible[side][None],shift=state.shift[side])
+
+
+def _rollout(model, prepared, state, limit=None, temperature=0.0, seed=0):
+    tokens = tuple(t.clone() for t in prepared.tokens)
+    visible = tuple(v.clone() for v in prepared.visible)
+    trace = []
+    generator = torch.Generator(device=tokens[0].device).manual_seed(seed)
+    rollouts = tuple(w.start_rollout(ctx, t, v, rank, design_mask=design, delta_h_struct=shift)
+                     for w, ctx, t, v, rank, design, shift in zip(
+                         prepared.wrappers, prepared.contexts, tokens, visible,
+                         prepared.task.ranks, prepared.task.design, state.shift))
+    for side, i in prepared.task.order[:limit]:
+        wrapper, rollout = prepared.wrappers[side], rollouts[side]
+        prior = wrapper.advance_site(rollout,i)
+        logits = _one_site(model, prepared, state, side, i, tokens, visible, model.options.site_steps, prior)
+        value = logits.argmax() if temperature == 0 else ((logits / temperature).softmax(-1)).multinomial(1, generator=generator)[0]
+        tokens[side][i] = value
+        visible[side][i] = True
+        wrapper.commit_site(rollout,i,value)
+        trace.append((side, i, logits, prior))
+    return tokens, visible, trace
+
+
+def _evaluate_configuration(model,prepared,state,tokens,hide,prior_logits):
+    visible = tuple(torch.ones_like(t,dtype=torch.bool) for t in tokens)
+    for side,index in hide:
+        visible[side][index] = False
+    # Completed tokens participate only in the explicit physical field.
+    # Each base logit comes from the original legal causal prefix.
+    belief = tuple(pin(t,v,p) for t,v,p in zip(tokens,visible,state.belief))
+    return tuple(site_logits(model,prepared,side,idx,prior_logits[side,idx],belief,1).log_softmax(-1)
+                 for side,idx in hide)
+
+
+def _refine(model, prepared, state, tokens, trace):
+    r = prepared.fields[1]
+    ids = prepared.task.design[1]
+    device = tokens[0].device
+    pair_score = torch.tensor([[-1.,-1.,-1.,1.],[-1.,-1.,1.,-1.],
+                                [-1.,1.,-1.,.35],[1.,-1.,.35,-1.]], device=device)
+    pairs = [(i, int(r.pair[i])) for i in torch.where(ids & (r.pair_weight > .4) & (r.gate > ACTIVE_GATE))[0].tolist()
+             if i < int(r.pair[i]) and bool(ids[r.pair[i]]) and int(r.pair[r.pair[i]]) == i]
+    partners = {i for pair in pairs for i in pair}
+    hot = []
+    prior_logits = {}
+    for side,idx,logits,base in trace:
+        prior_logits[side,idx] = base
+        if prepared.fields[side].gate[idx] > ACTIVE_GATE and (side != 1 or idx not in partners):
+            margin = logits.topk(2).values.diff().abs().item()
+            hot.append((margin,side,idx))
+    singles = [(side,idx) for _,side,idx in sorted(hot)[:8]]
+    blocks = [((1,i),(1,j)) for i,j in pairs] + [(site,) for site in singles]
+    accepted = pair_changes = 0
+    for _ in range(model.options.refine_sweeps):
+        for block in blocks:
+            scores = _evaluate_configuration(model,prepared,state,tokens,block,prior_logits)
+            previous = tuple(int(tokens[side][idx]) for side,idx in block)
+            if len(block) == 2:
+                joint = scores[0][:,None] + scores[1] + .5 * r.pair_weight[block[0][1]] * pair_score
+                selected = divmod(int(joint.argmax()),4)
+            else:
+                joint = scores[0]
+                selected = (int(joint.argmax()),)
+            if joint[selected] - joint[previous] > .05:
+                for (side,idx),value in zip(block,selected):
+                    tokens[side][idx] = value
+                accepted += 1
+                pair_changes += len(block)==2
+    return accepted, pair_changes, len(pairs)*model.options.refine_sweeps
 
 
 @torch.no_grad()
-def generate_autoregressive(model, batch: dict[str, Any], *, temperature: float = 0.0,
-                            seed: int = 0) -> GenerationResult:
-    """Generate both polymers in the declared global decode order.
-
-    Fixed residues retain their supplied values.  At every design step both
-    frozen priors and the cross-polymer adapter are recomputed from only fixed
-    or previously generated tokens.  Native future design tokens are never
-    consumed by the logits used for sampling.
-    """
+def design_complex(model, priors, structure, task, temperature=0.0, seed=0, *,
+                   contexts=None, fields=None, diagnostics=None, initial_out=None):
     if temperature < 0:
         raise ValueError("temperature must be non-negative")
-    required = {
-        "protein_wrapper", "rna_wrapper", "protein_context", "rna_context",
-        "protein_target", "rna_target", "protein_design", "rna_design",
-        "protein_rank", "rna_rank", "protein_visible", "rna_visible", "graph",
-    }
-    missing = required - set(batch)
-    if missing:
-        raise KeyError(f"generation batch missing {sorted(missing)}")
+    prepared = prepare(model, priors, structure, task, contexts, fields)
+    state = initialize(model, prepared)
+    tokens, _, trace = _rollout(model, prepared, state, temperature=temperature, seed=seed)
+    if initial_out is not None:
+        initial_out.extend(t.clone() for t in tokens)
+    accepted, pair_changes, pair_attempts = (
+        _refine(model,prepared,state,tokens,trace) if model.options.refine_sweeps else (0,0,0))
+    if diagnostics is not None:
+        diagnostics.update(accepted_blocks=accepted,pair_changes=pair_changes,pair_attempts=pair_attempts)
+        for side,name in enumerate(("protein","rna")):
+            field=prepared.fields[side]
+            active=(field.gate > ACTIVE_GATE)&task.design[side]
+            shifts=state.shift[side][active]
+            active_indices=set(torch.where(active)[0].tolist())
+            candidates=[(logits-base).abs().amax() for part,index,logits,base in trace
+                        if part==side and index in active_indices]
+            diagnostics[name]={"support":int(active.sum()),
+                               "mean_gate":float(field.gate[active].mean()) if active.any() else 0.,
+                               "mean_exposure":float(field.exposed[active].mean()) if active.any() else 0.,
+                               "mean_shift_norm":float(shifts.norm(dim=-1).mean()) if shifts.numel() else 0.,
+                               "mean_max_abs_delta_logit":float(torch.stack(candidates).mean()) if candidates else 0.}
+    return tokens
 
-    p_tokens = batch["protein_target"].clone()
-    r_tokens = batch["rna_target"].clone()
-    p_design = batch["protein_design"].bool()
-    r_design = batch["rna_design"].bool()
-    p_tokens[p_design] = 0
-    r_tokens[r_design] = 0
-    p_logits = torch.full((len(p_tokens), 20), torch.nan, device=p_tokens.device)
-    r_logits = torch.full((len(r_tokens), 4), torch.nan, device=r_tokens.device)
-    p_prior_logits = torch.full_like(p_logits, torch.nan)
-    r_prior_logits = torch.full_like(r_logits, torch.nan)
-    p_done = ~p_design
-    r_done = ~r_design
-    # The prior wrapper must see fixed residues *and* design residues that
-    # have already been generated.  Keeping only the initial mask turns this
-    # into repeated masked decoding: every newly generated same-side token is
-    # hidden from the next prior pass.  The partner-condition masks are the
-    # immutable base visibility; causal self-visibility is added below.
-    p_prior_base = batch.get("protein_prior_visible", p_done).bool()
-    r_prior_base = batch.get("rna_prior_visible", r_done).bool()
-    generator = torch.Generator(device=p_tokens.device).manual_seed(seed)
-    trace: list[dict[str, Any]] = []
-    total = int(p_design.sum() + r_design.sum())
-    # Reuse the exact causal prefix cache used by training.  Committing one
-    # token changes the decoder state of the whole processed prefix in the
-    # archived MPNN, so ``advance_rollout`` recomputes that prefix layer by
-    # layer and is parity-audited against the full forward path.
-    p_rollout = batch["protein_wrapper"].start_rollout(
-        batch["protein_context"], p_tokens, p_prior_base,
-        batch["protein_rank"], design_mask=p_design)
-    r_rollout = batch["rna_wrapper"].start_rollout(
-        batch["rna_context"], r_tokens, r_prior_base,
-        batch["rna_rank"], design_mask=r_design)
 
-    for rank in range(total):
-        p_pos = torch.where(batch["protein_rank"] == rank)[0]
-        r_pos = torch.where(batch["rna_rank"] == rank)[0]
-        p_out = (batch["protein_wrapper"].advance_rollout(p_rollout, rank)
-                 if len(p_pos) else p_rollout.output())
-        r_out = (batch["rna_wrapper"].advance_rollout(r_rollout, rank)
-                 if len(r_pos) else r_rollout.output())
-        visible_batch = dict(batch)
-        # Preserve the immutable conditioning mask separately from causal
-        # visibility.  Generated residues are visible history, not fixed
-        # partner identities; conflating the two silently hardens uncertain
-        # generated partners to one-hot at evaluation time.
-        visible_batch["protein_fixed"] = batch["protein_visible"]
-        visible_batch["rna_fixed"] = batch["rna_visible"]
-        visible_batch["protein_visible"] = batch["protein_visible"] | (p_done & p_design)
-        visible_batch["rna_visible"] = batch["rna_visible"] | (r_done & r_design)
-        visible_batch["model"] = model
-        adapted = model(**_model_inputs(visible_batch, p_out, r_out, p_tokens, r_tokens))
-        if len(p_pos) + len(r_pos) != 1:
-            raise ValueError(f"global rank {rank} must identify exactly one design residue")
-        side = "protein" if len(p_pos) else "rna"
-        pos = int((p_pos if len(p_pos) else r_pos)[0])
-        logits = adapted[f"{side}_logits"][pos]
-        if temperature == 0:
-            token = int(logits.argmax())
-        else:
-            token = int(torch.multinomial(torch.softmax(logits / temperature, -1), 1,
-                                          generator=generator))
-        if side == "protein":
-            p_tokens[pos] = token
-            p_done[pos] = True
-            p_logits[pos] = logits
-            p_prior_logits[pos] = p_out.logits[pos]
-            commit = torch.zeros_like(p_design)
-            commit[pos] = True
-            batch["protein_wrapper"].commit_rollout(p_rollout, commit, p_tokens)
-        else:
-            r_tokens[pos] = token
-            r_done[pos] = True
-            r_logits[pos] = logits
-            r_prior_logits[pos] = r_out.logits[pos]
-            commit = torch.zeros_like(r_design)
-            commit[pos] = True
-            batch["rna_wrapper"].commit_rollout(r_rollout, commit, r_tokens)
-        trace.append({"rank": rank, "side": side, "position": pos, "token": token,
-                      "log_probs": torch.log_softmax(logits, -1).cpu().tolist()})
-
-    return GenerationResult(p_tokens, r_tokens, p_logits, r_logits, trace,
-                            p_prior_logits, r_prior_logits)
+@torch.no_grad()
+def direct_prior(priors, structure, task, contexts):
+    wrappers = priors.protein, priors.rna
+    tokens = tuple(t.masked_fill(m, 0) for t, m in zip(structure.targets, task.design))
+    rollouts = [w.start_rollout(c, t, ~m, r, design_mask=m)
+                for w,c,t,m,r in zip(wrappers, contexts, tokens, task.design, task.ranks)]
+    for side, idx in task.order:
+        w = wrappers[side]
+        state = rollouts[side]
+        value = w.advance_site(state,idx).argmax()
+        tokens[side][idx] = value
+        w.commit_site(state,idx,value)
+    return tokens

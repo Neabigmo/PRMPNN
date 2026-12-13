@@ -1,9 +1,9 @@
 """Stage 2: frozen priors. hidden/base/order reproduce historical bitwise."""
 import sys
 import torch
-from .paths import PRIORS, PRI
+from .paths import PRIORS
 
-for p in (str(PRI/'priors'),):
+for p in (str(PRIORS),):
     if p not in sys.path: sys.path.insert(0, p)
 
 _CONFIG = {

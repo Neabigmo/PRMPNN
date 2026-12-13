@@ -1,52 +1,105 @@
-"""Identity-independent candidate chemistry used by PRMPNN-v3.
-
-The descriptors describe *candidate types*, never the native identity at a
-design site.  They are intentionally small and deterministic so they can be
-audited independently from the structural featurizer.
-"""
-from __future__ import annotations
-
-import torch
-
-
-# charge, donor, acceptor, aromatic, hydrophobic, volume, polar, flexible.
-# Keep descriptors keyed by residue name and materialize them in the exact
-# vocabulary order used by the frozen ProteinMPNN wrapper.  A positional
-# literal previously drifted to a different alphabet and silently assigned,
-# for example, glycine chemistry to phenylalanine.
 PROTEIN_ALPHABET = "ACDEFGHIKLMNPQRSTVWY"
-_AA_BY_NAME = {
-    "A": [0,0,0,0,1,0.31,0,1], "C": [0,1,0,0,0,0.55,1,1],
-    "D": [-1,0,1,0,0,0.54,1,1], "E": [-1,0,1,0,0,0.62,1,1],
-    "F": [0,0,0,1,1,0.89,0,0], "G": [0,0,0,0,0,0.05,0,1],
-    "H": [0,1,1,1,0,0.78,1,0], "I": [0,0,0,0,1,0.66,0,1],
-    "K": [1,1,0,0,0,0.82,1,1], "L": [0,0,0,0,1,0.66,0,1],
-    "M": [0,0,0,0,1,0.70,0,1], "N": [0,1,1,0,0,0.48,1,1],
-    "P": [0,0,0,0,1,0.42,0,0], "Q": [0,1,1,0,0,0.68,1,1],
-    "R": [1,1,0,0,0,0.76,1,1], "S": [0,1,1,0,0,0.38,1,1],
-    "T": [0,1,1,0,0,0.51,1,1], "V": [0,0,0,0,1,0.52,0,1],
-    "W": [0,1,1,1,1,1.00,0,0], "Y": [0,1,1,1,0,0.91,1,0],
-}
-_AA = torch.tensor([_AA_BY_NAME[name] for name in PROTEIN_ALPHABET],
-                   dtype=torch.float32)
-
-# donor, acceptor, purine, pyrimidine, aromatic, volume, amino, keto
-_RNA = torch.tensor([
-    [1,1,1,0,1,1.00,1,0],  # A
-    [1,1,0,1,1,0.78,1,1],  # C
-    [1,1,1,0,1,1.00,1,1],  # G
-    [1,1,0,1,1,0.78,0,1],  # U
-], dtype=torch.float32)
+RNA_ALPHABET = "ACGU"
+PROTEIN_BACKBONE_NAMES = {"N", "CA", "C", "O"}
+RNA_SAFE_NAMES = {"P", "OP1", "OP2", "O5'", "C5'", "C4'", "O4'", "C3'", "O3'", "C2'", "O2'", "C1'"}
+RNA_SLOTS = tuple(range(4, 16))
 
 
-def candidate_chemistry(kind: str, *, device: torch.device | str | None = None,
-                        dtype: torch.dtype | None = None) -> torch.Tensor:
-    """Return canonical candidate descriptors for protein or RNA vocabularies."""
-    if kind == "protein":
-        table = _AA
-    elif kind == "rna":
-        table = _RNA
-    else:
-        raise ValueError(f"unsupported polymer kind: {kind}")
-    return table.to(device=device, dtype=dtype or table.dtype).clone()
+def protein_atom_physics(aa: str, nm: str) -> tuple[float, float, float, float, float]:
+    """Return (formal_q, esp_dipole_q, donor, acceptor, aromatic)."""
+    fq, eq, d, a, ar = 0.0, 0.0, 0.0, 0.0, 0.0
+    if nm == "N" and aa != "P":
+        eq, d = 0.28, 1.0
+    elif nm == "O":
+        eq, a = -0.50, 1.0
+    elif aa == "R":
+        if nm in {"NH1", "NH2"}:
+            fq, eq, d = 0.5, 0.55, 1.0
+        elif nm == "NE":
+            fq, eq, d = 0.25, 0.35, 1.0
+    elif aa == "K" and nm == "NZ":
+        fq, eq, d = 1.0, 0.85, 1.0
+    elif aa == "H":
+        if nm in {"CG", "ND1", "CD2", "CE1", "NE2"}:
+            ar = 1.0
+        if nm in {"ND1", "NE2"}:
+            fq, eq, d, a = 0.20, 0.15, 1.0, 1.0
+    elif aa == "D" and nm in {"OD1", "OD2"}:
+        fq, eq, a = -0.5, -0.60, 1.0
+    elif aa == "E" and nm in {"OE1", "OE2"}:
+        fq, eq, a = -0.5, -0.60, 1.0
+    elif aa == "N":
+        if nm == "OD1":
+            eq, a = -0.50, 1.0
+        elif nm == "ND2":
+            eq, d = 0.35, 1.0
+    elif aa == "Q":
+        if nm == "OE1":
+            eq, a = -0.50, 1.0
+        elif nm == "NE2":
+            eq, d = 0.35, 1.0
+    elif aa == "S" and nm == "OG":
+        d, a = 1.0, 1.0
+    elif aa == "T" and nm == "OG1":
+        d, a = 1.0, 1.0
+    elif aa == "Y":
+        if nm in {"CG", "CD1", "CD2", "CE1", "CE2", "CZ"}:
+            ar = 1.0
+        elif nm == "OH":
+            d, a = 1.0, 1.0
+    elif aa == "F" and nm in {"CG", "CD1", "CD2", "CE1", "CE2", "CZ"}:
+        ar = 1.0
+    elif aa == "W":
+        if nm not in PROTEIN_BACKBONE_NAMES and nm != "CB":
+            ar = 1.0
+        if nm == "NE1":
+            eq, d = 0.25, 1.0
+    elif aa == "C" and nm == "SG":
+        eq, d = -0.15, 0.5
+    elif aa == "M" and nm == "SD":
+        eq, a = -0.20, 0.5
+    return fq, eq, d, a, ar
+
+
+def rna_atom_physics(base: str, nm: str) -> tuple[float, float, float, float, float]:
+    """Return (formal_q, esp_dipole_q, donor, acceptor, aromatic)."""
+    if nm in {"OP1", "OP2", "OP3"}:
+        return -0.5, -0.65, 0.0, 1.0, 0.0
+    if nm == "P":
+        return -0.2, 0.0, 0.0, 0.0, 0.0
+    if nm == "O2'":
+        return 0.0, -0.15, 1.0, 1.0, 0.0
+    if nm in {"O4'", "O5'", "O3'"}:
+        return 0.0, -0.35, 0.0, 0.7, 0.0
+    if nm in RNA_SAFE_NAMES:
+        return 0.0, 0.0, 0.0, 0.0, 0.0
+    fq, eq, d, a, ar = 0.0, 0.0, 0.0, 0.0, 1.0
+    if base == "A":
+        if nm == "N6":
+            eq, d, ar = 0.38, 1.0, 0.0
+        elif nm in {"N1", "N3", "N7"}:
+            eq, a = -0.52, 1.0
+    elif base == "C":
+        if nm == "N4":
+            eq, d, ar = 0.38, 1.0, 0.0
+        elif nm == "O2":
+            eq, a, ar = -0.56, 1.0, 0.0
+        elif nm == "N3":
+            eq, a = -0.56, 1.0
+    elif base == "G":
+        if nm == "N1":
+            eq, d = 0.28, 1.0
+        elif nm == "N2":
+            eq, d, ar = 0.38, 1.0, 0.0
+        elif nm == "O6":
+            eq, a, ar = -0.58, 1.0, 0.0
+        elif nm in {"N3", "N7"}:
+            eq, a = -0.54, 1.0
+    elif base == "U":
+        if nm == "N3":
+            eq, d = 0.30, 1.0
+        elif nm in {"O2", "O4"}:
+            eq, a, ar = -0.57, 1.0, 0.0
+    return fq, eq, d, a, ar
+
 

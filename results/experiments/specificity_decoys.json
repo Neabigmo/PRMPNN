@@ -1,0 +1,2223 @@
+{
+  "split": "test",
+  "checkpoint": "/root/autodl-tmp/PRMPNN/weights/prmpnn/prmpnn_final.pt",
+  "atom_policy": "safe_only",
+  "records": [
+    {
+      "complex_id": "11GK-ASSEMBLY1",
+      "scores": {
+        "native": -0.2631731629371643,
+        "charge_reverse": -0.2666809558868408,
+        "composition_shuffle": -0.3368096947669983,
+        "partner_blind": -0.2564753293991089
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 55
+    },
+    {
+      "complex_id": "1D6K-ASSEMBLY1",
+      "scores": {
+        "native": -0.1781143844127655,
+        "charge_reverse": -0.181832417845726,
+        "composition_shuffle": -0.1849583089351654,
+        "partner_blind": -0.18431146442890167
+      },
+      "charge_changed": 8,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "1FNX-ASSEMBLY1",
+      "scores": {
+        "native": -0.816120445728302,
+        "charge_reverse": -0.8331209421157837,
+        "composition_shuffle": -0.7992729544639587,
+        "partner_blind": -0.7968076467514038
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 44
+    },
+    {
+      "complex_id": "1K1G-ASSEMBLY1",
+      "scores": {
+        "native": -1.2910789251327515,
+        "charge_reverse": -1.2606338262557983,
+        "composition_shuffle": -1.2853808403015137,
+        "partner_blind": -1.2716405391693115
+      },
+      "charge_changed": 9,
+      "shuffle_changed": 29
+    },
+    {
+      "complex_id": "1L1C-ASSEMBLY1",
+      "scores": {
+        "native": -0.8038445711135864,
+        "charge_reverse": -0.8042226433753967,
+        "composition_shuffle": -0.8100860714912415,
+        "partner_blind": -0.8036571741104126
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 32
+    },
+    {
+      "complex_id": "1P6V-ASSEMBLY1",
+      "scores": {
+        "native": -0.47016000747680664,
+        "charge_reverse": -0.5173215866088867,
+        "composition_shuffle": -0.4947376251220703,
+        "partner_blind": -0.4817966818809509
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 27
+    },
+    {
+      "complex_id": "1QFQ-ASSEMBLY1",
+      "scores": {
+        "native": -0.2510286569595337,
+        "charge_reverse": -0.2513124644756317,
+        "composition_shuffle": -0.2538643777370453,
+        "partner_blind": -0.24995432794094086
+      },
+      "charge_changed": 8,
+      "shuffle_changed": 14
+    },
+    {
+      "complex_id": "1U0B-ASSEMBLY1",
+      "scores": {
+        "native": -0.561559796333313,
+        "charge_reverse": -0.5608276128768921,
+        "composition_shuffle": -0.5616634488105774,
+        "partner_blind": -0.5617408752441406
+      },
+      "charge_changed": 24,
+      "shuffle_changed": 76
+    },
+    {
+      "complex_id": "1WNE-ASSEMBLY1",
+      "scores": {
+        "native": -0.6932003498077393,
+        "charge_reverse": -0.6977314352989197,
+        "composition_shuffle": -0.6861250400543213,
+        "partner_blind": -0.679900050163269
+      },
+      "charge_changed": 19,
+      "shuffle_changed": 49
+    },
+    {
+      "complex_id": "1XOK-ASSEMBLY1",
+      "scores": {
+        "native": -0.9565126299858093,
+        "charge_reverse": -0.9562987685203552,
+        "composition_shuffle": -0.9620717763900757,
+        "partner_blind": -0.9588040113449097
+      },
+      "charge_changed": 5,
+      "shuffle_changed": 19
+    },
+    {
+      "complex_id": "2AKE-ASSEMBLY1",
+      "scores": {
+        "native": -0.16392184793949127,
+        "charge_reverse": -0.16390874981880188,
+        "composition_shuffle": -0.15535534918308258,
+        "partner_blind": -0.1753879189491272
+      },
+      "charge_changed": 14,
+      "shuffle_changed": 34
+    },
+    {
+      "complex_id": "2ASB-ASSEMBLY1",
+      "scores": {
+        "native": -0.7424290776252747,
+        "charge_reverse": -0.7537153363227844,
+        "composition_shuffle": -0.7468225955963135,
+        "partner_blind": -0.7438187003135681
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 32
+    },
+    {
+      "complex_id": "2ATW-ASSEMBLY1",
+      "scores": {
+        "native": -0.831079363822937,
+        "charge_reverse": -0.9096518754959106,
+        "composition_shuffle": -0.8575329780578613,
+        "partner_blind": -0.8471565842628479
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 37
+    },
+    {
+      "complex_id": "2AZX-ASSEMBLY1",
+      "scores": {
+        "native": -1.0214685201644897,
+        "charge_reverse": -1.0229166746139526,
+        "composition_shuffle": -1.0457419157028198,
+        "partner_blind": -1.0188192129135132
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 22
+    },
+    {
+      "complex_id": "2DR2-ASSEMBLY1",
+      "scores": {
+        "native": -0.39516615867614746,
+        "charge_reverse": -0.3939317464828491,
+        "composition_shuffle": -0.3818877637386322,
+        "partner_blind": -0.40492886304855347
+      },
+      "charge_changed": 19,
+      "shuffle_changed": 48
+    },
+    {
+      "complex_id": "2E9Z-ASSEMBLY1",
+      "scores": {
+        "native": -1.2126774787902832,
+        "charge_reverse": -1.2010159492492676,
+        "composition_shuffle": -1.199504017829895,
+        "partner_blind": -1.2245367765426636
+      },
+      "charge_changed": 17,
+      "shuffle_changed": 46
+    },
+    {
+      "complex_id": "2EC0-ASSEMBLY1",
+      "scores": {
+        "native": -0.9660845994949341,
+        "charge_reverse": -0.9581287503242493,
+        "composition_shuffle": -0.9637731909751892,
+        "partner_blind": -0.95698481798172
+      },
+      "charge_changed": 15,
+      "shuffle_changed": 49
+    },
+    {
+      "complex_id": "2L2K-ASSEMBLY1",
+      "scores": {
+        "native": -0.8232415914535522,
+        "charge_reverse": -0.8232802152633667,
+        "composition_shuffle": -0.8231734037399292,
+        "partner_blind": -0.8237481117248535
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 15
+    },
+    {
+      "complex_id": "2MJH-ASSEMBLY1",
+      "scores": {
+        "native": -1.256272315979004,
+        "charge_reverse": -1.257025122642517,
+        "composition_shuffle": -1.273865818977356,
+        "partner_blind": -1.2581466436386108
+      },
+      "charge_changed": 14,
+      "shuffle_changed": 40
+    },
+    {
+      "complex_id": "2MKI-ASSEMBLY1",
+      "scores": {
+        "native": -1.4945836067199707,
+        "charge_reverse": -1.549721360206604,
+        "composition_shuffle": -1.554816484451294,
+        "partner_blind": -1.5638837814331055
+      },
+      "charge_changed": 9,
+      "shuffle_changed": 30
+    },
+    {
+      "complex_id": "2MKN-ASSEMBLY1",
+      "scores": {
+        "native": -0.07194497436285019,
+        "charge_reverse": -0.07194618135690689,
+        "composition_shuffle": -0.07195224612951279,
+        "partner_blind": -0.0719643235206604
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 17
+    },
+    {
+      "complex_id": "2MS0-ASSEMBLY1",
+      "scores": {
+        "native": -0.9631919264793396,
+        "charge_reverse": -0.9677388072013855,
+        "composition_shuffle": -0.959668755531311,
+        "partner_blind": -0.9539678692817688
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 22
+    },
+    {
+      "complex_id": "2MXY-ASSEMBLY1",
+      "scores": {
+        "native": -1.3850977420806885,
+        "charge_reverse": -1.4360889196395874,
+        "composition_shuffle": -1.4203459024429321,
+        "partner_blind": -1.4110126495361328
+      },
+      "charge_changed": 8,
+      "shuffle_changed": 34
+    },
+    {
+      "complex_id": "2MZ1-ASSEMBLY1",
+      "scores": {
+        "native": -0.690575361251831,
+        "charge_reverse": -0.672084391117096,
+        "composition_shuffle": -0.6955528259277344,
+        "partner_blind": -0.68433678150177
+      },
+      "charge_changed": 8,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "2PXB-ASSEMBLY1",
+      "scores": {
+        "native": -0.05573654547333717,
+        "charge_reverse": -0.05566788837313652,
+        "composition_shuffle": -0.055661432445049286,
+        "partner_blind": -0.055708277970552444
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 22
+    },
+    {
+      "complex_id": "2PXD-ASSEMBLY1",
+      "scores": {
+        "native": -0.055526942014694214,
+        "charge_reverse": -0.055521998554468155,
+        "composition_shuffle": -0.05559631064534187,
+        "partner_blind": -0.055558010935783386
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 17
+    },
+    {
+      "complex_id": "2PXE-ASSEMBLY1",
+      "scores": {
+        "native": -0.05643618479371071,
+        "charge_reverse": -0.05640991032123566,
+        "composition_shuffle": -0.056489795446395874,
+        "partner_blind": -0.05648793652653694
+      },
+      "charge_changed": 5,
+      "shuffle_changed": 18
+    },
+    {
+      "complex_id": "2PXF-ASSEMBLY1",
+      "scores": {
+        "native": -0.05651075392961502,
+        "charge_reverse": -0.056501250714063644,
+        "composition_shuffle": -0.056505896151065826,
+        "partner_blind": -0.05648285523056984
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 18
+    },
+    {
+      "complex_id": "2PXK-ASSEMBLY1",
+      "scores": {
+        "native": -0.05699155479669571,
+        "charge_reverse": -0.056968435645103455,
+        "composition_shuffle": -0.057039570063352585,
+        "partner_blind": -0.056960329413414
+      },
+      "charge_changed": 5,
+      "shuffle_changed": 18
+    },
+    {
+      "complex_id": "2PXL-ASSEMBLY1",
+      "scores": {
+        "native": -0.056237637996673584,
+        "charge_reverse": -0.05622187256813049,
+        "composition_shuffle": -0.056241393089294434,
+        "partner_blind": -0.056304458528757095
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 18
+    },
+    {
+      "complex_id": "2PXP-ASSEMBLY1",
+      "scores": {
+        "native": -0.0559806153178215,
+        "charge_reverse": -0.055955059826374054,
+        "composition_shuffle": -0.05596024915575981,
+        "partner_blind": -0.05600675195455551
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 15
+    },
+    {
+      "complex_id": "2PXQ-ASSEMBLY1",
+      "scores": {
+        "native": -0.05713900178670883,
+        "charge_reverse": -0.05713148042559624,
+        "composition_shuffle": -0.05707649886608124,
+        "partner_blind": -0.057133667171001434
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 17
+    },
+    {
+      "complex_id": "2PXT-ASSEMBLY1",
+      "scores": {
+        "native": -0.056333187967538834,
+        "charge_reverse": -0.05634577199816704,
+        "composition_shuffle": -0.05640719085931778,
+        "partner_blind": -0.05638996511697769
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 22
+    },
+    {
+      "complex_id": "2PXU-ASSEMBLY1",
+      "scores": {
+        "native": -0.05519469827413559,
+        "charge_reverse": -0.05517490580677986,
+        "composition_shuffle": -0.05523187294602394,
+        "partner_blind": -0.055219683796167374
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 19
+    },
+    {
+      "complex_id": "2PXV-ASSEMBLY1",
+      "scores": {
+        "native": -0.056434523314237595,
+        "charge_reverse": -0.05643298104405403,
+        "composition_shuffle": -0.05649907886981964,
+        "partner_blind": -0.05643561854958534
+      },
+      "charge_changed": 8,
+      "shuffle_changed": 20
+    },
+    {
+      "complex_id": "2QK9-ASSEMBLY1",
+      "scores": {
+        "native": -1.188410997390747,
+        "charge_reverse": -1.1884357929229736,
+        "composition_shuffle": -1.1861838102340698,
+        "partner_blind": -1.1870206594467163
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "2QKK-ASSEMBLY1",
+      "scores": {
+        "native": -1.2271168231964111,
+        "charge_reverse": -1.2271971702575684,
+        "composition_shuffle": -1.226906418800354,
+        "partner_blind": -1.2313001155853271
+      },
+      "charge_changed": 9,
+      "shuffle_changed": 37
+    },
+    {
+      "complex_id": "2VPL-ASSEMBLY1",
+      "scores": {
+        "native": -0.4661760628223419,
+        "charge_reverse": -0.4686175286769867,
+        "composition_shuffle": -0.46323612332344055,
+        "partner_blind": -0.46313855051994324
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 33
+    },
+    {
+      "complex_id": "2ZZN-ASSEMBLY1",
+      "scores": {
+        "native": -0.5148643255233765,
+        "charge_reverse": -0.5182814598083496,
+        "composition_shuffle": -0.5203045010566711,
+        "partner_blind": -0.5135076642036438
+      },
+      "charge_changed": 25,
+      "shuffle_changed": 54
+    },
+    {
+      "complex_id": "36UK-ASSEMBLY1",
+      "scores": {
+        "native": -0.558583676815033,
+        "charge_reverse": -0.5584162473678589,
+        "composition_shuffle": -0.5585024952888489,
+        "partner_blind": -0.5642089247703552
+      },
+      "charge_changed": 17,
+      "shuffle_changed": 41
+    },
+    {
+      "complex_id": "3AEV-ASSEMBLY1",
+      "scores": {
+        "native": -1.0030587911605835,
+        "charge_reverse": -1.0154718160629272,
+        "composition_shuffle": -1.018473744392395,
+        "partner_blind": -1.0138434171676636
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 34
+    },
+    {
+      "complex_id": "3EQT-ASSEMBLY1",
+      "scores": {
+        "native": -0.06571605801582336,
+        "charge_reverse": -0.06577960401773453,
+        "composition_shuffle": -0.06543513387441635,
+        "partner_blind": -0.06586669385433197
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 44
+    },
+    {
+      "complex_id": "3IYQ-ASSEMBLY1",
+      "scores": {
+        "native": -1.0435562133789062,
+        "charge_reverse": -1.049782156944275,
+        "composition_shuffle": -1.0331509113311768,
+        "partner_blind": -1.0728733539581299
+      },
+      "charge_changed": 15,
+      "shuffle_changed": 42
+    },
+    {
+      "complex_id": "3IYR-ASSEMBLY1",
+      "scores": {
+        "native": -1.1802729368209839,
+        "charge_reverse": -1.1950968503952026,
+        "composition_shuffle": -1.1754920482635498,
+        "partner_blind": -1.209224820137024
+      },
+      "charge_changed": 26,
+      "shuffle_changed": 63
+    },
+    {
+      "complex_id": "3IZ4-ASSEMBLY1",
+      "scores": {
+        "native": -0.649947464466095,
+        "charge_reverse": -0.654913604259491,
+        "composition_shuffle": -0.6505951285362244,
+        "partner_blind": -0.6541686654090881
+      },
+      "charge_changed": 18,
+      "shuffle_changed": 39
+    },
+    {
+      "complex_id": "3KMQ-ASSEMBLY1",
+      "scores": {
+        "native": -0.7240455746650696,
+        "charge_reverse": -0.7241885662078857,
+        "composition_shuffle": -0.7438913583755493,
+        "partner_blind": -0.7291355133056641
+      },
+      "charge_changed": 14,
+      "shuffle_changed": 37
+    },
+    {
+      "complex_id": "3KNA-ASSEMBLY1",
+      "scores": {
+        "native": -0.8708758354187012,
+        "charge_reverse": -0.8904891610145569,
+        "composition_shuffle": -0.8982008099555969,
+        "partner_blind": -0.8622770309448242
+      },
+      "charge_changed": 17,
+      "shuffle_changed": 48
+    },
+    {
+      "complex_id": "3KTW-ASSEMBLY1",
+      "scores": {
+        "native": -0.11822309345006943,
+        "charge_reverse": -0.12347501516342163,
+        "composition_shuffle": -0.11876823753118515,
+        "partner_blind": -0.12207083404064178
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 29
+    },
+    {
+      "complex_id": "3MDG-ASSEMBLY1",
+      "scores": {
+        "native": -1.2514207363128662,
+        "charge_reverse": -1.2314655780792236,
+        "composition_shuffle": -1.2657268047332764,
+        "partner_blind": -1.2499809265136719
+      },
+      "charge_changed": 3,
+      "shuffle_changed": 18
+    },
+    {
+      "complex_id": "3MDI-ASSEMBLY1",
+      "scores": {
+        "native": -0.6461445093154907,
+        "charge_reverse": -0.6477017402648926,
+        "composition_shuffle": -0.654441237449646,
+        "partner_blind": -0.6479343771934509
+      },
+      "charge_changed": 4,
+      "shuffle_changed": 18
+    },
+    {
+      "complex_id": "3NL0-ASSEMBLY1",
+      "scores": {
+        "native": -0.7191027402877808,
+        "charge_reverse": -0.7240536212921143,
+        "composition_shuffle": -0.7291087508201599,
+        "partner_blind": -0.7254056334495544
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 44
+    },
+    {
+      "complex_id": "3NMA-ASSEMBLY1",
+      "scores": {
+        "native": -1.0349693298339844,
+        "charge_reverse": -1.0349693298339844,
+        "composition_shuffle": -1.0350250005722046,
+        "partner_blind": -1.036253571510315
+      },
+      "charge_changed": 5,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "3QSY-ASSEMBLY1",
+      "scores": {
+        "native": -0.9980064034461975,
+        "charge_reverse": -1.0013926029205322,
+        "composition_shuffle": -0.9832361340522766,
+        "partner_blind": -1.0104185342788696
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 47
+    },
+    {
+      "complex_id": "3T5N-ASSEMBLY1",
+      "scores": {
+        "native": -1.8423106670379639,
+        "charge_reverse": -1.8453762531280518,
+        "composition_shuffle": -1.8588943481445312,
+        "partner_blind": -1.8688781261444092
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 34
+    },
+    {
+      "complex_id": "3T5Q-ASSEMBLY1",
+      "scores": {
+        "native": -1.6270556449890137,
+        "charge_reverse": -1.6278910636901855,
+        "composition_shuffle": -1.6292850971221924,
+        "partner_blind": -1.6331504583358765
+      },
+      "charge_changed": 9,
+      "shuffle_changed": 42
+    },
+    {
+      "complex_id": "3TUP-ASSEMBLY1",
+      "scores": {
+        "native": -0.09701988846063614,
+        "charge_reverse": -0.09703737497329712,
+        "composition_shuffle": -0.09682975709438324,
+        "partner_blind": -0.09729769825935364
+      },
+      "charge_changed": 14,
+      "shuffle_changed": 34
+    },
+    {
+      "complex_id": "3VYX-ASSEMBLY1",
+      "scores": {
+        "native": -0.05404135584831238,
+        "charge_reverse": -0.05404135584831238,
+        "composition_shuffle": -0.05404135584831238,
+        "partner_blind": -0.05404135584831238
+      },
+      "charge_changed": 4,
+      "shuffle_changed": 11
+    },
+    {
+      "complex_id": "4A36-ASSEMBLY1",
+      "scores": {
+        "native": -1.338528037071228,
+        "charge_reverse": -1.338528037071228,
+        "composition_shuffle": -1.338528037071228,
+        "partner_blind": -1.338528037071228
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 26
+    },
+    {
+      "complex_id": "4C7O-ASSEMBLY1",
+      "scores": {
+        "native": -0.3437172472476959,
+        "charge_reverse": -0.3380601704120636,
+        "composition_shuffle": -0.3386879861354828,
+        "partner_blind": -0.3160506784915924
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 28
+    },
+    {
+      "complex_id": "4FVU-ASSEMBLY1",
+      "scores": {
+        "native": -0.836725115776062,
+        "charge_reverse": -0.7934268712997437,
+        "composition_shuffle": -0.7968531847000122,
+        "partner_blind": -0.7961512804031372
+      },
+      "charge_changed": 8,
+      "shuffle_changed": 20
+    },
+    {
+      "complex_id": "4H8K-ASSEMBLY1",
+      "scores": {
+        "native": -1.267917513847351,
+        "charge_reverse": -1.2679933309555054,
+        "composition_shuffle": -1.2616032361984253,
+        "partner_blind": -1.271321177482605
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 35
+    },
+    {
+      "complex_id": "4IG8-ASSEMBLY1",
+      "scores": {
+        "native": -0.21565474569797516,
+        "charge_reverse": -0.21566596627235413,
+        "composition_shuffle": -0.2166098952293396,
+        "partner_blind": -0.2158697098493576
+      },
+      "charge_changed": 19,
+      "shuffle_changed": 39
+    },
+    {
+      "complex_id": "4ILM-ASSEMBLY1",
+      "scores": {
+        "native": -0.18285836279392242,
+        "charge_reverse": -0.18524648249149323,
+        "composition_shuffle": -0.18461057543754578,
+        "partner_blind": -0.1825612485408783
+      },
+      "charge_changed": 22,
+      "shuffle_changed": 51
+    },
+    {
+      "complex_id": "4IQX-ASSEMBLY1",
+      "scores": {
+        "native": -1.192325234413147,
+        "charge_reverse": -1.21412992477417,
+        "composition_shuffle": -1.2220648527145386,
+        "partner_blind": -1.194745659828186
+      },
+      "charge_changed": 19,
+      "shuffle_changed": 48
+    },
+    {
+      "complex_id": "4J39-ASSEMBLY1",
+      "scores": {
+        "native": -0.059006258845329285,
+        "charge_reverse": -0.059006281197071075,
+        "composition_shuffle": -0.059398263692855835,
+        "partner_blind": -0.05888786539435387
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "4J5V-ASSEMBLY1",
+      "scores": {
+        "native": -1.1020944118499756,
+        "charge_reverse": -1.1020944118499756,
+        "composition_shuffle": -1.1023170948028564,
+        "partner_blind": -1.102237343788147
+      },
+      "charge_changed": 5,
+      "shuffle_changed": 25
+    },
+    {
+      "complex_id": "4J7L-ASSEMBLY1",
+      "scores": {
+        "native": -0.8226989507675171,
+        "charge_reverse": -0.8490668535232544,
+        "composition_shuffle": -0.8456841707229614,
+        "partner_blind": -0.8237578272819519
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "4JGN-ASSEMBLY1",
+      "scores": {
+        "native": -0.5313083529472351,
+        "charge_reverse": -0.5313102006912231,
+        "composition_shuffle": -0.5310096144676208,
+        "partner_blind": -0.5312104225158691
+      },
+      "charge_changed": 5,
+      "shuffle_changed": 32
+    },
+    {
+      "complex_id": "4JNX-ASSEMBLY1",
+      "scores": {
+        "native": -1.1696094274520874,
+        "charge_reverse": -1.169549584388733,
+        "composition_shuffle": -1.1512259244918823,
+        "partner_blind": -1.1508549451828003
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 50
+    },
+    {
+      "complex_id": "4K4S-ASSEMBLY1",
+      "scores": {
+        "native": -0.6170756816864014,
+        "charge_reverse": -0.6223564743995667,
+        "composition_shuffle": -0.6129818558692932,
+        "partner_blind": -0.6174477934837341
+      },
+      "charge_changed": 22,
+      "shuffle_changed": 68
+    },
+    {
+      "complex_id": "4K4T-ASSEMBLY1",
+      "scores": {
+        "native": -0.7768797874450684,
+        "charge_reverse": -0.7817440032958984,
+        "composition_shuffle": -0.7810102105140686,
+        "partner_blind": -0.7724747061729431
+      },
+      "charge_changed": 22,
+      "shuffle_changed": 63
+    },
+    {
+      "complex_id": "4K4U-ASSEMBLY1",
+      "scores": {
+        "native": -0.9063742756843567,
+        "charge_reverse": -0.9095278978347778,
+        "composition_shuffle": -0.9195648431777954,
+        "partner_blind": -0.9127885699272156
+      },
+      "charge_changed": 21,
+      "shuffle_changed": 62
+    },
+    {
+      "complex_id": "4K4W-ASSEMBLY1",
+      "scores": {
+        "native": -1.2341067790985107,
+        "charge_reverse": -1.2108361721038818,
+        "composition_shuffle": -1.2275015115737915,
+        "partner_blind": -1.218199610710144
+      },
+      "charge_changed": 24,
+      "shuffle_changed": 59
+    },
+    {
+      "complex_id": "4K4X-ASSEMBLY1",
+      "scores": {
+        "native": -0.34144240617752075,
+        "charge_reverse": -0.3430636525154114,
+        "composition_shuffle": -0.34301692247390747,
+        "partner_blind": -0.34228673577308655
+      },
+      "charge_changed": 23,
+      "shuffle_changed": 62
+    },
+    {
+      "complex_id": "4K4Z-ASSEMBLY1",
+      "scores": {
+        "native": -0.61678546667099,
+        "charge_reverse": -0.6206580400466919,
+        "composition_shuffle": -0.6176467537879944,
+        "partner_blind": -0.6196061968803406
+      },
+      "charge_changed": 24,
+      "shuffle_changed": 67
+    },
+    {
+      "complex_id": "4KNQ-ASSEMBLY1",
+      "scores": {
+        "native": -0.06256109476089478,
+        "charge_reverse": -0.06256107985973358,
+        "composition_shuffle": -0.0627775713801384,
+        "partner_blind": -0.06279724836349487
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 29
+    },
+    {
+      "complex_id": "4KQ0-ASSEMBLY1",
+      "scores": {
+        "native": -0.7402538061141968,
+        "charge_reverse": -0.7402538061141968,
+        "composition_shuffle": -0.7252933979034424,
+        "partner_blind": -0.7257473468780518
+      },
+      "charge_changed": 4,
+      "shuffle_changed": 19
+    },
+    {
+      "complex_id": "4KTG-ASSEMBLY1",
+      "scores": {
+        "native": -1.8108961582183838,
+        "charge_reverse": -1.8108961582183838,
+        "composition_shuffle": -1.8108961582183838,
+        "partner_blind": -1.8108961582183838
+      },
+      "charge_changed": 3,
+      "shuffle_changed": 10
+    },
+    {
+      "complex_id": "4NH5-ASSEMBLY1",
+      "scores": {
+        "native": -0.8430485725402832,
+        "charge_reverse": -0.8456392288208008,
+        "composition_shuffle": -0.8438310623168945,
+        "partner_blind": -0.8410903811454773
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 28
+    },
+    {
+      "complex_id": "4NH6-ASSEMBLY1",
+      "scores": {
+        "native": -0.6145595908164978,
+        "charge_reverse": -0.6167663335800171,
+        "composition_shuffle": -0.6119198203086853,
+        "partner_blind": -0.6146854758262634
+      },
+      "charge_changed": 8,
+      "shuffle_changed": 13
+    },
+    {
+      "complex_id": "4O26-ASSEMBLY1",
+      "scores": {
+        "native": -0.07736150920391083,
+        "charge_reverse": -0.07735270261764526,
+        "composition_shuffle": -0.07735642045736313,
+        "partner_blind": -0.07734706252813339
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 31
+    },
+    {
+      "complex_id": "4OL8-ASSEMBLY1",
+      "scores": {
+        "native": -1.561610221862793,
+        "charge_reverse": -1.5616178512573242,
+        "composition_shuffle": -1.5539859533309937,
+        "partner_blind": -1.5663408041000366
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 25
+    },
+    {
+      "complex_id": "4PMW-ASSEMBLY1",
+      "scores": {
+        "native": -0.7712845802307129,
+        "charge_reverse": -0.7621760368347168,
+        "composition_shuffle": -0.7781519293785095,
+        "partner_blind": -0.7734903693199158
+      },
+      "charge_changed": 24,
+      "shuffle_changed": 76
+    },
+    {
+      "complex_id": "4PY5-ASSEMBLY1",
+      "scores": {
+        "native": -1.3298920392990112,
+        "charge_reverse": -1.3308346271514893,
+        "composition_shuffle": -1.330859661102295,
+        "partner_blind": -1.3279422521591187
+      },
+      "charge_changed": 15,
+      "shuffle_changed": 30
+    },
+    {
+      "complex_id": "4QI2-ASSEMBLY1",
+      "scores": {
+        "native": -0.09931358695030212,
+        "charge_reverse": -0.09854722023010254,
+        "composition_shuffle": -0.09887045621871948,
+        "partner_blind": -0.09989164024591446
+      },
+      "charge_changed": 9,
+      "shuffle_changed": 20
+    },
+    {
+      "complex_id": "4RWN-ASSEMBLY1",
+      "scores": {
+        "native": -0.3710198998451233,
+        "charge_reverse": -0.3706575036048889,
+        "composition_shuffle": -0.37082788348197937,
+        "partner_blind": -0.37091395258903503
+      },
+      "charge_changed": 22,
+      "shuffle_changed": 38
+    },
+    {
+      "complex_id": "4RWO-ASSEMBLY1",
+      "scores": {
+        "native": -0.42390164732933044,
+        "charge_reverse": -0.4238281548023224,
+        "composition_shuffle": -0.42408329248428345,
+        "partner_blind": -0.4237396717071533
+      },
+      "charge_changed": 20,
+      "shuffle_changed": 43
+    },
+    {
+      "complex_id": "4S3N-ASSEMBLY1",
+      "scores": {
+        "native": -0.20822295546531677,
+        "charge_reverse": -0.20825251936912537,
+        "composition_shuffle": -0.20821206271648407,
+        "partner_blind": -0.20820139348506927
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 31
+    },
+    {
+      "complex_id": "4WZM-ASSEMBLY1",
+      "scores": {
+        "native": -1.1098979711532593,
+        "charge_reverse": -1.091679334640503,
+        "composition_shuffle": -1.0810352563858032,
+        "partner_blind": -1.0866068601608276
+      },
+      "charge_changed": 19,
+      "shuffle_changed": 57
+    },
+    {
+      "complex_id": "4WZQ-ASSEMBLY1",
+      "scores": {
+        "native": -0.7230302095413208,
+        "charge_reverse": -0.7329289317131042,
+        "composition_shuffle": -0.719352662563324,
+        "partner_blind": -0.7089352607727051
+      },
+      "charge_changed": 18,
+      "shuffle_changed": 55
+    },
+    {
+      "complex_id": "4X2B-ASSEMBLY1",
+      "scores": {
+        "native": -0.7906908988952637,
+        "charge_reverse": -0.7852562069892883,
+        "composition_shuffle": -0.7827073931694031,
+        "partner_blind": -0.7866021394729614
+      },
+      "charge_changed": 19,
+      "shuffle_changed": 51
+    },
+    {
+      "complex_id": "4YVI-ASSEMBLY1",
+      "scores": {
+        "native": -0.13016682863235474,
+        "charge_reverse": -0.13088075816631317,
+        "composition_shuffle": -0.12884913384914398,
+        "partner_blind": -0.12878930568695068
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 43
+    },
+    {
+      "complex_id": "4YVJ-ASSEMBLY1",
+      "scores": {
+        "native": -0.07711447775363922,
+        "charge_reverse": -0.0826277956366539,
+        "composition_shuffle": -0.07983420789241791,
+        "partner_blind": -0.07944741100072861
+      },
+      "charge_changed": 15,
+      "shuffle_changed": 39
+    },
+    {
+      "complex_id": "4YVK-ASSEMBLY1",
+      "scores": {
+        "native": -0.10898954421281815,
+        "charge_reverse": -0.11870750039815903,
+        "composition_shuffle": -0.11339506506919861,
+        "partner_blind": -0.11949922144412994
+      },
+      "charge_changed": 15,
+      "shuffle_changed": 38
+    },
+    {
+      "complex_id": "4Z7L-ASSEMBLY1",
+      "scores": {
+        "native": -0.29306092858314514,
+        "charge_reverse": -0.2942487895488739,
+        "composition_shuffle": -0.2891747057437897,
+        "partner_blind": -0.2925610840320587
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 31
+    },
+    {
+      "complex_id": "4ZLD-ASSEMBLY1",
+      "scores": {
+        "native": -0.09635636955499649,
+        "charge_reverse": -0.09774545580148697,
+        "composition_shuffle": -0.09817224740982056,
+        "partner_blind": -0.09755165874958038
+      },
+      "charge_changed": 9,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "5DV7-ASSEMBLY1",
+      "scores": {
+        "native": -1.556352972984314,
+        "charge_reverse": -1.5552654266357422,
+        "composition_shuffle": -1.5581204891204834,
+        "partner_blind": -1.5561879873275757
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 13
+    },
+    {
+      "complex_id": "5ELS-ASSEMBLY1",
+      "scores": {
+        "native": -0.6754881739616394,
+        "charge_reverse": -0.6753847002983093,
+        "composition_shuffle": -0.6756095290184021,
+        "partner_blind": -0.6800135970115662
+      },
+      "charge_changed": 4,
+      "shuffle_changed": 18
+    },
+    {
+      "complex_id": "5ELT-ASSEMBLY1",
+      "scores": {
+        "native": -0.9955605268478394,
+        "charge_reverse": -0.9826341867446899,
+        "composition_shuffle": -0.9912099838256836,
+        "partner_blind": -0.9814724326133728
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 34
+    },
+    {
+      "complex_id": "5EMO-ASSEMBLY1",
+      "scores": {
+        "native": -0.5482937693595886,
+        "charge_reverse": -0.5361995697021484,
+        "composition_shuffle": -0.5534071326255798,
+        "partner_blind": -0.5642666816711426
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 37
+    },
+    {
+      "complex_id": "5F8G-ASSEMBLY1",
+      "scores": {
+        "native": -1.0863207578659058,
+        "charge_reverse": -1.0854403972625732,
+        "composition_shuffle": -1.0864558219909668,
+        "partner_blind": -1.0844628810882568
+      },
+      "charge_changed": 18,
+      "shuffle_changed": 54
+    },
+    {
+      "complex_id": "5F8H-ASSEMBLY1",
+      "scores": {
+        "native": -0.7830207943916321,
+        "charge_reverse": -0.7827356457710266,
+        "composition_shuffle": -0.779326319694519,
+        "partner_blind": -0.7786124348640442
+      },
+      "charge_changed": 19,
+      "shuffle_changed": 56
+    },
+    {
+      "complex_id": "5F8I-ASSEMBLY1",
+      "scores": {
+        "native": -0.8485851883888245,
+        "charge_reverse": -0.8472607135772705,
+        "composition_shuffle": -0.8491560220718384,
+        "partner_blind": -0.8466606736183167
+      },
+      "charge_changed": 18,
+      "shuffle_changed": 51
+    },
+    {
+      "complex_id": "5F8J-ASSEMBLY1",
+      "scores": {
+        "native": -0.9196733832359314,
+        "charge_reverse": -0.9276151061058044,
+        "composition_shuffle": -0.922590434551239,
+        "partner_blind": -0.9160080552101135
+      },
+      "charge_changed": 20,
+      "shuffle_changed": 63
+    },
+    {
+      "complex_id": "5F8L-ASSEMBLY1",
+      "scores": {
+        "native": -1.9273090362548828,
+        "charge_reverse": -1.9714031219482422,
+        "composition_shuffle": -1.951524019241333,
+        "partner_blind": -1.9363523721694946
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 48
+    },
+    {
+      "complex_id": "5F8M-ASSEMBLY1",
+      "scores": {
+        "native": -1.8331454992294312,
+        "charge_reverse": -1.8190995454788208,
+        "composition_shuffle": -1.8028523921966553,
+        "partner_blind": -1.823875069618225
+      },
+      "charge_changed": 20,
+      "shuffle_changed": 59
+    },
+    {
+      "complex_id": "5F8N-ASSEMBLY1",
+      "scores": {
+        "native": -0.7196211218833923,
+        "charge_reverse": -0.7179896235466003,
+        "composition_shuffle": -0.7172750234603882,
+        "partner_blind": -0.7213444113731384
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 45
+    },
+    {
+      "complex_id": "5JXS-ASSEMBLY1",
+      "scores": {
+        "native": -0.46123653650283813,
+        "charge_reverse": -0.4723075032234192,
+        "composition_shuffle": -0.43421658873558044,
+        "partner_blind": -0.44826647639274597
+      },
+      "charge_changed": 18,
+      "shuffle_changed": 50
+    },
+    {
+      "complex_id": "5L2L-ASSEMBLY1",
+      "scores": {
+        "native": -0.1832880973815918,
+        "charge_reverse": -0.18328765034675598,
+        "composition_shuffle": -0.18299418687820435,
+        "partner_blind": -0.18306514620780945
+      },
+      "charge_changed": 9,
+      "shuffle_changed": 22
+    },
+    {
+      "complex_id": "5N94-ASSEMBLY1",
+      "scores": {
+        "native": -1.6483778953552246,
+        "charge_reverse": -1.6111018657684326,
+        "composition_shuffle": -1.602534294128418,
+        "partner_blind": -1.6131614446640015
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 45
+    },
+    {
+      "complex_id": "5W0O-ASSEMBLY1",
+      "scores": {
+        "native": -0.7995448112487793,
+        "charge_reverse": -0.7994508743286133,
+        "composition_shuffle": -0.8047834634780884,
+        "partner_blind": -0.79463791847229
+      },
+      "charge_changed": 3,
+      "shuffle_changed": 7
+    },
+    {
+      "complex_id": "5WT1-ASSEMBLY1",
+      "scores": {
+        "native": -0.22460205852985382,
+        "charge_reverse": -0.22570839524269104,
+        "composition_shuffle": -0.22269082069396973,
+        "partner_blind": -0.2249319851398468
+      },
+      "charge_changed": 26,
+      "shuffle_changed": 61
+    },
+    {
+      "complex_id": "5WT3-ASSEMBLY1",
+      "scores": {
+        "native": -0.25962382555007935,
+        "charge_reverse": -0.25865599513053894,
+        "composition_shuffle": -0.25615063309669495,
+        "partner_blind": -0.25673091411590576
+      },
+      "charge_changed": 21,
+      "shuffle_changed": 54
+    },
+    {
+      "complex_id": "5WWR-ASSEMBLY1",
+      "scores": {
+        "native": -0.20547305047512054,
+        "charge_reverse": -0.20486609637737274,
+        "composition_shuffle": -0.2037205696105957,
+        "partner_blind": -0.20242087543010712
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 63
+    },
+    {
+      "complex_id": "5WWS-ASSEMBLY1",
+      "scores": {
+        "native": -0.21776753664016724,
+        "charge_reverse": -0.21652743220329285,
+        "composition_shuffle": -0.21095627546310425,
+        "partner_blind": -0.21225473284721375
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 70
+    },
+    {
+      "complex_id": "5WWT-ASSEMBLY1",
+      "scores": {
+        "native": -0.31684112548828125,
+        "charge_reverse": -0.3233613073825836,
+        "composition_shuffle": -0.3216528594493866,
+        "partner_blind": -0.296891987323761
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 63
+    },
+    {
+      "complex_id": "5Y6Z-ASSEMBLY1",
+      "scores": {
+        "native": -0.6871853470802307,
+        "charge_reverse": -0.6889052391052246,
+        "composition_shuffle": -0.6914403438568115,
+        "partner_blind": -0.6916593313217163
+      },
+      "charge_changed": 18,
+      "shuffle_changed": 58
+    },
+    {
+      "complex_id": "5Z9X-ASSEMBLY1",
+      "scores": {
+        "native": -1.5602834224700928,
+        "charge_reverse": -1.5588581562042236,
+        "composition_shuffle": -1.5613715648651123,
+        "partner_blind": -1.5614042282104492
+      },
+      "charge_changed": 9,
+      "shuffle_changed": 18
+    },
+    {
+      "complex_id": "5ZEY-ASSEMBLY1",
+      "scores": {
+        "native": -0.9344556927680969,
+        "charge_reverse": -0.9433307647705078,
+        "composition_shuffle": -0.9555424451828003,
+        "partner_blind": -0.9536471962928772
+      },
+      "charge_changed": 17,
+      "shuffle_changed": 41
+    },
+    {
+      "complex_id": "6BJG-ASSEMBLY1",
+      "scores": {
+        "native": -0.19015216827392578,
+        "charge_reverse": -0.19015224277973175,
+        "composition_shuffle": -0.19028277695178986,
+        "partner_blind": -0.1903962343931198
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 55
+    },
+    {
+      "complex_id": "6BJH-ASSEMBLY1",
+      "scores": {
+        "native": -0.06618858873844147,
+        "charge_reverse": -0.06618860363960266,
+        "composition_shuffle": -0.0670333132147789,
+        "partner_blind": -0.06683840602636337
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 50
+    },
+    {
+      "complex_id": "6BJV-ASSEMBLY1",
+      "scores": {
+        "native": -0.059194762259721756,
+        "charge_reverse": -0.05919494107365608,
+        "composition_shuffle": -0.059522856026887894,
+        "partner_blind": -0.059440892189741135
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 56
+    },
+    {
+      "complex_id": "6GVY-ASSEMBLY1",
+      "scores": {
+        "native": -1.2152680158615112,
+        "charge_reverse": -1.2212971448898315,
+        "composition_shuffle": -1.2293552160263062,
+        "partner_blind": -1.2228575944900513
+      },
+      "charge_changed": 15,
+      "shuffle_changed": 45
+    },
+    {
+      "complex_id": "6HTU-ASSEMBLY1",
+      "scores": {
+        "native": -1.6376203298568726,
+        "charge_reverse": -1.6376246213912964,
+        "composition_shuffle": -1.624612808227539,
+        "partner_blind": -1.6253275871276855
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "6KWQ-ASSEMBLY1",
+      "scores": {
+        "native": -0.7539659142494202,
+        "charge_reverse": -0.7538756728172302,
+        "composition_shuffle": -0.7741683125495911,
+        "partner_blind": -0.7597094774246216
+      },
+      "charge_changed": 21,
+      "shuffle_changed": 63
+    },
+    {
+      "complex_id": "6LSE-ASSEMBLY1",
+      "scores": {
+        "native": -0.9912098050117493,
+        "charge_reverse": -0.9984917044639587,
+        "composition_shuffle": -0.9944083094596863,
+        "partner_blind": -0.9936928153038025
+      },
+      "charge_changed": 17,
+      "shuffle_changed": 49
+    },
+    {
+      "complex_id": "6LSF-ASSEMBLY1",
+      "scores": {
+        "native": -1.5291545391082764,
+        "charge_reverse": -1.5686864852905273,
+        "composition_shuffle": -1.5413789749145508,
+        "partner_blind": -1.5222599506378174
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 56
+    },
+    {
+      "complex_id": "6LSG-ASSEMBLY1",
+      "scores": {
+        "native": -0.9437388777732849,
+        "charge_reverse": -0.9799920916557312,
+        "composition_shuffle": -0.9296242594718933,
+        "partner_blind": -0.9547226428985596
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 40
+    },
+    {
+      "complex_id": "6LSH-ASSEMBLY1",
+      "scores": {
+        "native": -1.0514719486236572,
+        "charge_reverse": -1.0542821884155273,
+        "composition_shuffle": -1.0532931089401245,
+        "partner_blind": -1.0419509410858154
+      },
+      "charge_changed": 14,
+      "shuffle_changed": 42
+    },
+    {
+      "complex_id": "6QIC-ASSEMBLY1",
+      "scores": {
+        "native": -0.7707502245903015,
+        "charge_reverse": -0.7562626600265503,
+        "composition_shuffle": -0.7747106552124023,
+        "partner_blind": -0.7545524835586548
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 54
+    },
+    {
+      "complex_id": "6R9J-ASSEMBLY1",
+      "scores": {
+        "native": -0.772056519985199,
+        "charge_reverse": -0.7716090679168701,
+        "composition_shuffle": -0.771605372428894,
+        "partner_blind": -0.7708219289779663
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 21
+    },
+    {
+      "complex_id": "6SDW-ASSEMBLY1",
+      "scores": {
+        "native": -0.7232998013496399,
+        "charge_reverse": -0.7237398624420166,
+        "composition_shuffle": -0.7232517600059509,
+        "partner_blind": -0.7230346202850342
+      },
+      "charge_changed": 21,
+      "shuffle_changed": 43
+    },
+    {
+      "complex_id": "6TQB-ASSEMBLY1",
+      "scores": {
+        "native": -0.17189547419548035,
+        "charge_reverse": -0.1684715449810028,
+        "composition_shuffle": -0.16484253108501434,
+        "partner_blind": -0.1759042739868164
+      },
+      "charge_changed": 8,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "6VRD-ASSEMBLY1",
+      "scores": {
+        "native": -1.258557915687561,
+        "charge_reverse": -1.258499026298523,
+        "composition_shuffle": -1.2602920532226562,
+        "partner_blind": -1.247881293296814
+      },
+      "charge_changed": 5,
+      "shuffle_changed": 19
+    },
+    {
+      "complex_id": "6ZDP-ASSEMBLY1",
+      "scores": {
+        "native": -0.5731563568115234,
+        "charge_reverse": -0.5731558799743652,
+        "composition_shuffle": -0.5724474787712097,
+        "partner_blind": -0.5735843777656555
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 31
+    },
+    {
+      "complex_id": "6ZDQ-ASSEMBLY1",
+      "scores": {
+        "native": -0.29184263944625854,
+        "charge_reverse": -0.2919806241989136,
+        "composition_shuffle": -0.29131773114204407,
+        "partner_blind": -0.29212871193885803
+      },
+      "charge_changed": 23,
+      "shuffle_changed": 45
+    },
+    {
+      "complex_id": "6ZWW-ASSEMBLY1",
+      "scores": {
+        "native": -0.7275240421295166,
+        "charge_reverse": -0.7380520105361938,
+        "composition_shuffle": -0.7217453718185425,
+        "partner_blind": -0.7068101167678833
+      },
+      "charge_changed": 14,
+      "shuffle_changed": 52
+    },
+    {
+      "complex_id": "7ACT-ASSEMBLY1",
+      "scores": {
+        "native": -1.1487441062927246,
+        "charge_reverse": -1.1363728046417236,
+        "composition_shuffle": -1.1568667888641357,
+        "partner_blind": -1.1230086088180542
+      },
+      "charge_changed": 17,
+      "shuffle_changed": 32
+    },
+    {
+      "complex_id": "7DIC-ASSEMBLY1",
+      "scores": {
+        "native": -1.1238785982131958,
+        "charge_reverse": -1.128364086151123,
+        "composition_shuffle": -1.137366771697998,
+        "partner_blind": -1.1395443677902222
+      },
+      "charge_changed": 21,
+      "shuffle_changed": 51
+    },
+    {
+      "complex_id": "7DOL-ASSEMBLY1",
+      "scores": {
+        "native": -1.084290862083435,
+        "charge_reverse": -1.0829921960830688,
+        "composition_shuffle": -1.0855751037597656,
+        "partner_blind": -1.0995023250579834
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 37
+    },
+    {
+      "complex_id": "7KQN-ASSEMBLY1",
+      "scores": {
+        "native": -1.2050281763076782,
+        "charge_reverse": -1.2050179243087769,
+        "composition_shuffle": -1.195112943649292,
+        "partner_blind": -1.1982110738754272
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 39
+    },
+    {
+      "complex_id": "7O0G-ASSEMBLY1",
+      "scores": {
+        "native": -1.4169065952301025,
+        "charge_reverse": -1.4169135093688965,
+        "composition_shuffle": -1.4165549278259277,
+        "partner_blind": -1.4139330387115479
+      },
+      "charge_changed": 5,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "7W9S-ASSEMBLY1",
+      "scores": {
+        "native": -0.9668142199516296,
+        "charge_reverse": -0.9692679643630981,
+        "composition_shuffle": -0.9628629684448242,
+        "partner_blind": -0.9669321775436401
+      },
+      "charge_changed": 17,
+      "shuffle_changed": 51
+    },
+    {
+      "complex_id": "8BF8-ASSEMBLY1",
+      "scores": {
+        "native": -0.732509970664978,
+        "charge_reverse": -0.718885600566864,
+        "composition_shuffle": -0.7089919447898865,
+        "partner_blind": -0.6969705820083618
+      },
+      "charge_changed": 27,
+      "shuffle_changed": 47
+    },
+    {
+      "complex_id": "8E28-ASSEMBLY1",
+      "scores": {
+        "native": -1.0128767490386963,
+        "charge_reverse": -1.0198795795440674,
+        "composition_shuffle": -1.0189032554626465,
+        "partner_blind": -1.014174461364746
+      },
+      "charge_changed": 23,
+      "shuffle_changed": 72
+    },
+    {
+      "complex_id": "8E2A-ASSEMBLY1",
+      "scores": {
+        "native": -1.2914183139801025,
+        "charge_reverse": -1.294501781463623,
+        "composition_shuffle": -1.2798795700073242,
+        "partner_blind": -1.2924084663391113
+      },
+      "charge_changed": 18,
+      "shuffle_changed": 47
+    },
+    {
+      "complex_id": "8EX9-ASSEMBLY1",
+      "scores": {
+        "native": -1.7833962440490723,
+        "charge_reverse": -1.7864285707473755,
+        "composition_shuffle": -1.7672874927520752,
+        "partner_blind": -1.7812705039978027
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 28
+    },
+    {
+      "complex_id": "8EXA-ASSEMBLY1",
+      "scores": {
+        "native": -1.0530694723129272,
+        "charge_reverse": -1.0504504442214966,
+        "composition_shuffle": -1.049357295036316,
+        "partner_blind": -1.0513604879379272
+      },
+      "charge_changed": 31,
+      "shuffle_changed": 66
+    },
+    {
+      "complex_id": "8H1J-ASSEMBLY1",
+      "scores": {
+        "native": -0.9615293741226196,
+        "charge_reverse": -0.958473265171051,
+        "composition_shuffle": -0.9583026766777039,
+        "partner_blind": -0.9585045576095581
+      },
+      "charge_changed": 30,
+      "shuffle_changed": 51
+    },
+    {
+      "complex_id": "8R0S-ASSEMBLY1",
+      "scores": {
+        "native": -1.2004611492156982,
+        "charge_reverse": -1.2004611492156982,
+        "composition_shuffle": -1.1994727849960327,
+        "partner_blind": -1.196234107017517
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 20
+    },
+    {
+      "complex_id": "8RAO-ASSEMBLY1",
+      "scores": {
+        "native": -1.4927082061767578,
+        "charge_reverse": -1.4951813220977783,
+        "composition_shuffle": -1.4923059940338135,
+        "partner_blind": -1.4860420227050781
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 40
+    },
+    {
+      "complex_id": "8SWB-ASSEMBLY1",
+      "scores": {
+        "native": -1.2449122667312622,
+        "charge_reverse": -1.2448676824569702,
+        "composition_shuffle": -1.2346314191818237,
+        "partner_blind": -1.2381017208099365
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "8SWC-ASSEMBLY1",
+      "scores": {
+        "native": -1.1142337322235107,
+        "charge_reverse": -1.1142390966415405,
+        "composition_shuffle": -1.116088628768921,
+        "partner_blind": -1.1151427030563354
+      },
+      "charge_changed": 7,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "8SXT-ASSEMBLY1",
+      "scores": {
+        "native": -1.2721266746520996,
+        "charge_reverse": -1.2721266746520996,
+        "composition_shuffle": -1.2848066091537476,
+        "partner_blind": -1.2724192142486572
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 34
+    },
+    {
+      "complex_id": "9CF1-ASSEMBLY1",
+      "scores": {
+        "native": -0.059747081249952316,
+        "charge_reverse": -0.059747081249952316,
+        "composition_shuffle": -0.059747081249952316,
+        "partner_blind": -0.059747081249952316
+      },
+      "charge_changed": 1,
+      "shuffle_changed": 0
+    },
+    {
+      "complex_id": "9CF2-ASSEMBLY1",
+      "scores": {
+        "native": -0.05904644727706909,
+        "charge_reverse": -0.05904644727706909,
+        "composition_shuffle": -0.05904644727706909,
+        "partner_blind": -0.05904644727706909
+      },
+      "charge_changed": 1,
+      "shuffle_changed": 0
+    },
+    {
+      "complex_id": "9CF3-ASSEMBLY1",
+      "scores": {
+        "native": -1.1273704767227173,
+        "charge_reverse": -1.1416256427764893,
+        "composition_shuffle": -1.1147702932357788,
+        "partner_blind": -1.1405799388885498
+      },
+      "charge_changed": 44,
+      "shuffle_changed": 105
+    },
+    {
+      "complex_id": "9J8G-ASSEMBLY1",
+      "scores": {
+        "native": -1.7246640920639038,
+        "charge_reverse": -1.7246326208114624,
+        "composition_shuffle": -1.723846197128296,
+        "partner_blind": -1.719082236289978
+      },
+      "charge_changed": 2,
+      "shuffle_changed": 7
+    },
+    {
+      "complex_id": "9K6R-ASSEMBLY1",
+      "scores": {
+        "native": -0.8211037516593933,
+        "charge_reverse": -0.8277842998504639,
+        "composition_shuffle": -0.7946688532829285,
+        "partner_blind": -0.7957942485809326
+      },
+      "charge_changed": 19,
+      "shuffle_changed": 63
+    },
+    {
+      "complex_id": "9K6S-ASSEMBLY1",
+      "scores": {
+        "native": -0.4284653663635254,
+        "charge_reverse": -0.43851175904273987,
+        "composition_shuffle": -0.4586546719074249,
+        "partner_blind": -0.44221124053001404
+      },
+      "charge_changed": 15,
+      "shuffle_changed": 58
+    },
+    {
+      "complex_id": "9K6T-ASSEMBLY1",
+      "scores": {
+        "native": -0.4589546024799347,
+        "charge_reverse": -0.46376413106918335,
+        "composition_shuffle": -0.4561532735824585,
+        "partner_blind": -0.46471089124679565
+      },
+      "charge_changed": 16,
+      "shuffle_changed": 57
+    },
+    {
+      "complex_id": "9LRI-ASSEMBLY1",
+      "scores": {
+        "native": -1.759480357170105,
+        "charge_reverse": -1.7617930173873901,
+        "composition_shuffle": -1.7583074569702148,
+        "partner_blind": -1.756299376487732
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 19
+    },
+    {
+      "complex_id": "9M86-ASSEMBLY1",
+      "scores": {
+        "native": -0.5070239305496216,
+        "charge_reverse": -0.5072602033615112,
+        "composition_shuffle": -0.5072451233863831,
+        "partner_blind": -0.5072232484817505
+      },
+      "charge_changed": 9,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "9NXS-ASSEMBLY1",
+      "scores": {
+        "native": -0.44026485085487366,
+        "charge_reverse": -0.4400946795940399,
+        "composition_shuffle": -0.4403441548347473,
+        "partner_blind": -0.44026854634284973
+      },
+      "charge_changed": 22,
+      "shuffle_changed": 45
+    },
+    {
+      "complex_id": "9NY9-ASSEMBLY1",
+      "scores": {
+        "native": -0.3762879967689514,
+        "charge_reverse": -0.3763911724090576,
+        "composition_shuffle": -0.37545666098594666,
+        "partner_blind": -0.3764023184776306
+      },
+      "charge_changed": 22,
+      "shuffle_changed": 41
+    },
+    {
+      "complex_id": "9NYB-ASSEMBLY1",
+      "scores": {
+        "native": -0.3907228112220764,
+        "charge_reverse": -0.39046236872673035,
+        "composition_shuffle": -0.39060550928115845,
+        "partner_blind": -0.3906821012496948
+      },
+      "charge_changed": 22,
+      "shuffle_changed": 40
+    },
+    {
+      "complex_id": "9OWS-ASSEMBLY1",
+      "scores": {
+        "native": -0.5975828170776367,
+        "charge_reverse": -0.5975819826126099,
+        "composition_shuffle": -0.5993970632553101,
+        "partner_blind": -0.5996112823486328
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "9OWT-ASSEMBLY1",
+      "scores": {
+        "native": -0.9696194529533386,
+        "charge_reverse": -0.9696332812309265,
+        "composition_shuffle": -0.9702724814414978,
+        "partner_blind": -0.9699119329452515
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 16
+    },
+    {
+      "complex_id": "9OWU-ASSEMBLY1",
+      "scores": {
+        "native": -0.6851184964179993,
+        "charge_reverse": -0.6847012042999268,
+        "composition_shuffle": -0.683667778968811,
+        "partner_blind": -0.6850342154502869
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 17
+    },
+    {
+      "complex_id": "9OWW-ASSEMBLY1",
+      "scores": {
+        "native": -1.6754673719406128,
+        "charge_reverse": -1.6755436658859253,
+        "composition_shuffle": -1.658132791519165,
+        "partner_blind": -1.6622958183288574
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 18
+    },
+    {
+      "complex_id": "9OWX-ASSEMBLY1",
+      "scores": {
+        "native": -0.9845134615898132,
+        "charge_reverse": -0.9843522906303406,
+        "composition_shuffle": -0.9844387769699097,
+        "partner_blind": -0.984393835067749
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 17
+    },
+    {
+      "complex_id": "9OWY-ASSEMBLY1",
+      "scores": {
+        "native": -1.078181266784668,
+        "charge_reverse": -1.0779098272323608,
+        "composition_shuffle": -1.0778015851974487,
+        "partner_blind": -1.077941656112671
+      },
+      "charge_changed": 6,
+      "shuffle_changed": 19
+    },
+    {
+      "complex_id": "9QS9-ASSEMBLY1",
+      "scores": {
+        "native": -1.4776630401611328,
+        "charge_reverse": -1.469749927520752,
+        "composition_shuffle": -1.4425277709960938,
+        "partner_blind": -1.462925672531128
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 62
+    },
+    {
+      "complex_id": "9U47-ASSEMBLY1",
+      "scores": {
+        "native": -0.6297805905342102,
+        "charge_reverse": -0.6300272941589355,
+        "composition_shuffle": -0.630255401134491,
+        "partner_blind": -0.6301741003990173
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 19
+    },
+    {
+      "complex_id": "9U48-ASSEMBLY1",
+      "scores": {
+        "native": -0.9836245775222778,
+        "charge_reverse": -0.9829280972480774,
+        "composition_shuffle": -0.9843136668205261,
+        "partner_blind": -0.9782211184501648
+      },
+      "charge_changed": 21,
+      "shuffle_changed": 54
+    },
+    {
+      "complex_id": "9UJU-ASSEMBLY1",
+      "scores": {
+        "native": -0.6161984205245972,
+        "charge_reverse": -0.6181055903434753,
+        "composition_shuffle": -0.6105339527130127,
+        "partner_blind": -0.6127634048461914
+      },
+      "charge_changed": 14,
+      "shuffle_changed": 32
+    },
+    {
+      "complex_id": "9V7S-ASSEMBLY1",
+      "scores": {
+        "native": -1.3328778743743896,
+        "charge_reverse": -1.3347073793411255,
+        "composition_shuffle": -1.3420323133468628,
+        "partner_blind": -1.3370708227157593
+      },
+      "charge_changed": 15,
+      "shuffle_changed": 29
+    },
+    {
+      "complex_id": "9V93-ASSEMBLY1",
+      "scores": {
+        "native": -1.3053133487701416,
+        "charge_reverse": -1.3142670392990112,
+        "composition_shuffle": -1.3099664449691772,
+        "partner_blind": -1.305454134941101
+      },
+      "charge_changed": 18,
+      "shuffle_changed": 33
+    },
+    {
+      "complex_id": "9V9I-ASSEMBLY1",
+      "scores": {
+        "native": -1.3374605178833008,
+        "charge_reverse": -1.3476355075836182,
+        "composition_shuffle": -1.3416041135787964,
+        "partner_blind": -1.342604637145996
+      },
+      "charge_changed": 20,
+      "shuffle_changed": 38
+    },
+    {
+      "complex_id": "9W4R-ASSEMBLY1",
+      "scores": {
+        "native": -1.2659584283828735,
+        "charge_reverse": -1.2575315237045288,
+        "composition_shuffle": -1.2749167680740356,
+        "partner_blind": -1.2636346817016602
+      },
+      "charge_changed": 37,
+      "shuffle_changed": 86
+    },
+    {
+      "complex_id": "9W4S-ASSEMBLY1",
+      "scores": {
+        "native": -1.3826029300689697,
+        "charge_reverse": -1.3919867277145386,
+        "composition_shuffle": -1.377777099609375,
+        "partner_blind": -1.3641843795776367
+      },
+      "charge_changed": 27,
+      "shuffle_changed": 67
+    },
+    {
+      "complex_id": "9YM9-ASSEMBLY1",
+      "scores": {
+        "native": -1.8383115530014038,
+        "charge_reverse": -1.8213176727294922,
+        "composition_shuffle": -1.8379803895950317,
+        "partner_blind": -1.8226147890090942
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 42
+    },
+    {
+      "complex_id": "9YYH-ASSEMBLY1",
+      "scores": {
+        "native": -1.096177339553833,
+        "charge_reverse": -1.0948503017425537,
+        "composition_shuffle": -1.0972528457641602,
+        "partner_blind": -1.0987931489944458
+      },
+      "charge_changed": 34,
+      "shuffle_changed": 66
+    },
+    {
+      "complex_id": "9ZI8-ASSEMBLY1",
+      "scores": {
+        "native": -0.6648882627487183,
+        "charge_reverse": -0.6648881435394287,
+        "composition_shuffle": -0.6688745021820068,
+        "partner_blind": -0.6723514199256897
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 25
+    },
+    {
+      "complex_id": "9ZIB-ASSEMBLY1",
+      "scores": {
+        "native": -0.5652292966842651,
+        "charge_reverse": -0.5652287006378174,
+        "composition_shuffle": -0.5734376311302185,
+        "partner_blind": -0.581678569316864
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 25
+    },
+    {
+      "complex_id": "9ZIC-ASSEMBLY1",
+      "scores": {
+        "native": -0.7128108143806458,
+        "charge_reverse": -0.712809145450592,
+        "composition_shuffle": -0.7180224657058716,
+        "partner_blind": -0.7213541865348816
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "9ZID-ASSEMBLY1",
+      "scores": {
+        "native": -0.685763418674469,
+        "charge_reverse": -0.6858471632003784,
+        "composition_shuffle": -0.6883068680763245,
+        "partner_blind": -0.6991158127784729
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 20
+    },
+    {
+      "complex_id": "9ZIE-ASSEMBLY1",
+      "scores": {
+        "native": -0.6942727565765381,
+        "charge_reverse": -0.6942776441574097,
+        "composition_shuffle": -0.7005937099456787,
+        "partner_blind": -0.7140921354293823
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "9ZIF-ASSEMBLY1",
+      "scores": {
+        "native": -0.5956894159317017,
+        "charge_reverse": -0.595903754234314,
+        "composition_shuffle": -0.5938946604728699,
+        "partner_blind": -0.6062670946121216
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "9ZIG-ASSEMBLY1",
+      "scores": {
+        "native": -0.4394020438194275,
+        "charge_reverse": -0.4394020438194275,
+        "composition_shuffle": -0.4394020438194275,
+        "partner_blind": -0.4394020438194275
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "9ZIH-ASSEMBLY1",
+      "scores": {
+        "native": -0.7038443088531494,
+        "charge_reverse": -0.7038547396659851,
+        "composition_shuffle": -0.7074448466300964,
+        "partner_blind": -0.7104865908622742
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 19
+    },
+    {
+      "complex_id": "9ZII-ASSEMBLY1",
+      "scores": {
+        "native": -0.7083953619003296,
+        "charge_reverse": -0.7083990573883057,
+        "composition_shuffle": -0.7053887844085693,
+        "partner_blind": -0.7169062495231628
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 20
+    },
+    {
+      "complex_id": "9ZIK-ASSEMBLY1",
+      "scores": {
+        "native": -0.5018155574798584,
+        "charge_reverse": -0.5018143653869629,
+        "composition_shuffle": -0.5054944753646851,
+        "partner_blind": -0.5093157291412354
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 23
+    },
+    {
+      "complex_id": "9ZIL-ASSEMBLY1",
+      "scores": {
+        "native": -0.7167412042617798,
+        "charge_reverse": -0.7167686223983765,
+        "composition_shuffle": -0.7260953187942505,
+        "partner_blind": -0.7349307537078857
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 21
+    },
+    {
+      "complex_id": "9ZIM-ASSEMBLY1",
+      "scores": {
+        "native": -0.5975930690765381,
+        "charge_reverse": -0.5975945591926575,
+        "composition_shuffle": -0.5979223251342773,
+        "partner_blind": -0.6030133366584778
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 21
+    },
+    {
+      "complex_id": "9ZIN-ASSEMBLY1",
+      "scores": {
+        "native": -0.5936980247497559,
+        "charge_reverse": -0.5936970114707947,
+        "composition_shuffle": -0.5967050790786743,
+        "partner_blind": -0.604709804058075
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "9ZIU-ASSEMBLY1",
+      "scores": {
+        "native": -0.7286623120307922,
+        "charge_reverse": -0.728667676448822,
+        "composition_shuffle": -0.7165192365646362,
+        "partner_blind": -0.7279006242752075
+      },
+      "charge_changed": 12,
+      "shuffle_changed": 24
+    },
+    {
+      "complex_id": "9ZIV-ASSEMBLY1",
+      "scores": {
+        "native": -1.250665307044983,
+        "charge_reverse": -1.2506624460220337,
+        "composition_shuffle": -1.251352310180664,
+        "partner_blind": -1.2628542184829712
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 22
+    },
+    {
+      "complex_id": "9ZIX-ASSEMBLY1",
+      "scores": {
+        "native": -0.7645317912101746,
+        "charge_reverse": -0.764531672000885,
+        "composition_shuffle": -0.7608816027641296,
+        "partner_blind": -0.7707329988479614
+      },
+      "charge_changed": 13,
+      "shuffle_changed": 27
+    },
+    {
+      "complex_id": "9ZIY-ASSEMBLY1",
+      "scores": {
+        "native": -1.0817939043045044,
+        "charge_reverse": -1.0817924737930298,
+        "composition_shuffle": -1.0955610275268555,
+        "partner_blind": -1.0924633741378784
+      },
+      "charge_changed": 10,
+      "shuffle_changed": 20
+    },
+    {
+      "complex_id": "9ZIZ-ASSEMBLY1",
+      "scores": {
+        "native": -0.686791181564331,
+        "charge_reverse": -0.6867900490760803,
+        "composition_shuffle": -0.6968261003494263,
+        "partner_blind": -0.6915993094444275
+      },
+      "charge_changed": 11,
+      "shuffle_changed": 25
+    }
+  ],
+  "native_wins": {
+    "charge_reverse": 108,
+    "composition_shuffle": 105,
+    "partner_blind": 108
+  }
+}

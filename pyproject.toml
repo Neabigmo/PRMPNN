@@ -3,24 +3,16 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "prmpnn-benchmark"
-version = "1.2.0"
+name = "prmpnn"
+version = "1.0.0"
+description = "Identity-neutral backbone protein-RNA inverse folding"
 requires-python = ">=3.10"
-dependencies = ["torch", "numpy", "scipy", "pandas", "pyyaml"]
+dependencies = ["torch>=2.2", "numpy", "scipy"]
+license = {file = "LICENSE"}
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q --strict-markers"
-markers = ["integration: exercises real remote dataset and archived prior checkpoints"]
-
-[tool.coverage.run]
-source = ["prmpnn"]
-branch = true
-
-[tool.coverage.report]
-fail_under = 80
-show_missing = true
-
+[project.optional-dependencies]
+test = ["pytest"]
 
 [tool.setuptools.packages.find]
-include = ["prmpnn", "prmpnn_benchmark", "pri"]
+include = ["prmpnn*", "data_pipeline*", "training*", "evaluation*", "experiments*", "pri*", "baselines*"]
+exclude = ["tests*", "experiments_archive*"]
