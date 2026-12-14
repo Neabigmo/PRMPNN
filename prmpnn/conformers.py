@@ -68,7 +68,8 @@ def build_conformer_library(
             if not (0 <= tok < 20) or not bool(p_ok[idx]):
                 continue
             lut = {nm: torch.as_tensor(xyz, dtype=torch.float32) for nm, xyz in zip(res["names"], res["xyz"])}
-            sc = [nm for nm in res["names"] if nm not in PROTEIN_BACKBONE_NAMES and not nm.startswith("OXT")]
+            sc = [nm for nm in res["names"]
+                  if nm not in PROTEIN_BACKBONE_NAMES and not nm.startswith(("OXT", "H")) and not nm[0].isdigit()]
             if tok not in aa_canon and (len(sc) > 0 or PROTEIN_ALPHABET[tok] == "G"):
                 aa_canon[tok] = sc
             canon = aa_canon.get(tok)
@@ -84,7 +85,8 @@ def build_conformer_library(
             if not (0 <= tok < 4) or not bool(r_ok[idx]):
                 continue
             lut = {nm: torch.as_tensor(xyz, dtype=torch.float32) for nm, xyz in zip(res["names"], res["xyz"])}
-            bn = [nm for nm in res["names"] if nm not in RNA_SAFE_NAMES and nm != "OP3"]
+            bn = [nm for nm in res["names"]
+                  if nm not in RNA_SAFE_NAMES and nm != "OP3" and not nm.startswith("H") and not nm[0].isdigit()]
             if tok not in rna_canon and len(bn) >= 8:
                 rna_canon[tok] = bn
             canon = rna_canon.get(tok)

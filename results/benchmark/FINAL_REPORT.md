@@ -103,10 +103,10 @@
 | Training Regimen | Train Complexes | Protein 5Å Gain (pp) | RNA 5Å Gain (pp) |
 |---|---:|---:|---:|
 | Partner-blind calibration control | 1641 | +1.372 | +0.783 |
-| PRMPNN (`10%` nested clusters) | 174 | **+5.659** | **+0.496** |
-| PRMPNN (`25%` nested clusters) | 410 | **+8.379** | **+0.471** |
-| PRMPNN (`50%` nested clusters) | 822 | **+9.310** | **+0.788** |
-| PRMPNN (`100%` nested clusters) | 1641 | **+7.126** | **+1.139** |
+| PRMPNN (`10%` nested clusters) | 174 | **+4.836** | **+0.459** |
+| PRMPNN (`25%` nested clusters) | 410 | **+7.343** | **+1.064** |
+| PRMPNN (`50%` nested clusters) | 822 | **+6.821** | **+1.257** |
+| PRMPNN (`100%` nested clusters) | 1641 | **+6.334** | **+1.495** |
 
 ## 4. Architectural, Dueling & Iterative Ablations
 
