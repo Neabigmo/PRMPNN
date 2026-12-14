@@ -9,6 +9,7 @@ from .frames import protein_backbone_frames, rna_sugar_frames, virtual_cb
 
 FEATURE_COUNT = 24
 GEOMETRY_COUNT = 31
+POSE_COUNT = 23
 ACTIVE_GATE = .05
 
 
@@ -94,7 +95,7 @@ def _pairing(polymer, origin, axes, valid):
     return neighbor, weight
 
 
-def _allowed_conformers(origin, axes, local, atom_mask, own, other, k, indices):
+def _allowed_conformers(origin, axes, local, atom_mask, own, other, k, indices, clash_cutoff: float = 2.35):
     result = []
     for part in indices.split(32):
         own_valid = own[1].any(-1).expand(len(part), -1).clone()
@@ -111,7 +112,7 @@ def _allowed_conformers(origin, axes, local, atom_mask, own, other, k, indices):
         xyz = origin[part, None, None, None, :] + torch.einsum("nij,vmaj->nvmai", axes[part], local)
         flat = xyz.flatten(1, 3)
         dist = _distance(flat, neighbors)
-        overlap = ((dist < 2.35) & mask[:, None]).any(-1).view_as(xyz[..., 0])
+        overlap = ((dist < clash_cutoff) & mask[:, None]).any(-1).view_as(xyz[..., 0])
         result.append(~(overlap & atom_mask[None, :, None, :]).any(-1))
     return torch.cat(result)
 
@@ -146,7 +147,7 @@ def _envelope(distance, inner, outer):
 
 
 @torch.no_grad()
-def make_fields(structure, library, neighbors=12):
+def make_fields(structure, library, neighbors=12, clash_cutoff: float = 2.35):
     polymers = (structure.protein, structure.rna)
     frames = (protein_backbone_frames(polymers[0].as_mapping()), rna_sugar_frames(polymers[1].as_mapping()))
     backbone = [_backbone(p) for p in polymers]
@@ -184,7 +185,7 @@ def make_fields(structure, library, neighbors=12):
         conf_ok = valid[:,None,None].expand(-1,local.shape[0],local.shape[1]).clone()
         if live.numel():
             conf_ok[live] = _allowed_conformers(origin, axes, local, atom_mask,
-                (xyz, mask, origin), (ox, om, frames[1 - side][0]), neighbors, live)
+                (xyz, mask, origin), (ox, om, frames[1 - side][0]), neighbors, live, clash_cutoff=clash_cutoff)
         pair, weight = _pairing(polymer, origin, axes, valid) if side == 1 else (None, None)
         exposed = 1 - .72 * weight if side == 1 else torch.ones_like(gate)
         orient = (_norm(probes[1-side][index] - probe[:,None]) * axes[:,:,0][:,None]).sum(-1)
@@ -342,3 +343,24 @@ def features(field, partner, q, partner_q, ids):
         wc = burial_volume
     return torch.stack(backbone + expected + [stacked,expand(certainty),expand(field.gate[ids]),wc,
                            expand(pair_conf),expand(field.geometry[ids,5])],dim=-1)
+
+
+@torch.no_grad()
+def pose_features(field: PolymerField, partner: PolymerField, ids: torch.Tensor):
+    """Exact SE(3)-invariant pairwise frame pose features between query sites and K opposing partner sites."""
+    k = field.opposing[ids]
+    orig_i = field.origin[ids]
+    axes_i = field.axes[ids]
+    orig_k = partner.origin[k]
+    axes_k = partner.axes[k]
+    diff = orig_k - orig_i[:, None, :]
+    dist = diff.norm(dim=-1)
+    valid = field.valid[ids][:, None] & partner.valid[k] & (dist < 16.0)
+    unit = _norm(diff)
+    dir_in_i = torch.einsum("nkj,nji->nki", unit, axes_i)
+    dir_in_k = torch.einsum("nkj,nkji->nki", -unit, axes_k)
+    rel_rot = torch.einsum("nji,nkjm->nkim", axes_i, axes_k).flatten(-2, -1)
+    centers = dist.new_tensor([2.8, 3.8, 4.8, 6.0, 7.2, 8.6, 10.2, 12.0])
+    rbf = torch.exp(-((dist[..., None] - centers) / 1.15).square())
+    pose = torch.cat((rbf, dir_in_i, dir_in_k, rel_rot), dim=-1) * valid[..., None]
+    return pose, valid

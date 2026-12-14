@@ -5,7 +5,7 @@ from torch import nn
 
 from .conformers import ConformerLibrary
 from .modules import Adapter
-from .physics import features, make_fields
+from .physics import features, make_fields, pose_features
 
 
 @dataclass(frozen=True)
@@ -13,17 +13,25 @@ class ModelOptions:
     site_steps: int = 2
     rounds: int = 2
     damping: float = 0.65
+    pose_attention: bool = False
+    soft_sterics: bool = False
+    p_shift: float = 0.28
+    r_shift: float = 0.16
+    p_logit_cap: float = 2.00
+    r_logit_cap: float = 1.45
 
 
 class PRMPNN(nn.Module):
-    """Bilateral protein-RNA inverse-folding adapter with unified Dueling physics heads."""
+    """Bilateral protein-RNA inverse-folding adapter with unified Dueling physics and optional pose attention."""
 
     def __init__(self, conformers: ConformerLibrary, options: ModelOptions = ModelOptions()):
         super().__init__()
         self.options = options
         self.adapters = nn.ModuleList([
-            Adapter(shift=0.28, logit_cap=2.00, rna=False),
-            Adapter(shift=0.16, logit_cap=1.45, rna=True),
+            Adapter(shift=options.p_shift, logit_cap=options.p_logit_cap, rna=False,
+                    pose_attention=options.pose_attention),
+            Adapter(shift=options.r_shift, logit_cap=options.r_logit_cap, rna=True,
+                    pose_attention=options.pose_attention),
         ])
         for name, tensor in vars(conformers).items():
             self.register_buffer(name, tensor)
@@ -36,11 +44,21 @@ class PRMPNN(nn.Module):
         ))
 
     def fields(self, structure):
-        return make_fields(structure, self.conformers)
+        cutoff = 2.12 if self.options.soft_sterics else 2.35
+        return make_fields(structure, self.conformers, clash_cutoff=cutoff)
+
+    def partner_context(self, field, partner, ids: torch.Tensor,
+                        partner_h: torch.Tensor | None, partner_q: torch.Tensor):
+        if not self.options.pose_attention or partner_h is None:
+            return None
+        k = field.opposing[ids]
+        pose, pose_valid = pose_features(field, partner, ids)
+        bel = partner_q[k] if partner_q.ndim == 2 else partner_q[torch.arange(len(ids), device=ids.device)[:, None], k]
+        return partner_h[k], bel, pose, pose_valid
 
     def terms(self, fields, side: int, ids: torch.Tensor, h: torch.Tensor,
               logits: torch.Tensor, belief: tuple[torch.Tensor, torch.Tensor], *,
-              candidate_only: bool = False):
+              partner_h: torch.Tensor | None = None, candidate_only: bool = False):
         field, partner = fields[side], fields[1 - side]
         chunk_size = 16 if side == 1 else 12
         out = []
@@ -48,10 +66,11 @@ class PRMPNN(nn.Module):
             if not chunk.numel():
                 continue
             data = features(field, partner, belief[side], belief[1 - side], chunk)
+            p_ctx = self.partner_context(field, partner, chunk, partner_h, belief[1 - side])
             out.append(self.adapters[side](
                 data, field.conformer_ok[chunk], h[chunk], logits[chunk],
                 belief[side][chunk], field.gate[chunk], field.geometry[chunk],
-                field.exposed[chunk], candidate_only=candidate_only,
+                field.exposed[chunk], partner_ctx=p_ctx, candidate_only=candidate_only,
             ))
         if not out:
             return (None if candidate_only else h.new_zeros((0, h.shape[-1])),

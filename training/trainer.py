@@ -63,10 +63,13 @@ def _prefix_loss(model, prepared, state, generated, targets, queries):
     return sum(values) / max(len(values),1)
 
 
-def optimization_step(model, priors, structure, task, contexts, optimizer, rng, fields=None):
+def optimization_step(model, priors, structure, task, contexts, optimizer, rng, fields=None, *,
+                      grad_scale: float = 1.0, zero_grad: bool = True, step: bool = True,
+                      grad_clips: tuple[float, float] = (1.4, 1.0)):
     prepared = prepare(model,priors,structure,task,contexts,fields)
     queries = _query_sites(prepared,rng)
-    optimizer.zero_grad(set_to_none=True)
+    if zero_grad:
+        optimizer.zero_grad(set_to_none=True)
     states = []
     losses = []
     shifts = []
@@ -95,15 +98,17 @@ def optimization_step(model, priors, structure, task, contexts, optimizer, rng, 
             loss = loss + _prefix_loss(model,prepared,state,generated,structure.targets,queries)
         check_loss(loss,structure.id)
         if loss.requires_grad:
-            loss.backward()
+            (loss * grad_scale).backward()
         losses.append(loss.detach())
         shifts.append(float(sum(x.norm() for x in state.shift).detach()))
         states.append(tuple(x.detach() for x in state.logits))
 
     initialize(model,prepared,observer=observe)
-    gradients = [float(torch.nn.utils.clip_grad_norm_(adapter.parameters(),limit,error_if_nonfinite=True).detach())
-                 for adapter,limit in zip(model.adapters,(1.4,1.0))]
-    optimizer.step()
+    gradients = [0.0, 0.0]
+    if step:
+        gradients = [float(torch.nn.utils.clip_grad_norm_(adapter.parameters(),limit,error_if_nonfinite=True).detach())
+                     for adapter,limit in zip(model.adapters,grad_clips)]
+        optimizer.step()
     return float(sum(losses)), gradients, shifts
 
 

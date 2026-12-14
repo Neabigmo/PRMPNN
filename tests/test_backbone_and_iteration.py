@@ -125,3 +125,37 @@ def test_query_decoder_matches_full_causal_decode(setup):
             torch.testing.assert_close(
                 sparse, full[torch.arange(len(query), device=query.device), query], rtol=1e-4, atol=1e-4
             )
+
+
+def test_pose_attention_invariance_and_descent(setup):
+    s, t, m_base, p = setup
+    assert m_base.parameter_count() == 31812
+    opts = ModelOptions(site_steps=2, rounds=2, pose_attention=True, soft_sterics=True,
+                        p_shift=0.34, r_shift=0.22, p_logit_cap=2.40, r_logit_cap=1.75)
+    from prmpnn import PRMPNN
+    m = PRMPNN(m_base.conformers, opts).to(s.protein.coords.device)
+    assert 150000 < m.parameter_count() < 320000
+
+    # Zero-init matches frozen prior identically before optimization
+    prep_a = prepare(m, p, s, t)
+    with torch.no_grad():
+        base_seq = direct_prior(p, s, t, prep_a.contexts)
+        init_seq = design_complex(m, p, s, t, contexts=prep_a.contexts, fields=prep_a.fields)
+        for u, v in zip(base_seq, init_seq):
+            assert torch.equal(u, v)
+
+    # Optimize two steps and verify loss decreases + SE(3) invariance holds with non-zero weights
+    opt = torch.optim.AdamW(m.parameters(), lr=1.5e-3)
+    l1 = optimization_step(m, p, s, t, prep_a.contexts, opt, random.Random(7), prep_a.fields)[0]
+    l2 = optimization_step(m, p, s, t, prep_a.contexts, opt, random.Random(7), prep_a.fields)[0]
+    assert l2 < l1
+
+    rot = s.protein.coords.new_tensor([[0, 1, 0], [-1, 0, 0], [0, 0, 1]])
+    tr = s.protein.coords.new_tensor([2.5, -1.5, 3.0])
+    xf = lambda pol: replace(pol, coords=torch.where(pol.atom_mask[..., None], pol.coords @ rot.T + tr, 0))
+    s_rot = replace(s, id=s.id + "_rot", protein=xf(s.protein), rna=xf(s.rna))
+    with torch.no_grad():
+        st_a = initialize(m, prepare(m, p, s, t))
+        st_b = initialize(m, prepare(m, p, s_rot, t))
+        for la, lb in zip(st_a.logits, st_b.logits):
+            torch.testing.assert_close(la, lb, rtol=0, atol=2e-3)

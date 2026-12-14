@@ -37,7 +37,8 @@ def load_model(checkpoint, device):
     path = Path(checkpoint)
     data = torch.load(path, map_location=device, weights_only=True)
     library = load_library(path.parent / "conformers.pt", device)
-    raw_opts = {k: v for k, v in data.get("options", {}).items() if k in ("site_steps", "rounds", "damping")}
+    valid_fields = set(ModelOptions.__dataclass_fields__.keys())
+    raw_opts = {k: v for k, v in data.get("options", {}).items() if k in valid_fields}
     model = PRMPNN(library, ModelOptions(**raw_opts)).to(device)
     model.load_state_dict(data["state"])
     return model.eval()

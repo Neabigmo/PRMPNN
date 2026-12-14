@@ -76,9 +76,10 @@ def assemble(best: dict, output: Path) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--epochs", type=int, default=6)
-    parser.add_argument("--rounds", type=int, default=2)
-    parser.add_argument("--site-steps", type=int, default=2)
+    parser.add_argument("--config", type=Path, help="Optional JSON config (e.g. configs/pose_attention.json)")
+    parser.add_argument("--epochs", type=int)
+    parser.add_argument("--rounds", type=int)
+    parser.add_argument("--site-steps", type=int)
     parser.add_argument("--validation-count", type=int, default=0)
     parser.add_argument("--validation-dir", type=Path)
     parser.add_argument("--limit-train", type=int, help="Optional subset size for smoke or data-efficiency runs")
@@ -86,6 +87,14 @@ def main():
     parser.add_argument("--seed", type=int, default=20261211)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
+
+    cfg_path = args.config if args.config is not None else (args.root / "configs/default.json")
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    epochs = args.epochs if args.epochs is not None else int(cfg.get("epochs", 6))
+    rounds = args.rounds if args.rounds is not None else int(cfg.get("rounds", 2))
+    site_steps = args.site_steps if args.site_steps is not None else int(cfg.get("site_steps", 2))
+    grad_accum = max(1, int(cfg.get("grad_accum", 1)))
+    p_cfg, r_cfg = cfg["protein"], cfg["rna"]
 
     start = time.monotonic()
     if not torch.cuda.is_available():
@@ -100,30 +109,46 @@ def main():
     if args.limit_train is not None:
         ids = ids[:args.limit_train]
 
-    opts = ModelOptions(site_steps=args.site_steps, rounds=args.rounds)
-    conformers = load_library(args.root / "weights/prmpnn/conformers.pt", device)
+    opts = ModelOptions(
+        site_steps=site_steps,
+        rounds=rounds,
+        damping=float(cfg.get("damping", 0.65)),
+        pose_attention=bool(cfg.get("pose_attention", False)),
+        soft_sterics=bool(cfg.get("soft_sterics", False)),
+        p_shift=float(p_cfg.get("node_shift_ratio", 0.28)),
+        r_shift=float(r_cfg.get("node_shift_ratio", 0.16)),
+        p_logit_cap=float(p_cfg.get("logit_bound", 2.00)),
+        r_logit_cap=float(r_cfg.get("logit_bound", 1.45)),
+    )
+    src_conf = args.root / "weights/prmpnn/conformers.pt"
+    conformers = load_library(src_conf, device)
     model = PRMPNN(conformers, opts).to(device)
     priors = PriorsBundle.load(device)
     before = digest(priors)
     contexts = EncodedContexts(args.root / "cache/encoded", priors, device)
     rng = random.Random(args.seed)
     optimizer = torch.optim.AdamW([
-        {"params": model.adapters[0].parameters(), "lr": 0.0009, "weight_decay": 0.02},
-        {"params": model.adapters[1].parameters(), "lr": 0.00065, "weight_decay": 0.03},
+        {"params": model.adapters[0].parameters(), "lr": float(p_cfg["learning_rate"]), "weight_decay": float(p_cfg["weight_decay"])},
+        {"params": model.adapters[1].parameters(), "lr": float(r_cfg["learning_rate"]), "weight_decay": float(r_cfg["weight_decay"])},
     ])
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=args.epochs, eta_min=0.00009)
-    static = StaticInputs(contexts, device)
-    val_static = StaticInputs(contexts, device, budget_gib=2)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=0.00008)
+    static = StaticInputs(contexts, device, budget_gib=int(cfg.get("train_context_budget_gib", 35)))
+    val_static = StaticInputs(contexts, device, budget_gib=int(cfg.get("val_context_budget_gib", 2)))
     best = {}
     args.output.parent.mkdir(parents=True, exist_ok=True)
+    dst_conf = args.output.parent / "conformers.pt"
+    if not dst_conf.exists():
+        shutil.copyfile(src_conf, dst_conf)
 
     calibrate(model, priors, args.root, ids, device, static)
     print(json.dumps({
-        "stage": "train", "complexes": len(ids), "parameters": model.parameter_count(),
+        "stage": "train", "config": str(cfg_path), "complexes": len(ids),
+        "parameters": model.parameter_count(), "grad_accum": grad_accum,
         "seconds": time.monotonic() - start,
     }), flush=True)
 
-    for epoch in range(1, args.epochs + 1):
+    grad_clips = (float(p_cfg.get("gradient_clip", 1.4)), float(r_cfg.get("gradient_clip", 1.0)))
+    for epoch in range(1, epochs + 1):
         epoch_start = time.monotonic()
         order = ids[:]
         rng.shuffle(order)
@@ -133,7 +158,13 @@ def main():
             struct = static.structures[cid].to(device)
             ctx, fields = static.get(struct, model)
             task = draw_task(struct, rng)
-            loss, grad, shifts = optimization_step(model, priors, struct, task, ctx, optimizer, rng, fields=fields)
+            is_zero = ((n - 1) % grad_accum == 0)
+            is_step = (n % grad_accum == 0) or (n == len(order))
+            rem = ((len(order) - 1) % grad_accum) + 1 if (n > len(order) - ((len(order) - 1) % grad_accum + 1) and len(order) % grad_accum != 0) else grad_accum
+            loss, grad, shifts = optimization_step(
+                model, priors, struct, task, ctx, optimizer, rng, fields=fields,
+                grad_scale=1.0 / rem, zero_grad=is_zero, step=is_step, grad_clips=grad_clips,
+            )
             if n == 1 or n % 20 == 0 or n == len(order):
                 print(json.dumps({
                     "epoch": epoch, "done": n, "loss": loss, "gradient": grad,
@@ -164,7 +195,7 @@ def main():
         report = args.validation_dir / "assembled_final.json"
         data = evaluate(args.root, "val", assembled, (0, 1), report, device, count=args.validation_count, static=val_static)
         trials = [(validation_score(data["summary"]), assembled)]
-        for ep in range(2, args.epochs + 1, 2):
+        for ep in range(2, epochs + 1, 2):
             ep_ck = args.output.with_stem(args.output.stem + f"_epoch{ep}")
             ep_rep = args.validation_dir / f"epoch_{ep}.json"
             if ep_rep.exists():

@@ -65,7 +65,8 @@ def initialize(model, prepared: Prepared, tokens=None, visible=None, *,
     def update(side: int, context_belief: tuple[torch.Tensor, torch.Tensor], step: int):
         ids = support[side]
         dh, dl = model.terms(
-            prepared.fields, side, ids, prepared.contexts[side].h[0], prior[side], context_belief
+            prepared.fields, side, ids, prepared.contexts[side].h[0], prior[side], context_belief,
+            partner_h=prepared.contexts[1 - side].h[0],
         )
         if side == 1:
             dh, dl = dh * prepared.rna_damping, dl * prepared.rna_damping
@@ -107,13 +108,14 @@ def batch_site_logits(model, prepared: Prepared, side: int, ids: torch.Tensor,
     output = base
     current_prior = base
     data = features(field, partner, belief[side], belief[1 - side], ids)
+    p_ctx = model.partner_context(field, partner, ids, prepared.contexts[1 - side].h[0], belief[1 - side])
     adapter = model.adapters[side]
     update_node = steps > 0 and tokens is not None
     for _ in range(max(1, steps)):
         dh, dl = adapter(
             data, field.conformer_ok[ids], prepared.contexts[side].h[0][ids],
             current_prior, q, field.gate[ids], field.geometry[ids], field.exposed[ids],
-            candidate_only=not update_node,
+            partner_ctx=p_ctx, candidate_only=not update_node,
         )
         damp = prepared.rna_damping if side == 1 else 1.0
         if update_node:
