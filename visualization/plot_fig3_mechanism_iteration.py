@@ -36,10 +36,12 @@ def build_fig3():
     ax_a = fig.add_subplot(gs[:, 0])
     items = [
         ("full_prmpnn", "Full PRMPNN  (Site Δh + Candidate Δℓ + 2-level iter.)"),
-        ("no_local_self_consistency", "+ Global soft-cloud rounds  (2 rounds, no local step)"),
-        ("single_pass_no_iter", "Combined single-pass  (Site Δh + Candidate Δℓ)"),
+        ("protein_no_cross_pose_attention", "− Cross-chain pose attention  (in-context lesion)"),
+        ("single_pass_no_iter", "− Two-level iteration  (combined single-pass)"),
+        ("no_conformer_peak_pool", "− Conformer peak pooling"),
         ("dueling_logit_only", "Candidate fit Δℓ only  (no chain-wide Δh)"),
         ("dueling_node_only", "Site context Δh only  (no candidate contrast Δℓ)"),
+        ("protein_no_candidate_competition", "− Candidate competition  (in-context lesion)"),
     ]
     y = np.arange(len(items))[::-1]
     h = 0.36
@@ -61,7 +63,7 @@ def build_fig3():
     ax_a.set_xlim(-0.8, max(p_vals) + 1.8)
     ax_a.set_xlabel("Test-205 Interface Gain over Frozen Prior (pp)", fontsize=8.5, fontweight="bold")
     ax_a.legend(frameon=False, fontsize=7.8, loc="lower right")
-    ax_a.set_title("a   Orthogonal Dueling synergy & two-level iterative ablations",
+    ax_a.set_title("a   Component lesions & orthogonal Dueling decomposition",
                    loc="left", fontsize=9.8, fontweight="bold", pad=8)
 
     # =========================================================================

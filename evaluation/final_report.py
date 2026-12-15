@@ -101,7 +101,10 @@ def main(root: Path):
         "| Variant | Protein Gain (pp) | RNA Gain (pp) | Prot Rep/Reg | RNA Rep/Reg |",
         "|---|---:|---:|---:|---:|",
     ])
-    abl_keys = sorted({k.rsplit("/", 1)[0] for k in abl.keys()})
+    # hard_sterics_no_soft_gate is excluded: the post-hoc toggle is a no-op because
+    # the steric clash cutoff is baked into the precomputed conformer fields shared by
+    # all variants, so the variant does not actually isolate soft steric gating.
+    abl_keys = sorted({k.rsplit("/", 1)[0] for k in abl.keys()} - {"hard_sterics_no_soft_gate"})
     for vk in abl_keys:
         pr = abl[f"{vk}/protein"]["interface_5A"]
         rr = abl[f"{vk}/rna"]["interface_5A"]
@@ -109,6 +112,14 @@ def main(root: Path):
             f"| `{vk}` | {pr['delta_pp']:+.3f} | {rr['delta_pp']:+.3f} | "
             f"{pr['repairs']}/{pr['regressions']} | {rr['repairs']}/{rr['regressions']} |"
         )
+
+    lines.append("")
+    lines.append(
+        "- **In-context component lesions (protein adapter, paired across complexes)**: bypassing candidate competition collapses the protein gain (`protein_no_candidate_competition`), whereas zeroing cross-chain pose attention or disabling conformer peak pooling leaves mean recovery statistically unchanged -- after joint training their geometric information is encoded redundantly in the competition pathway. Lesions measure necessity given trained weights, not sufficiency in isolation."
+    )
+    lines.append(
+        "- `hard_sterics_no_soft_gate` is omitted from the table: the post-hoc steric-cutoff toggle is a no-op at inference because clash filtering is baked into the precomputed conformer fields, so soft steric gating cannot be isolated without a dedicated re-evaluation."
+    )
 
     lines.extend([
         "",

@@ -121,9 +121,14 @@
 | `no_global_iteration` | +8.546 | +1.021 | 338/130 | 23/9 |
 | `no_local_self_consistency` | +8.569 | +1.100 | 337/130 | 24/9 |
 | `no_rna_stem_shield` | +8.652 | +1.383 | 339/129 | 28/9 |
+| `protein_no_candidate_competition` | +1.581 | +1.079 | 143/86 | 23/9 |
+| `protein_no_cross_pose_attention` | +9.508 | +1.063 | 338/119 | 24/9 |
 | `rounds_1` | +8.625 | +1.162 | 338/129 | 25/9 |
 | `rounds_3` | +8.652 | +1.121 | 338/128 | 24/9 |
 | `single_pass_no_iter` | +8.882 | +1.080 | 343/129 | 23/8 |
+
+- **In-context component lesions (protein adapter, paired across complexes)**: bypassing candidate competition collapses the protein gain (`protein_no_candidate_competition`), whereas zeroing cross-chain pose attention or disabling conformer peak pooling leaves mean recovery statistically unchanged -- after joint training their geometric information is encoded redundantly in the competition pathway. Lesions measure necessity given trained weights, not sufficiency in isolation.
+- `hard_sterics_no_soft_gate` is omitted from the table: the post-hoc steric-cutoff toggle is a no-op at inference because clash filtering is baked into the precomputed conformer fields, so soft steric gating cannot be isolated without a dedicated re-evaluation.
 
 ## 5. Reciprocal Belief Dynamics & Cross-Order Decoding Consistency
 
