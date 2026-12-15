@@ -63,13 +63,25 @@ def main():
         variants["hard_sterics_no_soft_gate"] = m_hardsterics
 
 
+    def sterics_key(mod):
+        o = mod.options
+        p_soft = o.soft_sterics if o.p_soft_sterics is None else o.p_soft_sterics
+        r_soft = o.soft_sterics if o.r_soft_sterics is None else o.r_soft_sterics
+        return (bool(p_soft), bool(r_soft))
+
     rows = []
     for s, task in examples():
         ctx = contexts(priors, s)
         prior_seq = direct_prior(priors, s, task, ctx)
+        # the steric clash cutoff is baked into the conformer fields, so variants that
+        # toggle soft sterics must be evaluated with their own recomputed fields
         fields = base_model.fields(s)
+        variant_fields = {sterics_key(base_model): fields}
         for name, mod in variants.items():
-            pred = design_complex(mod, priors, s, task, contexts=ctx, fields=fields)
+            key = sterics_key(mod)
+            if key not in variant_fields:
+                variant_fields[key] = mod.fields(s)
+            pred = design_complex(mod, priors, s, task, contexts=ctx, fields=variant_fields[key])
             for side, polymer in enumerate(("protein", "rna")):
                 m = paired_metrics(s.targets[side], prior_seq[side], pred[side], task.design[side] & s.interface[side])
                 if m:

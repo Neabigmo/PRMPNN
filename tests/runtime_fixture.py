@@ -12,7 +12,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def runtime(device="cpu", options=ModelOptions()):
-    sample = read_complex(ROOT/"data/complexes/train/2RSK-ASSEMBLY1.pt").to(device)
+    import pytest
+    complex_path = ROOT/"data/complexes/train/2RSK-ASSEMBLY1.pt"
+    if not complex_path.exists():
+        pytest.skip("structure caches are gitignored and only materialized on the training host")
+    sample = read_complex(complex_path).to(device)
     lib = ConformerLibrary(**torch.load(ROOT/"weights/prmpnn/conformers.pt", weights_only=True))
     model = PRMPNN(lib, options).to(device)
     priors = PriorsBundle.load(device)
