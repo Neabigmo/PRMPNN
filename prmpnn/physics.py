@@ -147,7 +147,7 @@ def _envelope(distance, inner, outer):
 
 
 @torch.no_grad()
-def make_fields(structure, library, neighbors=12, clash_cutoff: float = 2.35):
+def make_fields(structure, library, neighbors=12, clash_cutoff: float | tuple[float, float] = 2.35):
     polymers = (structure.protein, structure.rna)
     frames = (protein_backbone_frames(polymers[0].as_mapping()), rna_sugar_frames(polymers[1].as_mapping()))
     backbone = [_backbone(p) for p in polymers]
@@ -183,9 +183,10 @@ def make_fields(structure, library, neighbors=12, clash_cutoff: float = 2.35):
         gate = gate * valid
         live = torch.where(gate > ACTIVE_GATE)[0]
         conf_ok = valid[:,None,None].expand(-1,local.shape[0],local.shape[1]).clone()
+        side_cut = clash_cutoff[side] if isinstance(clash_cutoff, tuple) else clash_cutoff
         if live.numel():
             conf_ok[live] = _allowed_conformers(origin, axes, local, atom_mask,
-                (xyz, mask, origin), (ox, om, frames[1 - side][0]), neighbors, live, clash_cutoff=clash_cutoff)
+                (xyz, mask, origin), (ox, om, frames[1 - side][0]), neighbors, live, clash_cutoff=side_cut)
         pair, weight = _pairing(polymer, origin, axes, valid) if side == 1 else (None, None)
         exposed = 1 - .72 * weight if side == 1 else torch.ones_like(gate)
         orient = (_norm(probes[1-side][index] - probe[:,None]) * axes[:,:,0][:,None]).sum(-1)

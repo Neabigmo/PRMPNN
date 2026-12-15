@@ -108,7 +108,7 @@ def batch_site_logits(model, prepared: Prepared, side: int, ids: torch.Tensor,
     output = base
     current_prior = base
     data = features(field, partner, belief[side], belief[1 - side], ids)
-    p_ctx = model.partner_context(field, partner, ids, prepared.contexts[1 - side].h[0], belief[1 - side])
+    p_ctx = model.partner_context(side, field, partner, ids, prepared.contexts[1 - side].h[0], belief[1 - side])
     adapter = model.adapters[side]
     update_node = steps > 0 and tokens is not None
     for _ in range(max(1, steps)):

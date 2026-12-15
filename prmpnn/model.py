@@ -15,6 +15,10 @@ class ModelOptions:
     damping: float = 0.65
     pose_attention: bool = False
     soft_sterics: bool = False
+    p_pose_attention: bool | None = None
+    r_pose_attention: bool | None = None
+    p_soft_sterics: bool | None = None
+    r_soft_sterics: bool | None = None
     p_shift: float = 0.28
     r_shift: float = 0.16
     p_logit_cap: float = 2.00
@@ -27,11 +31,11 @@ class PRMPNN(nn.Module):
     def __init__(self, conformers: ConformerLibrary, options: ModelOptions = ModelOptions()):
         super().__init__()
         self.options = options
+        p_pose = options.pose_attention if options.p_pose_attention is None else options.p_pose_attention
+        r_pose = options.pose_attention if options.r_pose_attention is None else options.r_pose_attention
         self.adapters = nn.ModuleList([
-            Adapter(shift=options.p_shift, logit_cap=options.p_logit_cap, rna=False,
-                    pose_attention=options.pose_attention),
-            Adapter(shift=options.r_shift, logit_cap=options.r_logit_cap, rna=True,
-                    pose_attention=options.pose_attention),
+            Adapter(shift=options.p_shift, logit_cap=options.p_logit_cap, rna=False, pose_attention=p_pose),
+            Adapter(shift=options.r_shift, logit_cap=options.r_logit_cap, rna=True, pose_attention=r_pose),
         ])
         for name, tensor in vars(conformers).items():
             self.register_buffer(name, tensor)
@@ -44,12 +48,14 @@ class PRMPNN(nn.Module):
         ))
 
     def fields(self, structure):
-        cutoff = 2.12 if self.options.soft_sterics else 2.35
-        return make_fields(structure, self.conformers, clash_cutoff=cutoff)
+        p_soft = self.options.soft_sterics if self.options.p_soft_sterics is None else self.options.p_soft_sterics
+        r_soft = self.options.soft_sterics if self.options.r_soft_sterics is None else self.options.r_soft_sterics
+        cutoffs = (2.12 if p_soft else 2.35, 2.12 if r_soft else 2.35)
+        return make_fields(structure, self.conformers, clash_cutoff=cutoffs)
 
-    def partner_context(self, field, partner, ids: torch.Tensor,
+    def partner_context(self, side: int, field, partner, ids: torch.Tensor,
                         partner_h: torch.Tensor | None, partner_q: torch.Tensor):
-        if not self.options.pose_attention or partner_h is None:
+        if not self.adapters[side].pose_attention or partner_h is None:
             return None
         k = field.opposing[ids]
         pose, pose_valid = pose_features(field, partner, ids)
@@ -66,7 +72,7 @@ class PRMPNN(nn.Module):
             if not chunk.numel():
                 continue
             data = features(field, partner, belief[side], belief[1 - side], chunk)
-            p_ctx = self.partner_context(field, partner, chunk, partner_h, belief[1 - side])
+            p_ctx = self.partner_context(side, field, partner, chunk, partner_h, belief[1 - side])
             out.append(self.adapters[side](
                 data, field.conformer_ok[chunk], h[chunk], logits[chunk],
                 belief[side][chunk], field.gate[chunk], field.geometry[chunk],
