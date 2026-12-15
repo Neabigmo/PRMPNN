@@ -46,6 +46,23 @@ def main():
     m_nopeak.adapters[0].pool.peak = False
     variants["no_conformer_peak_pool"] = m_nopeak
 
+    # Asymmetric-architecture mechanism ablations (forward hooks preserve tensor shapes exactly)
+    if getattr(base_model.adapters[0], "cross_pose", None) is not None:
+        m_nopose = deepcopy(base_model)
+        m_nopose.adapters[0].cross_pose.register_forward_hook(
+            lambda mod, inp, out: torch.zeros_like(out))
+        variants["protein_no_cross_pose_attention"] = m_nopose
+
+        m_nocomp = deepcopy(base_model)
+        m_nocomp.adapters[0].competition.register_forward_hook(
+            lambda mod, inp, out: inp[0])
+        variants["protein_no_candidate_competition"] = m_nocomp
+
+        m_hardsterics = deepcopy(base_model)
+        m_hardsterics.options = replace(opts, p_soft_sterics=False, r_soft_sterics=False)
+        variants["hard_sterics_no_soft_gate"] = m_hardsterics
+
+
     rows = []
     for s, task in examples():
         ctx = contexts(priors, s)

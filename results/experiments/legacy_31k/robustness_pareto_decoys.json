@@ -1,0 +1,849 @@
+{
+  "split": "test",
+  "checkpoint": "weights/prmpnn/prmpnn.pt",
+  "input_mode": "backbone_only",
+  "records": [
+    {
+      "complex_id": "11GK-ASSEMBLY1"
+    },
+    {
+      "complex_id": "1D6K-ASSEMBLY1"
+    },
+    {
+      "complex_id": "1FNX-ASSEMBLY1"
+    },
+    {
+      "complex_id": "1K1G-ASSEMBLY1"
+    },
+    {
+      "complex_id": "1L1C-ASSEMBLY1"
+    },
+    {
+      "complex_id": "1P6V-ASSEMBLY1"
+    },
+    {
+      "complex_id": "1QFQ-ASSEMBLY1"
+    },
+    {
+      "complex_id": "1U0B-ASSEMBLY1"
+    },
+    {
+      "complex_id": "1WNE-ASSEMBLY1"
+    },
+    {
+      "complex_id": "1XOK-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2AKE-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2ASB-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2ATW-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2AZX-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2DR2-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2E9Z-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2EC0-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2L2K-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2MJH-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2MKI-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2MKN-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2MS0-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2MXY-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2MZ1-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXB-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXD-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXE-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXF-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXK-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXL-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXP-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXQ-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXT-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXU-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2PXV-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2QK9-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2QKK-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2VPL-ASSEMBLY1"
+    },
+    {
+      "complex_id": "2ZZN-ASSEMBLY1"
+    },
+    {
+      "complex_id": "36UK-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3AEV-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3EQT-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3IYQ-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3IYR-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3IZ4-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3KMQ-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3KNA-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3KTW-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3MDG-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3MDI-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3NL0-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3NMA-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3QSY-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3T5N-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3T5Q-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3TUP-ASSEMBLY1"
+    },
+    {
+      "complex_id": "3VYX-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4A36-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4C7O-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4FVU-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4H8K-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4IG8-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4ILM-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4IQX-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4J39-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4J5V-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4J7L-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4JGN-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4JNX-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4K4S-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4K4T-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4K4U-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4K4W-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4K4X-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4K4Z-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4KNQ-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4KQ0-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4KTG-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4NH5-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4NH6-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4O26-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4OL8-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4PMW-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4PY5-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4QI2-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4RWN-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4RWO-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4S3N-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4WZM-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4WZQ-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4X2B-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4YVI-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4YVJ-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4YVK-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4Z7L-ASSEMBLY1"
+    },
+    {
+      "complex_id": "4ZLD-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5DV7-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5ELS-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5ELT-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5EMO-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5F8G-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5F8H-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5F8I-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5F8J-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5F8L-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5F8M-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5F8N-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5JXS-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5L2L-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5N94-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5W0O-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5WT1-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5WT3-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5WWR-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5WWS-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5WWT-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5Y6Z-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5Z9X-ASSEMBLY1"
+    },
+    {
+      "complex_id": "5ZEY-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6BJG-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6BJH-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6BJV-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6GVY-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6HTU-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6KWQ-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6LSE-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6LSF-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6LSG-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6LSH-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6QIC-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6R9J-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6SDW-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6TQB-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6VRD-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6ZDP-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6ZDQ-ASSEMBLY1"
+    },
+    {
+      "complex_id": "6ZWW-ASSEMBLY1"
+    },
+    {
+      "complex_id": "7ACT-ASSEMBLY1"
+    },
+    {
+      "complex_id": "7DIC-ASSEMBLY1"
+    },
+    {
+      "complex_id": "7DOL-ASSEMBLY1"
+    },
+    {
+      "complex_id": "7KQN-ASSEMBLY1"
+    },
+    {
+      "complex_id": "7O0G-ASSEMBLY1"
+    },
+    {
+      "complex_id": "7W9S-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8BF8-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8E28-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8E2A-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8EX9-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8EXA-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8H1J-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8R0S-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8RAO-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8SWB-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8SWC-ASSEMBLY1"
+    },
+    {
+      "complex_id": "8SXT-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9CF0-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9CF1-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9CF2-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9CF3-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9J89-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9J8G-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9K6R-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9K6S-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9K6T-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9LRI-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9M86-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9NXS-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9NY9-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9NYB-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9OWS-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9OWT-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9OWU-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9OWW-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9OWX-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9OWY-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9QS9-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9U47-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9U48-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9UJU-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9V7S-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9V93-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9V9I-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9W4R-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9W4S-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9YM9-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9YYH-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZI8-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIB-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIC-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZID-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIE-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIF-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIG-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIH-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZII-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIK-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIL-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIM-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIN-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIU-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIV-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIX-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIY-ASSEMBLY1"
+    },
+    {
+      "complex_id": "9ZIZ-ASSEMBLY1"
+    }
+  ],
+  "coordinate_noise_summary": {
+    "0.0": {
+      "frozen_prior": {
+        "protein": 32.95,
+        "rna": 65.337
+      },
+      "nampnn_retrained": {
+        "protein": 32.52,
+        "rna": 54.756
+      },
+      "prmpnn": {
+        "protein": 40.076,
+        "rna": 66.476
+      }
+    },
+    "0.15": {
+      "frozen_prior": {
+        "protein": 32.484,
+        "rna": 66.524
+      },
+      "nampnn_retrained": {
+        "protein": 30.327,
+        "rna": 55.488
+      },
+      "prmpnn": {
+        "protein": 38.083,
+        "rna": 66.723
+      }
+    },
+    "0.3": {
+      "frozen_prior": {
+        "protein": 28.916,
+        "rna": 61.056
+      },
+      "nampnn_retrained": {
+        "protein": 23.747,
+        "rna": 51.229
+      },
+      "prmpnn": {
+        "protein": 33.243,
+        "rna": 60.977
+      }
+    },
+    "0.5": {
+      "frozen_prior": {
+        "protein": 19.629,
+        "rna": 56.236
+      },
+      "nampnn_retrained": {
+        "protein": 19.702,
+        "rna": 47.51
+      },
+      "prmpnn": {
+        "protein": 23.741,
+        "rna": 55.735
+      }
+    },
+    "0.8": {
+      "frozen_prior": {
+        "protein": 12.866,
+        "rna": 44.725
+      },
+      "nampnn_retrained": {
+        "protein": 15.314,
+        "rna": 37.657
+      },
+      "prmpnn": {
+        "protein": 16.9,
+        "rna": 45.336
+      }
+    }
+  },
+  "temperature_pareto_summary": {
+    "0.1": {
+      "frozen_prior": {
+        "protein": {
+          "mean_acc": 32.738,
+          "top8_acc": 37.695,
+          "diversity": 13.977
+        },
+        "rna": {
+          "mean_acc": 67.529,
+          "top8_acc": 71.919,
+          "diversity": 7.03
+        }
+      },
+      "prmpnn": {
+        "protein": {
+          "mean_acc": 40.121,
+          "top8_acc": 45.614,
+          "diversity": 11.566
+        },
+        "rna": {
+          "mean_acc": 68.859,
+          "top8_acc": 73.338,
+          "diversity": 6.489
+        }
+      }
+    },
+    "0.2": {
+      "frozen_prior": {
+        "protein": {
+          "mean_acc": 32.186,
+          "top8_acc": 40.56,
+          "diversity": 25.892
+        },
+        "rna": {
+          "mean_acc": 66.89,
+          "top8_acc": 73.983,
+          "diversity": 12.349
+        }
+      },
+      "prmpnn": {
+        "protein": {
+          "mean_acc": 40.065,
+          "top8_acc": 48.863,
+          "diversity": 21.755
+        },
+        "rna": {
+          "mean_acc": 68.14,
+          "top8_acc": 74.918,
+          "diversity": 11.831
+        }
+      }
+    },
+    "0.4": {
+      "frozen_prior": {
+        "protein": {
+          "mean_acc": 30.781,
+          "top8_acc": 44.826,
+          "diversity": 44.935
+        },
+        "rna": {
+          "mean_acc": 65.747,
+          "top8_acc": 77.933,
+          "diversity": 20.865
+        }
+      },
+      "prmpnn": {
+        "protein": {
+          "mean_acc": 38.908,
+          "top8_acc": 50.913,
+          "diversity": 38.651
+        },
+        "rna": {
+          "mean_acc": 66.182,
+          "top8_acc": 77.782,
+          "diversity": 21.11
+        }
+      }
+    },
+    "0.7": {
+      "frozen_prior": {
+        "protein": {
+          "mean_acc": 27.38,
+          "top8_acc": 42.859,
+          "diversity": 63.667
+        },
+        "rna": {
+          "mean_acc": 63.086,
+          "top8_acc": 78.421,
+          "diversity": 30.703
+        }
+      },
+      "prmpnn": {
+        "protein": {
+          "mean_acc": 35.153,
+          "top8_acc": 50.852,
+          "diversity": 56.932
+        },
+        "rna": {
+          "mean_acc": 62.88,
+          "top8_acc": 78.622,
+          "diversity": 31.858
+        }
+      }
+    },
+    "1.0": {
+      "frozen_prior": {
+        "protein": {
+          "mean_acc": 23.49,
+          "top8_acc": 39.908,
+          "diversity": 75.44
+        },
+        "rna": {
+          "mean_acc": 58.916,
+          "top8_acc": 78.614,
+          "diversity": 41.546
+        }
+      },
+      "prmpnn": {
+        "protein": {
+          "mean_acc": 29.684,
+          "top8_acc": 46.576,
+          "diversity": 70.167
+        },
+        "rna": {
+          "mean_acc": 58.905,
+          "top8_acc": 77.841,
+          "diversity": 41.47
+        }
+      }
+    }
+  },
+  "specificity_summary": {
+    "charge_swap": {
+      "n_complexes": 199,
+      "prior_win_rate_pct": 96.48,
+      "prmpnn_win_rate_pct": 97.49,
+      "prior_auroc_pct": 71.89,
+      "prmpnn_auroc_pct": 74.99,
+      "prior_mean_margin": 0.2149,
+      "prmpnn_mean_margin": 0.2505
+    },
+    "composition_shuffle": {
+      "n_complexes": 199,
+      "prior_win_rate_pct": 100.0,
+      "prmpnn_win_rate_pct": 100.0,
+      "prior_auroc_pct": 99.97,
+      "prmpnn_auroc_pct": 100.0,
+      "prior_mean_margin": 1.2049,
+      "prmpnn_mean_margin": 1.2975
+    },
+    "cross_complex_partner_swap": {
+      "n_complexes": 189,
+      "prior_win_rate_pct": 91.53,
+      "prmpnn_win_rate_pct": 91.53,
+      "prior_auroc_pct": 91.0,
+      "prmpnn_auroc_pct": 91.79,
+      "prior_mean_margin": 0.4529,
+      "prmpnn_mean_margin": 0.4605
+    }
+  }
+}

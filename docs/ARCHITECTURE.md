@@ -1,6 +1,6 @@
 # PRMPNN Architecture
 
-PRMPNN couples frozen **ProteinMPNN** and **RNA-MPNN** through two symmetric physical interaction adapters (**31,812** trainable parameters total: `15,906` protein + `15,906` RNA). Model inputs consist exclusively of bare backbone coordinates—protein $\{\mathrm{N}, \mathrm{C}_\alpha, \mathrm{C}, \mathrm{O}\}$ plus analytically reconstructed $\mathrm{C}_\beta^*$, and the `12` ribose–phosphate heavy atoms of RNA—with zero side-chain or nucleobase coordinates exposed.
+PRMPNN couples frozen **ProteinMPNN** and **RNA-MPNN** through two asymmetric physical interaction adapters (**143,432** trainable parameters total: `127,526` protein + `15,906` RNA). Capacity is allocated in proportion to each polymer's physical complexity: the 20-letter rotameric protein adapter carries cross-chain $SE(3)$ pose attention and across-candidate competition, while the 4-letter rigid-base RNA adapter retains a compact, strongly regularized physical core—an allocation validated by controlled capacity-scaling experiments on `Val-205`. Model inputs consist exclusively of bare backbone coordinates—protein $\{\mathrm{N}, \mathrm{C}_\alpha, \mathrm{C}, \mathrm{O}\}$ plus analytically reconstructed $\mathrm{C}_\beta^*$, and the `12` ribose–phosphate heavy atoms of RNA—with zero side-chain or nucleobase coordinates exposed.
 
 ---
 
@@ -24,7 +24,7 @@ For a complex with $N_P$ protein residues and $N_R$ RNA nucleotides:
 
 Standard heavy-atom templates are fitted once from training representatives ($20 \times 8$ protein rotamers; $4 \times 3$ planar RNA bases), where each atom carries $(q^{\mathrm{formal}}, q^{\mathrm{esp}}, d^{\mathrm{hb}}, a^{\mathrm{hb}}, \mathbb{I}_{\mathrm{arom}})$.
 
-Active interface positions ($g_i^{\mathrm{iface}} > 0.05$) transform templates into local frames, $\mathbf{x}_{i,c,m,a} = \mathbf{o}_i + \mathbf{R}_i\boldsymbol{\xi}_{c,m,a}$, discard conformers clashing $< 2.35\,\text{\AA}$ with self or partner backbones ($\mathcal{V}_{i,c}$), and compute two tensors:
+Active interface positions ($g_i^{\mathrm{iface}} > 0.05$) transform templates into local frames, $\mathbf{x}_{i,c,m,a} = \mathbf{o}_i + \mathbf{R}_i\boldsymbol{\xi}_{c,m,a}$. On protein, conformers are hard-discarded only below the covalent exclusion boundary ($< 2.12\,\text{\AA}$) while the $2.12$--$2.35\,\text{\AA}$ induced-fit margin is continuously scored (soft sterics); on RNA the rigid $< 2.35\,\text{\AA}$ clash filter is retained ($\mathcal{V}_{i,c}$). Two tensors are computed:
 
 1. **Pocket Geometry $\mathbf{g}_i \in \mathbb{R}^{31}$**: 5-center radial basis functions ($\{3.0, 4.2, 5.6, 7.2, 9.0\}\,\text{\AA}$) and local frame direction cosines to the $K=12$ nearest partner backbone groups, plus $\{4.5, 6.5, 9.0\}\,\text{\AA}$ log-burial counts and $e_i^{\mathrm{stem}}$.
 2. **Physical Interaction Tensor $\mathbf{Z}_{i,c,m} \in \mathbb{R}^{24}$**:
@@ -36,27 +36,45 @@ Both tensors are scaled by candidate-shared training RMS constants ($\boldsymbol
 
 ---
 
-## 3. Shared Encoder & Value–Advantage (Dueling) Split (`prmpnn/modules.py`)
+## 3. Asymmetric Adapters: Cross-Pose Attention & Value–Advantage (Dueling) Split (`prmpnn/modules.py`)
 
-Each chain's `Adapter` (`15,906` parameters) comprises:
+### 3a. Protein adapter (`127,526` parameters)
 
-| Component | Operation | Parameters (per chain) |
+| Component | Operation | Parameters |
+|---|---|---:|
+| `ConformerPool` | Temperature-scaled conformer attention (width 48) | `1,250` |
+| `CrossPoseAttention` | 4-headed cross-chain $SE(3)$ pose attention: queries $\mathrm{LN}(\mathbf{h}_i^{(0)})\in\mathbb{R}^{128}\to 64$; keys/values from $[\mathrm{LN}(\mathbf{h}_k^{\mathrm{partner}});\, \mathbf{q}_k^{\mathrm{partner}}(4);\, \mathrm{pose}(23)]\in\mathbb{R}^{155}$ over the $K=12$ nearest partner backbone groups, with learned pose-bias on attention logits | `49,796` |
+| `Shared Trunk` | Widened candidate MLP ($\mathbb{R}^{147}\to 96\to 64$, SiLU) fusing physical features with the 64-dim pose context | `20,416` |
+| `CandidateCompetition` | Across-candidate 4-headed self-attention + FFN at the same site | `21,056` |
+| `Prior Node Proj` | Frozen node projection ($\mathrm{LN}(\mathbf{h}_i^{(0)})\in\mathbb{R}^{128}\to\mathbb{R}^{32}$) | `4,128` |
+| `Site Shift Head` | Zero-initialized linear head ($\mathbb{R}^{224}\to\mathbb{R}^{128}$) | `28,800` |
+| `Logit Proj` | Candidate contrast projection | `2,048` |
+| `Candidate Head` | Zero-initialized contrast head (no bias) | `32` |
+| **Protein Total** | | **`127,526`** |
+
+The 23-dimensional relative-pose features combine frame-direction cosines and the relative rotation matrix $\mathbf{R}_i^{\top}\mathbf{R}_k$, making every attention logit exactly $SE(3)$-invariant (verified by automated rotation/translation tests).
+
+### 3b. RNA adapter (`15,906` parameters, compact physical core)
+
+| Component | Operation | Parameters |
 |---|---|---:|
 | `ConformerPool` | Temperature-scaled conformer attention ($\mathbb{R}^{24}\to 24\to 1 + \tau$) | `626` |
 | `Shared Trunk` | Candidate MLP ($\mathbb{R}^{83}\to 24\to 32$, SiLU) | `2,816` |
-| `Prior Node Proj` | Frozen node projection ($\mathrm{LN}(\mathbf{h}_i^{(0)})\in\mathbb{R}^{128}\to\mathbb{R}^{16}$) | `2,064` |
+| `Prior Node Proj` | Frozen node projection ($\mathbb{R}^{128}\to\mathbb{R}^{16}$) | `2,064` |
 | `Site Shift Head` | Zero-initialized linear head ($\mathbb{R}^{80}\to\mathbb{R}^{128}$) | `10,368` |
-| `Candidate Head` | Zero-initialized contrast head ($\mathbb{R}^{32}\to\mathbb{R}^{1}$, no bias) | `32` |
-| **Per-Chain Total** | | **`15,906`** |
-| **Bilateral Total** | | **`31,812`** |
+| `Candidate Head` | Zero-initialized contrast head (no bias) | `32` |
+| **RNA Total** | | **`15,906`** |
+| **Bilateral Total** | | **`143,432`** |
 
-Given pooled candidate features $\overline{\mathbf{z}}_{i,c} \in \mathbb{R}^{24}$ and prior summary $\mathbf{c}_{i,c}^{\mathrm{prior}} \in \mathbb{R}^4$, the shared trunk produces $\mathbf{u}_{i,c} = \phi_\theta([\overline{\mathbf{z}}_{i,c};\; \overline{\mathbf{z}}_{i,c}-\bar{\mathbf{z}}_i;\; \mathbf{c}_{i,c}^{\mathrm{prior}};\; \tilde{\mathbf{g}}_i]) \in \mathbb{R}^{32}$, which splits into:
+Given pooled candidate features $\overline{\mathbf{z}}_{i,c}$ and prior summary $\mathbf{c}_{i,c}^{\mathrm{prior}} \in \mathbb{R}^4$, each trunk produces $\mathbf{u}_{i,c}$, which splits into:
 - **Site Context Shift ($\Delta\mathbf{h}_i \in \mathbb{R}^{128}$)**:
   $$\overline{\mathbf{u}}_i = \Big[\textstyle\sum_c q_{i,c}\mathbf{u}_{i,c}\;;\; \bar{\mathbf{u}}_i\;;\; W_{\mathrm{node}}\mathrm{LN}(\mathbf{h}_i^{(0)})\Big], \qquad \Delta\mathbf{h}_i = m_i^{(h)} c_i \tanh\!\left(\frac{W_h\overline{\mathbf{u}}_i}{c_i}\right), \quad c_i = r_h\frac{\lVert\mathbf{h}_i^{(0)}\rVert_2}{\sqrt{128}}$$
-  ($r_h = 0.28$ protein, $0.16$ RNA), added to $\mathbf{h}_i^{(0)}$ before the frozen 3-layer GNN decoder.
+  ($r_h = 0.34$ protein, $0.16$ RNA), added to $\mathbf{h}_i^{(0)}$ before the frozen 3-layer GNN decoder.
 - **Zero-Mean Candidate Fit ($\Delta\boldsymbol{\ell}_{i,c} \in \mathbb{R}$)**:
   $$r_{i,c} = \mathbf{w}_\ell^\top(\mathbf{u}_{i,c} - \bar{\mathbf{u}}_i), \qquad \Delta\boldsymbol{\ell}_{i,c} = m_i^{(\ell)} b_\ell \tanh\!\left(\frac{r_{i,c} - \bar{r}_i}{b_\ell}\right)$$
-  ($b_\ell = 2.00$ protein, $1.45$ RNA), attenuated where the frozen prior is already confident ($p_0 = 0.80$ protein, $0.66$ RNA) and scaled by $e_j^{\mathrm{stem}}$ on RNA stems.
+  ($b_\ell = 2.40$ protein, $1.45$ RNA), attenuated where the frozen prior is already confident ($p_0 = 0.80$ protein, $0.66$ RNA) and scaled by $e_j^{\mathrm{stem}}$ on RNA stems.
+
+Both adapters are zero-initialized at their output heads, so the untrained model reproduces the frozen priors exactly. The two sides communicate only through physical conformer-cloud probabilities—which is what permitted zero-cost weight surgery when assembling the asymmetric champion from separately trained modules.
 
 ---
 

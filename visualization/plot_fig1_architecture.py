@@ -91,13 +91,13 @@ def build_fig1():
             fontsize=6.7, fontweight="bold", color="#92400E", ha="center", va="center", linespacing=1.22)
 
     box(ax, 3.0, 30.6, 41.5, 3.9, fc="#ECFDF5", ec="#34D399", lw=1.15, r=0.8, shadow=False)
-    ax.text(23.75, 32.55, "PRMPNN:  100% Frozen Priors + 31.8k Physical Layer",
+    ax.text(23.75, 32.55, "PRMPNN:  100% Frozen Priors + 143k Asymmetric Physical Layer",
             fontsize=6.95, fontweight="bold", color="#065F46", ha="center", va="center")
 
     # =========================================================================
     # PANEL B (Top Right: x = 48.5 .. 142.5, y = 30 .. 80): 4-STEP ARCHITECTURE
     # =========================================================================
-    ax.text(48.8, 79.6, "b   Symmetric physical adapter  (15,906 params per chain; zero sidechain/base input)",
+    ax.text(48.8, 79.6, "b   Asymmetric physical adapters  (127,526 protein + 15,906 RNA; zero sidechain/base input)",
             fontsize=10.8, fontweight="bold", color="#0F172A", va="center")
     box(ax, 48.5, 29.8, 94.0, 47.6, fc="#FFFFFF", ec="#CBD5E1", lw=1.2)
 
@@ -118,7 +118,7 @@ def build_fig1():
     ax.text(85.75, 65.5,
             "Place templates in $(\\mathbf{o}_i, \\mathbf{R}_i)$\n"
             "$20{\\times}8$ rotamers  |  $4{\\times}3$ bases\n"
-            "Filter clashes $< 2.35\\,\\mathrm{\\AA}$",
+            "Soft sterics 2.12–2.35 Å margin",
             ha="center", va="center", fontsize=7.0, color="#7C2D12", linespacing=1.35)
 
     for fy, ft in [
@@ -131,17 +131,24 @@ def build_fig1():
         ax.text(85.75, fy, ft, ha="center", va="center", fontsize=6.25, color="#9A3412", fontweight="bold")
     badge(ax, 85.75, 34.4, "24-ch $\\mathbf{Z}_{i,c,m}$ (shared RMS)", fc="#FFFFFF", ec="#EA580C", tc="#9A3412", fs=6.7)
 
-    # Step 3: Shared Encoder
+    # Step 3: Asymmetric Encoders (protein pose-attention path + compact RNA core)
     box(ax, 100.0, 32.0, 16.2, 43.2, fc="#FAF5FF", ec="#C084FC", lw=1.2)
-    badge(ax, 108.1, 72.6, "3. Shared MLP", fc="#F3E8FF", ec="#9333EA", tc="#581C87", fs=7.6)
-    ax.text(108.1, 61.5,
-            "Conformer\nAttention Pool\n$\\downarrow$\n$\\overline{\\mathbf{z}}_{i,c} \\in \\mathbb{R}^{24}$",
-            ha="center", va="center", fontsize=7.1, color="#581C87", linespacing=1.32)
-    box(ax, 101.4, 43.5, 13.4, 10.5, fc="#FFFFFF", ec="#A855F7", lw=0.95, r=0.8, shadow=False)
-    ax.text(108.1, 48.75, "MLP\n$83 \\to 24 \\to 32$\n(SiLU)",
-            ha="center", va="center", fontsize=7.1, fontweight="bold", color="#6B21A8", linespacing=1.3)
-    badge(ax, 108.1, 36.2, "State $\\mathbf{u}_{i,c} \\in \\mathbb{R}^{32}$",
-          fc="#F3E8FF", ec="#9333EA", tc="#581C87", fs=7.0)
+    badge(ax, 108.1, 72.6, "3. Asymmetric Encoder", fc="#F3E8FF", ec="#9333EA", tc="#581C87", fs=6.6)
+    ax.text(108.1, 69.6, "Protein  (127.5k)", ha="center", va="center", fontsize=6.6, fontweight="bold", color="#6B21A8")
+    box(ax, 101.2, 59.6, 13.8, 8.6, fc="#FFFFFF", ec="#A855F7", lw=0.95, r=0.8, shadow=False)
+    ax.text(108.1, 63.9, "$SE(3)$ Pose Attention\n$K{=}12$ RNA clouds+poses",
+            ha="center", va="center", fontsize=5.9, fontweight="bold", color="#6B21A8", linespacing=1.3)
+    box(ax, 101.2, 50.6, 13.8, 7.6, fc="#FFFFFF", ec="#A855F7", lw=0.95, r=0.8, shadow=False)
+    ax.text(108.1, 54.4, "Trunk $147\\to96\\to64$\n+ Candidate Competition",
+            ha="center", va="center", fontsize=5.9, fontweight="bold", color="#6B21A8", linespacing=1.3)
+    badge(ax, 108.1, 47.6, "$\\mathbf{u}_{i,c} \\in \\mathbb{R}^{64}$",
+          fc="#F3E8FF", ec="#9333EA", tc="#581C87", fs=6.6)
+    ax.text(108.1, 44.4, "RNA  (15.9k)", ha="center", va="center", fontsize=6.6, fontweight="bold", color="#6B21A8")
+    box(ax, 101.2, 36.6, 13.8, 6.6, fc="#FFFFFF", ec="#C084FC", lw=0.95, r=0.8, shadow=False)
+    ax.text(108.1, 39.9, "Pool + MLP $83\\to24\\to32$",
+            ha="center", va="center", fontsize=5.9, fontweight="bold", color="#6B21A8", linespacing=1.3)
+    badge(ax, 108.1, 33.9, "$\\mathbf{u}_{i,c} \\in \\mathbb{R}^{32}$",
+          fc="#F3E8FF", ec="#9333EA", tc="#581C87", fs=6.6)
 
     # Step 4: Two-Way Split (Site Context Delta h  +  Candidate Fit Delta l)
     box(ax, 119.2, 55.2, 21.6, 20.0, fc="#FEF2F2", ec="#EF4444", lw=1.3)
@@ -177,7 +184,7 @@ def build_fig1():
     badge(ax, 22.25, 19.3, "Stage 1: Groove De-Biasing (r = 0)", fc="#E2E8F0", ec="#64748B", tc="#0F172A", fs=7.5)
     ax.text(22.25, 11.4,
             "Protein reads bare RNA $\\mathrm{PO}_4^-$ backbone first,\n"
-            "clearing repulsive Asp/Glu bias ($16.3\\% \\to 7.8\\%$)\n"
+            "clearing repulsive Asp/Glu bias ($16.3\\% \\to 8.0\\%$)\n"
             "before RNA forms its initial belief $\\mathbf{q}_R^{(0)}$.",
             ha="center", va="center", fontsize=7.2, color="#334155", linespacing=1.38)
 

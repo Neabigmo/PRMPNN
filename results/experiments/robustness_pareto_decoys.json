@@ -1,6 +1,6 @@
 {
   "split": "test",
-  "checkpoint": "weights/prmpnn/prmpnn.pt",
+  "checkpoint": "/root/autodl-tmp/PRMPNN/weights/prmpnn/prmpnn.pt",
   "input_mode": "backbone_only",
   "records": [
     {
@@ -624,8 +624,8 @@
         "rna": 54.756
       },
       "prmpnn": {
-        "protein": 40.076,
-        "rna": 66.476
+        "protein": 41.603,
+        "rna": 66.458
       }
     },
     "0.15": {
@@ -638,8 +638,8 @@
         "rna": 55.488
       },
       "prmpnn": {
-        "protein": 38.083,
-        "rna": 66.723
+        "protein": 39.157,
+        "rna": 66.685
       }
     },
     "0.3": {
@@ -652,8 +652,8 @@
         "rna": 51.229
       },
       "prmpnn": {
-        "protein": 33.243,
-        "rna": 60.977
+        "protein": 32.866,
+        "rna": 60.846
       }
     },
     "0.5": {
@@ -666,8 +666,8 @@
         "rna": 47.51
       },
       "prmpnn": {
-        "protein": 23.741,
-        "rna": 55.735
+        "protein": 23.672,
+        "rna": 55.84
       }
     },
     "0.8": {
@@ -680,8 +680,8 @@
         "rna": 37.657
       },
       "prmpnn": {
-        "protein": 16.9,
-        "rna": 45.336
+        "protein": 17.119,
+        "rna": 45.233
       }
     }
   },
@@ -701,14 +701,14 @@
       },
       "prmpnn": {
         "protein": {
-          "mean_acc": 40.121,
-          "top8_acc": 45.614,
-          "diversity": 11.566
+          "mean_acc": 41.734,
+          "top8_acc": 46.041,
+          "diversity": 11.438
         },
         "rna": {
-          "mean_acc": 68.859,
-          "top8_acc": 73.338,
-          "diversity": 6.489
+          "mean_acc": 68.886,
+          "top8_acc": 73.275,
+          "diversity": 6.328
         }
       }
     },
@@ -727,14 +727,14 @@
       },
       "prmpnn": {
         "protein": {
-          "mean_acc": 40.065,
-          "top8_acc": 48.863,
-          "diversity": 21.755
+          "mean_acc": 41.258,
+          "top8_acc": 50.311,
+          "diversity": 22.163
         },
         "rna": {
-          "mean_acc": 68.14,
+          "mean_acc": 68.052,
           "top8_acc": 74.918,
-          "diversity": 11.831
+          "diversity": 11.791
         }
       }
     },
@@ -753,14 +753,14 @@
       },
       "prmpnn": {
         "protein": {
-          "mean_acc": 38.908,
-          "top8_acc": 50.913,
-          "diversity": 38.651
+          "mean_acc": 38.587,
+          "top8_acc": 51.717,
+          "diversity": 39.067
         },
         "rna": {
-          "mean_acc": 66.182,
-          "top8_acc": 77.782,
-          "diversity": 21.11
+          "mean_acc": 66.201,
+          "top8_acc": 77.648,
+          "diversity": 20.975
         }
       }
     },
@@ -779,14 +779,14 @@
       },
       "prmpnn": {
         "protein": {
-          "mean_acc": 35.153,
-          "top8_acc": 50.852,
-          "diversity": 56.932
+          "mean_acc": 34.927,
+          "top8_acc": 49.706,
+          "diversity": 56.875
         },
         "rna": {
-          "mean_acc": 62.88,
+          "mean_acc": 62.9,
           "top8_acc": 78.622,
-          "diversity": 31.858
+          "diversity": 31.839
         }
       }
     },
@@ -805,14 +805,14 @@
       },
       "prmpnn": {
         "protein": {
-          "mean_acc": 29.684,
-          "top8_acc": 46.576,
-          "diversity": 70.167
+          "mean_acc": 29.222,
+          "top8_acc": 45.254,
+          "diversity": 70.705
         },
         "rna": {
           "mean_acc": 58.905,
           "top8_acc": 77.841,
-          "diversity": 41.47
+          "diversity": 41.52
         }
       }
     }
@@ -821,29 +821,29 @@
     "charge_swap": {
       "n_complexes": 199,
       "prior_win_rate_pct": 96.48,
-      "prmpnn_win_rate_pct": 97.49,
+      "prmpnn_win_rate_pct": 97.99,
       "prior_auroc_pct": 71.89,
-      "prmpnn_auroc_pct": 74.99,
+      "prmpnn_auroc_pct": 74.72,
       "prior_mean_margin": 0.2149,
-      "prmpnn_mean_margin": 0.2505
+      "prmpnn_mean_margin": 0.2495
     },
     "composition_shuffle": {
       "n_complexes": 199,
       "prior_win_rate_pct": 100.0,
       "prmpnn_win_rate_pct": 100.0,
       "prior_auroc_pct": 99.97,
-      "prmpnn_auroc_pct": 100.0,
+      "prmpnn_auroc_pct": 99.99,
       "prior_mean_margin": 1.2049,
-      "prmpnn_mean_margin": 1.2975
+      "prmpnn_mean_margin": 1.2961
     },
     "cross_complex_partner_swap": {
       "n_complexes": 189,
       "prior_win_rate_pct": 91.53,
       "prmpnn_win_rate_pct": 91.53,
       "prior_auroc_pct": 91.0,
-      "prmpnn_auroc_pct": 91.79,
+      "prmpnn_auroc_pct": 91.27,
       "prior_mean_margin": 0.4529,
-      "prmpnn_mean_margin": 0.4605
+      "prmpnn_mean_margin": 0.4603
     }
   }
 }

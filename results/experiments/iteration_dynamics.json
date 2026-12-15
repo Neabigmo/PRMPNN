@@ -1,6 +1,6 @@
 {
   "split": "test",
-  "checkpoint": "weights/prmpnn/prmpnn.pt",
+  "checkpoint": "/root/autodl-tmp/PRMPNN/weights/prmpnn/prmpnn.pt",
   "input_mode": "backbone_only",
   "records": [
     {
@@ -10,13 +10,13 @@
     },
     {
       "complex_id": "1D6K-ASSEMBLY1",
-      "final_protein_acc": 22.22222238779068,
+      "final_protein_acc": 33.33333432674408,
       "final_rna_acc": 85.71429252624512
     },
     {
       "complex_id": "1FNX-ASSEMBLY1",
       "final_protein_acc": 33.33333432674408,
-      "final_rna_acc": 71.42857313156128
+      "final_rna_acc": 57.14285969734192
     },
     {
       "complex_id": "1K1G-ASSEMBLY1",
@@ -30,7 +30,7 @@
     },
     {
       "complex_id": "1P6V-ASSEMBLY1",
-      "final_protein_acc": 37.5,
+      "final_protein_acc": 50.0,
       "final_rna_acc": 83.33333730697632
     },
     {
@@ -40,22 +40,22 @@
     },
     {
       "complex_id": "1U0B-ASSEMBLY1",
-      "final_protein_acc": 58.82353186607361,
+      "final_protein_acc": 47.05882370471954,
       "final_rna_acc": 81.81818723678589
     },
     {
       "complex_id": "1WNE-ASSEMBLY1",
-      "final_protein_acc": 23.52941185235977,
+      "final_protein_acc": 29.411765933036804,
       "final_rna_acc": 77.77777910232544
     },
     {
       "complex_id": "1XOK-ASSEMBLY1",
-      "final_protein_acc": 54.54545617103577,
+      "final_protein_acc": 63.63636255264282,
       "final_rna_acc": 50.0
     },
     {
       "complex_id": "2AKE-ASSEMBLY1",
-      "final_protein_acc": 27.272728085517883,
+      "final_protein_acc": 18.18181872367859,
       "final_rna_acc": 100.0
     },
     {
@@ -65,12 +65,12 @@
     },
     {
       "complex_id": "2ATW-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 58.33333730697632,
       "final_rna_acc": 55.55555820465088
     },
     {
       "complex_id": "2AZX-ASSEMBLY1",
-      "final_protein_acc": 36.36363744735718,
+      "final_protein_acc": 45.45454680919647,
       "final_rna_acc": 60.00000238418579
     },
     {
@@ -80,7 +80,7 @@
     },
     {
       "complex_id": "2E9Z-ASSEMBLY1",
-      "final_protein_acc": 34.78260934352875,
+      "final_protein_acc": 30.434784293174744,
       "final_rna_acc": 33.33333432674408
     },
     {
@@ -95,28 +95,28 @@
     },
     {
       "complex_id": "2MJH-ASSEMBLY1",
-      "final_protein_acc": 60.00000238418579,
+      "final_protein_acc": 20.000000298023224,
       "final_rna_acc": 66.66666865348816
     },
     {
       "complex_id": "2MKI-ASSEMBLY1",
-      "final_protein_acc": 66.66666865348816,
+      "final_protein_acc": 50.0,
       "final_rna_acc": 40.00000059604645
     },
     {
       "complex_id": "2MKN-ASSEMBLY1",
-      "final_protein_acc": 40.00000059604645,
+      "final_protein_acc": 20.000000298023224,
       "final_rna_acc": 100.0
     },
     {
       "complex_id": "2MS0-ASSEMBLY1",
-      "final_protein_acc": 25.0,
+      "final_protein_acc": 0.0,
       "final_rna_acc": 40.00000059604645
     },
     {
       "complex_id": "2MXY-ASSEMBLY1",
       "final_protein_acc": 50.0,
-      "final_rna_acc": 0.0
+      "final_rna_acc": 20.000000298023224
     },
     {
       "complex_id": "2MZ1-ASSEMBLY1",
@@ -125,7 +125,7 @@
     },
     {
       "complex_id": "2PXB-ASSEMBLY1",
-      "final_protein_acc": 66.66666865348816,
+      "final_protein_acc": 77.77777910232544,
       "final_rna_acc": 100.0
     },
     {
@@ -160,12 +160,12 @@
     },
     {
       "complex_id": "2PXQ-ASSEMBLY1",
-      "final_protein_acc": 55.55555820465088,
+      "final_protein_acc": 66.66666865348816,
       "final_rna_acc": 100.0
     },
     {
       "complex_id": "2PXT-ASSEMBLY1",
-      "final_protein_acc": 77.77777910232544,
+      "final_protein_acc": 88.88888955116272,
       "final_rna_acc": 100.0
     },
     {
@@ -180,42 +180,42 @@
     },
     {
       "complex_id": "2QK9-ASSEMBLY1",
-      "final_protein_acc": 25.0,
+      "final_protein_acc": 12.5,
       "final_rna_acc": 80.0000011920929
     },
     {
       "complex_id": "2QKK-ASSEMBLY1",
-      "final_protein_acc": 9.090909361839294,
+      "final_protein_acc": 18.18181872367859,
       "final_rna_acc": 42.85714626312256
     },
     {
       "complex_id": "2VPL-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 61.11111044883728,
       "final_rna_acc": 69.2307710647583
     },
     {
       "complex_id": "2ZZN-ASSEMBLY1",
-      "final_protein_acc": 62.5,
+      "final_protein_acc": 81.25,
       "final_rna_acc": 84.61538553237915
     },
     {
       "complex_id": "36UK-ASSEMBLY1",
-      "final_protein_acc": 8.33333358168602,
+      "final_protein_acc": 25.0,
       "final_rna_acc": 77.77777910232544
     },
     {
       "complex_id": "3AEV-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 58.33333730697632,
       "final_rna_acc": 57.14285969734192
     },
     {
       "complex_id": "3EQT-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 42.85714626312256,
       "final_rna_acc": 100.0
     },
     {
       "complex_id": "3IYQ-ASSEMBLY1",
-      "final_protein_acc": 42.85714328289032,
+      "final_protein_acc": 38.0952388048172,
       "final_rna_acc": 50.0
     },
     {
@@ -225,17 +225,17 @@
     },
     {
       "complex_id": "3IZ4-ASSEMBLY1",
-      "final_protein_acc": 15.384615957736969,
-      "final_rna_acc": 77.77777910232544
+      "final_protein_acc": 38.46153914928436,
+      "final_rna_acc": 66.66666865348816
     },
     {
       "complex_id": "3KMQ-ASSEMBLY1",
-      "final_protein_acc": 40.00000357627869,
+      "final_protein_acc": 33.33333432674408,
       "final_rna_acc": 75.0
     },
     {
       "complex_id": "3KNA-ASSEMBLY1",
-      "final_protein_acc": 53.33333611488342,
+      "final_protein_acc": 46.666669845581055,
       "final_rna_acc": 66.66666865348816
     },
     {
@@ -255,7 +255,7 @@
     },
     {
       "complex_id": "3NL0-ASSEMBLY1",
-      "final_protein_acc": 56.25,
+      "final_protein_acc": 43.75,
       "final_rna_acc": 66.66666865348816
     },
     {
@@ -265,27 +265,27 @@
     },
     {
       "complex_id": "3QSY-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
+      "final_protein_acc": 25.0,
       "final_rna_acc": 55.55555820465088
     },
     {
       "complex_id": "3T5N-ASSEMBLY1",
-      "final_protein_acc": 40.00000357627869,
+      "final_protein_acc": 53.33333611488342,
       "final_rna_acc": 16.66666716337204
     },
     {
       "complex_id": "3T5Q-ASSEMBLY1",
-      "final_protein_acc": 42.85714626312256,
+      "final_protein_acc": 57.14285969734192,
       "final_rna_acc": 28.57142984867096
     },
     {
       "complex_id": "3TUP-ASSEMBLY1",
-      "final_protein_acc": 28.57142984867096,
+      "final_protein_acc": 42.85714626312256,
       "final_rna_acc": 100.0
     },
     {
       "complex_id": "3VYX-ASSEMBLY1",
-      "final_protein_acc": 66.66666865348816,
+      "final_protein_acc": 0.0,
       "final_rna_acc": 100.0
     },
     {
@@ -305,7 +305,7 @@
     },
     {
       "complex_id": "4H8K-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
+      "final_protein_acc": 41.66666865348816,
       "final_rna_acc": 30.000001192092896
     },
     {
@@ -315,7 +315,7 @@
     },
     {
       "complex_id": "4ILM-ASSEMBLY1",
-      "final_protein_acc": 28.57142984867096,
+      "final_protein_acc": 21.42857313156128,
       "final_rna_acc": 100.0
     },
     {
@@ -345,37 +345,37 @@
     },
     {
       "complex_id": "4JNX-ASSEMBLY1",
-      "final_protein_acc": 59.09091234207153,
+      "final_protein_acc": 72.72727489471436,
       "final_rna_acc": 60.00000238418579
     },
     {
       "complex_id": "4K4S-ASSEMBLY1",
-      "final_protein_acc": 30.434784293174744,
+      "final_protein_acc": 34.78260934352875,
       "final_rna_acc": 87.5
     },
     {
       "complex_id": "4K4T-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
+      "final_protein_acc": 38.0952388048172,
       "final_rna_acc": 75.0
     },
     {
       "complex_id": "4K4U-ASSEMBLY1",
-      "final_protein_acc": 34.78260934352875,
+      "final_protein_acc": 30.434784293174744,
       "final_rna_acc": 46.666669845581055
     },
     {
       "complex_id": "4K4W-ASSEMBLY1",
-      "final_protein_acc": 42.105263471603394,
+      "final_protein_acc": 36.84210479259491,
       "final_rna_acc": 33.33333432674408
     },
     {
       "complex_id": "4K4X-ASSEMBLY1",
-      "final_protein_acc": 47.61904776096344,
+      "final_protein_acc": 42.85714328289032,
       "final_rna_acc": 100.0
     },
     {
       "complex_id": "4K4Z-ASSEMBLY1",
-      "final_protein_acc": 36.36363744735718,
+      "final_protein_acc": 40.909093618392944,
       "final_rna_acc": 84.61538553237915
     },
     {
@@ -385,27 +385,27 @@
     },
     {
       "complex_id": "4KQ0-ASSEMBLY1",
-      "final_protein_acc": 44.44444477558136,
+      "final_protein_acc": 55.55555820465088,
       "final_rna_acc": 25.0
     },
     {
       "complex_id": "4KTG-ASSEMBLY1",
-      "final_protein_acc": 0.0,
+      "final_protein_acc": 50.0,
       "final_rna_acc": 0.0
     },
     {
       "complex_id": "4NH5-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
+      "final_protein_acc": 50.0,
       "final_rna_acc": 66.66666865348816
     },
     {
       "complex_id": "4NH6-ASSEMBLY1",
-      "final_protein_acc": 0.0,
+      "final_protein_acc": 100.0,
       "final_rna_acc": 100.0
     },
     {
       "complex_id": "4O26-ASSEMBLY1",
-      "final_protein_acc": 27.272728085517883,
+      "final_protein_acc": 18.18181872367859,
       "final_rna_acc": 100.0
     },
     {
@@ -420,32 +420,32 @@
     },
     {
       "complex_id": "4PY5-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 37.5,
       "final_rna_acc": 40.00000059604645
     },
     {
       "complex_id": "4QI2-ASSEMBLY1",
-      "final_protein_acc": 50.0,
-      "final_rna_acc": 100.0
-    },
-    {
-      "complex_id": "4RWN-ASSEMBLY1",
-      "final_protein_acc": 17.64705926179886,
-      "final_rna_acc": 84.61538553237915
-    },
-    {
-      "complex_id": "4RWO-ASSEMBLY1",
-      "final_protein_acc": 29.411765933036804,
-      "final_rna_acc": 84.61538553237915
-    },
-    {
-      "complex_id": "4S3N-ASSEMBLY1",
       "final_protein_acc": 16.66666716337204,
       "final_rna_acc": 100.0
     },
     {
+      "complex_id": "4RWN-ASSEMBLY1",
+      "final_protein_acc": 11.764705926179886,
+      "final_rna_acc": 84.61538553237915
+    },
+    {
+      "complex_id": "4RWO-ASSEMBLY1",
+      "final_protein_acc": 23.52941185235977,
+      "final_rna_acc": 84.61538553237915
+    },
+    {
+      "complex_id": "4S3N-ASSEMBLY1",
+      "final_protein_acc": 33.33333432674408,
+      "final_rna_acc": 100.0
+    },
+    {
       "complex_id": "4WZM-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 44.44444477558136,
       "final_rna_acc": 54.54545617103577
     },
     {
@@ -460,7 +460,7 @@
     },
     {
       "complex_id": "4YVI-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 60.00000238418579,
       "final_rna_acc": 100.0
     },
     {
@@ -475,7 +475,7 @@
     },
     {
       "complex_id": "4Z7L-ASSEMBLY1",
-      "final_protein_acc": 36.36363744735718,
+      "final_protein_acc": 27.272728085517883,
       "final_rna_acc": 100.0
     },
     {
@@ -485,7 +485,7 @@
     },
     {
       "complex_id": "5DV7-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
+      "final_protein_acc": 66.66666865348816,
       "final_rna_acc": 0.0
     },
     {
@@ -500,48 +500,48 @@
     },
     {
       "complex_id": "5EMO-ASSEMBLY1",
-      "final_protein_acc": 41.66666865348816,
+      "final_protein_acc": 33.33333432674408,
       "final_rna_acc": 66.66666865348816
     },
     {
       "complex_id": "5F8G-ASSEMBLY1",
-      "final_protein_acc": 40.00000059604645,
+      "final_protein_acc": 45.00000178813934,
       "final_rna_acc": 33.33333432674408
     },
     {
       "complex_id": "5F8H-ASSEMBLY1",
-      "final_protein_acc": 34.99999940395355,
+      "final_protein_acc": 45.00000178813934,
       "final_rna_acc": 53.84615659713745
     },
     {
       "complex_id": "5F8I-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
+      "final_protein_acc": 28.57142984867096,
       "final_rna_acc": 53.84615659713745
     },
     {
       "complex_id": "5F8J-ASSEMBLY1",
-      "final_protein_acc": 45.00000178813934,
+      "final_protein_acc": 55.000001192092896,
       "final_rna_acc": 84.61538553237915
     },
     {
       "complex_id": "5F8L-ASSEMBLY1",
-      "final_protein_acc": 47.05882370471954,
+      "final_protein_acc": 41.17647111415863,
       "final_rna_acc": 40.00000059604645
     },
     {
       "complex_id": "5F8M-ASSEMBLY1",
-      "final_protein_acc": 28.57142984867096,
+      "final_protein_acc": 38.0952388048172,
       "final_rna_acc": 21.42857313156128
     },
     {
       "complex_id": "5F8N-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
+      "final_protein_acc": 38.0952388048172,
       "final_rna_acc": 83.33333730697632
     },
     {
       "complex_id": "5JXS-ASSEMBLY1",
       "final_protein_acc": 38.88888955116272,
-      "final_rna_acc": 80.0000011920929
+      "final_rna_acc": 90.00000357627869
     },
     {
       "complex_id": "5L2L-ASSEMBLY1",
@@ -550,7 +550,7 @@
     },
     {
       "complex_id": "5N94-ASSEMBLY1",
-      "final_protein_acc": 55.000001192092896,
+      "final_protein_acc": 69.9999988079071,
       "final_rna_acc": 25.0
     },
     {
@@ -560,7 +560,7 @@
     },
     {
       "complex_id": "5WT1-ASSEMBLY1",
-      "final_protein_acc": 23.52941185235977,
+      "final_protein_acc": 17.64705926179886,
       "final_rna_acc": 93.33333969116211
     },
     {
@@ -571,7 +571,7 @@
     {
       "complex_id": "5WWR-ASSEMBLY1",
       "final_protein_acc": 36.84210479259491,
-      "final_rna_acc": 100.0
+      "final_rna_acc": 91.66666865348816
     },
     {
       "complex_id": "5WWS-ASSEMBLY1",
@@ -580,12 +580,12 @@
     },
     {
       "complex_id": "5WWT-ASSEMBLY1",
-      "final_protein_acc": 36.84210479259491,
+      "final_protein_acc": 42.105263471603394,
       "final_rna_acc": 84.61538553237915
     },
     {
       "complex_id": "5Y6Z-ASSEMBLY1",
-      "final_protein_acc": 34.99999940395355,
+      "final_protein_acc": 50.0,
       "final_rna_acc": 63.63636255264282
     },
     {
@@ -600,17 +600,17 @@
     },
     {
       "complex_id": "6BJG-ASSEMBLY1",
-      "final_protein_acc": 40.00000059604645,
+      "final_protein_acc": 55.000001192092896,
       "final_rna_acc": 90.90909361839294
     },
     {
       "complex_id": "6BJH-ASSEMBLY1",
-      "final_protein_acc": 38.88888955116272,
+      "final_protein_acc": 55.55555820465088,
       "final_rna_acc": 100.0
     },
     {
       "complex_id": "6BJV-ASSEMBLY1",
-      "final_protein_acc": 41.17647111415863,
+      "final_protein_acc": 47.05882370471954,
       "final_rna_acc": 100.0
     },
     {
@@ -620,27 +620,27 @@
     },
     {
       "complex_id": "6HTU-ASSEMBLY1",
-      "final_protein_acc": 66.66666865348816,
+      "final_protein_acc": 50.0,
       "final_rna_acc": 16.66666716337204
     },
     {
       "complex_id": "6KWQ-ASSEMBLY1",
-      "final_protein_acc": 34.78260934352875,
+      "final_protein_acc": 47.826087474823,
       "final_rna_acc": 69.2307710647583
     },
     {
       "complex_id": "6LSE-ASSEMBLY1",
-      "final_protein_acc": 23.52941185235977,
+      "final_protein_acc": 29.411765933036804,
       "final_rna_acc": 50.0
     },
     {
       "complex_id": "6LSF-ASSEMBLY1",
-      "final_protein_acc": 42.105263471603394,
+      "final_protein_acc": 57.894736528396606,
       "final_rna_acc": 50.0
     },
     {
       "complex_id": "6LSG-ASSEMBLY1",
-      "final_protein_acc": 35.29411852359772,
+      "final_protein_acc": 41.17647111415863,
       "final_rna_acc": 50.0
     },
     {
@@ -650,7 +650,7 @@
     },
     {
       "complex_id": "6QIC-ASSEMBLY1",
-      "final_protein_acc": 63.15789222717285,
+      "final_protein_acc": 52.63158082962036,
       "final_rna_acc": 100.0
     },
     {
@@ -660,7 +660,7 @@
     },
     {
       "complex_id": "6SDW-ASSEMBLY1",
-      "final_protein_acc": 15.999999642372131,
+      "final_protein_acc": 28.00000011920929,
       "final_rna_acc": 68.75
     },
     {
@@ -705,7 +705,7 @@
     },
     {
       "complex_id": "7KQN-ASSEMBLY1",
-      "final_protein_acc": 100.0,
+      "final_protein_acc": 85.71429252624512,
       "final_rna_acc": 80.0000011920929
     },
     {
@@ -715,7 +715,7 @@
     },
     {
       "complex_id": "7W9S-ASSEMBLY1",
-      "final_protein_acc": 47.05882370471954,
+      "final_protein_acc": 41.17647111415863,
       "final_rna_acc": 45.45454680919647
     },
     {
@@ -725,12 +725,12 @@
     },
     {
       "complex_id": "8E28-ASSEMBLY1",
-      "final_protein_acc": 18.18181872367859,
+      "final_protein_acc": 27.272728085517883,
       "final_rna_acc": 25.0
     },
     {
       "complex_id": "8E2A-ASSEMBLY1",
-      "final_protein_acc": 20.000000298023224,
+      "final_protein_acc": 30.000001192092896,
       "final_rna_acc": 28.57142984867096
     },
     {
@@ -770,12 +770,12 @@
     },
     {
       "complex_id": "8SXT-ASSEMBLY1",
-      "final_protein_acc": 72.72727489471436,
+      "final_protein_acc": 54.54545617103577,
       "final_rna_acc": 12.5
     },
     {
       "complex_id": "9CF1-ASSEMBLY1",
-      "final_protein_acc": 0.0,
+      "final_protein_acc": 100.0,
       "final_rna_acc": 100.0
     },
     {
@@ -785,12 +785,12 @@
     },
     {
       "complex_id": "9CF3-ASSEMBLY1",
-      "final_protein_acc": 37.037038803100586,
+      "final_protein_acc": 40.74074029922485,
       "final_rna_acc": 33.33333432674408
     },
     {
       "complex_id": "9J8G-ASSEMBLY1",
-      "final_protein_acc": 0.0,
+      "final_protein_acc": 16.66666716337204,
       "final_rna_acc": 33.33333432674408
     },
     {
@@ -800,12 +800,12 @@
     },
     {
       "complex_id": "9K6S-ASSEMBLY1",
-      "final_protein_acc": 58.82353186607361,
+      "final_protein_acc": 41.17647111415863,
       "final_rna_acc": 77.77777910232544
     },
     {
       "complex_id": "9K6T-ASSEMBLY1",
-      "final_protein_acc": 37.5,
+      "final_protein_acc": 43.75,
       "final_rna_acc": 81.81818723678589
     },
     {
@@ -825,7 +825,7 @@
     },
     {
       "complex_id": "9NY9-ASSEMBLY1",
-      "final_protein_acc": 16.66666716337204,
+      "final_protein_acc": 22.22222238779068,
       "final_rna_acc": 83.33333730697632
     },
     {
@@ -835,22 +835,22 @@
     },
     {
       "complex_id": "9OWS-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 37.5,
       "final_rna_acc": 71.42857313156128
     },
     {
       "complex_id": "9OWT-ASSEMBLY1",
-      "final_protein_acc": 75.0,
+      "final_protein_acc": 50.0,
       "final_rna_acc": 33.33333432674408
     },
     {
       "complex_id": "9OWU-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 25.0,
       "final_rna_acc": 50.0
     },
     {
       "complex_id": "9OWW-ASSEMBLY1",
-      "final_protein_acc": 25.0,
+      "final_protein_acc": 0.0,
       "final_rna_acc": 0.0
     },
     {
@@ -870,12 +870,12 @@
     },
     {
       "complex_id": "9U47-ASSEMBLY1",
-      "final_protein_acc": 62.5,
+      "final_protein_acc": 75.0,
       "final_rna_acc": 80.0000011920929
     },
     {
       "complex_id": "9U48-ASSEMBLY1",
-      "final_protein_acc": 50.0,
+      "final_protein_acc": 41.66666865348816,
       "final_rna_acc": 50.0
     },
     {
@@ -885,7 +885,7 @@
     },
     {
       "complex_id": "9V7S-ASSEMBLY1",
-      "final_protein_acc": 27.272728085517883,
+      "final_protein_acc": 18.18181872367859,
       "final_rna_acc": 14.28571492433548
     },
     {
@@ -895,7 +895,7 @@
     },
     {
       "complex_id": "9V9I-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
+      "final_protein_acc": 16.66666716337204,
       "final_rna_acc": 16.66666716337204
     },
     {
@@ -905,17 +905,17 @@
     },
     {
       "complex_id": "9W4S-ASSEMBLY1",
-      "final_protein_acc": 15.789473056793213,
+      "final_protein_acc": 26.31579041481018,
       "final_rna_acc": 25.0
     },
     {
       "complex_id": "9YM9-ASSEMBLY1",
-      "final_protein_acc": 41.66666865348816,
+      "final_protein_acc": 50.0,
       "final_rna_acc": 42.85714626312256
     },
     {
       "complex_id": "9YYH-ASSEMBLY1",
-      "final_protein_acc": 45.45454680919647,
+      "final_protein_acc": 36.36363744735718,
       "final_rna_acc": 56.25
     },
     {
@@ -930,27 +930,27 @@
     },
     {
       "complex_id": "9ZIC-ASSEMBLY1",
-      "final_protein_acc": 44.44444477558136,
-      "final_rna_acc": 71.42857313156128
-    },
-    {
-      "complex_id": "9ZID-ASSEMBLY1",
-      "final_protein_acc": 11.11111119389534,
-      "final_rna_acc": 71.42857313156128
-    },
-    {
-      "complex_id": "9ZIE-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
-      "final_rna_acc": 66.66666865348816
-    },
-    {
-      "complex_id": "9ZIF-ASSEMBLY1",
       "final_protein_acc": 22.22222238779068,
       "final_rna_acc": 71.42857313156128
     },
     {
+      "complex_id": "9ZID-ASSEMBLY1",
+      "final_protein_acc": 22.22222238779068,
+      "final_rna_acc": 71.42857313156128
+    },
+    {
+      "complex_id": "9ZIE-ASSEMBLY1",
+      "final_protein_acc": 22.22222238779068,
+      "final_rna_acc": 66.66666865348816
+    },
+    {
+      "complex_id": "9ZIF-ASSEMBLY1",
+      "final_protein_acc": 33.33333432674408,
+      "final_rna_acc": 71.42857313156128
+    },
+    {
       "complex_id": "9ZIG-ASSEMBLY1",
-      "final_protein_acc": 25.0,
+      "final_protein_acc": 37.5,
       "final_rna_acc": 83.33333730697632
     },
     {
@@ -965,7 +965,7 @@
     },
     {
       "complex_id": "9ZIK-ASSEMBLY1",
-      "final_protein_acc": 33.33333432674408,
+      "final_protein_acc": 44.44444477558136,
       "final_rna_acc": 85.71429252624512
     },
     {
@@ -975,7 +975,7 @@
     },
     {
       "complex_id": "9ZIM-ASSEMBLY1",
-      "final_protein_acc": 11.11111119389534,
+      "final_protein_acc": 22.22222238779068,
       "final_rna_acc": 71.42857313156128
     },
     {
@@ -985,12 +985,12 @@
     },
     {
       "complex_id": "9ZIU-ASSEMBLY1",
-      "final_protein_acc": 22.22222238779068,
+      "final_protein_acc": 33.33333432674408,
       "final_rna_acc": 71.42857313156128
     },
     {
       "complex_id": "9ZIV-ASSEMBLY1",
-      "final_protein_acc": 0.0,
+      "final_protein_acc": 14.28571492433548,
       "final_rna_acc": 60.00000238418579
     },
     {
@@ -1000,7 +1000,7 @@
     },
     {
       "complex_id": "9ZIY-ASSEMBLY1",
-      "final_protein_acc": 12.5,
+      "final_protein_acc": 25.0,
       "final_rna_acc": 60.00000238418579
     },
     {
@@ -1019,36 +1019,36 @@
       "p_krh_prob": 17.8155
     },
     "round_0": {
-      "p_ll": -1.8279,
-      "r_ll": -0.774,
-      "p_acc": 39.8018,
+      "p_ll": -1.8638,
+      "r_ll": -0.7744,
+      "p_acc": 41.4664,
       "r_acc": 67.2512,
-      "p_de_prob": 7.7923,
-      "p_krh_prob": 19.3454
+      "p_de_prob": 7.9955,
+      "p_krh_prob": 20.2214
     },
     "round_1": {
-      "p_ll": -1.8298,
-      "r_ll": -0.7746,
-      "p_acc": 39.3344,
-      "r_acc": 67.152,
-      "p_de_prob": 7.8946,
-      "p_krh_prob": 19.4305
+      "p_ll": -1.8644,
+      "r_ll": -0.775,
+      "p_acc": 41.2975,
+      "r_acc": 67.2142,
+      "p_de_prob": 8.1088,
+      "p_krh_prob": 20.2884
     },
     "round_2": {
-      "p_ll": -1.8302,
-      "r_ll": -0.7746,
-      "p_acc": 39.304,
+      "p_ll": -1.8643,
+      "r_ll": -0.775,
+      "p_acc": 41.2975,
       "r_acc": 67.2142,
-      "p_de_prob": 7.8894,
-      "p_krh_prob": 19.4435
+      "p_de_prob": 8.1075,
+      "p_krh_prob": 20.2893
     },
     "final_rollout": {
-      "p_ll": -1.8353,
-      "r_ll": -0.837,
-      "p_acc": 40.0762,
-      "r_acc": 66.4762,
-      "p_de_prob": 7.5543,
-      "p_krh_prob": 20.0605
+      "p_ll": -1.87,
+      "r_ll": -0.8375,
+      "p_acc": 41.6026,
+      "r_acc": 66.4576,
+      "p_de_prob": 7.849,
+      "p_krh_prob": 20.9465
     }
   },
   "native_protein_interface_pct": {
@@ -1063,16 +1063,16 @@
       "r_spread": 5.399
     },
     "single_pass": {
-      "p_agree": 95.406,
-      "r_agree": 94.936,
-      "p_spread": 3.138,
-      "r_spread": 5.068
+      "p_agree": 95.078,
+      "r_agree": 94.825,
+      "p_spread": 3.271,
+      "r_spread": 5.123
     },
     "prmpnn": {
-      "p_agree": 95.245,
-      "r_agree": 94.849,
-      "p_spread": 3.077,
-      "r_spread": 5.105
+      "p_agree": 94.985,
+      "r_agree": 94.863,
+      "p_spread": 3.252,
+      "r_spread": 5.041
     }
   }
 }

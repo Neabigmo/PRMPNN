@@ -43,11 +43,11 @@ def build_fig2():
         ("global|protein_only|protein_first/protein", "Whole-chain · Protein-only"),
         ("global|joint|joint_random/protein", "Whole-chain · Joint (random)"),
         ("global|joint|joint_random/rna", "Whole-chain · Joint (random)"),
-        ("interface_region|joint|joint_random/rna", "Interface · Joint (random)  [+2.19* 4Å]"),
-        ("interface_region|joint|alternating/rna", "Interface · Joint (alternating)  [+2.13* 4Å]"),
-        ("interface_region|joint|rna_first/rna", "Interface · Joint (RNA-first)  [+2.13* 4Å]"),
+        ("interface_region|joint|joint_random/rna", "Interface · Joint (random)  [+2.14* 4Å]"),
+        ("interface_region|joint|alternating/rna", "Interface · Joint (alternating)  [+1.89* 4Å]"),
+        ("interface_region|joint|rna_first/rna", "Interface · Joint (RNA-first)  [+1.96* 4Å]"),
         ("interface_region|rna_only|rna_first/rna", "Interface · RNA-only  [+2.06* 4Å]"),
-        ("global|rna_only|rna_first/rna", "Whole-chain · RNA-only  [+1.19* 4Å]"),
+        ("global|rna_only|rna_first/rna", "Whole-chain · RNA-only  [+1.46* 4Å]"),
     ]
     ys = np.arange(len(cond_order))[::-1]
     ax_a.axvline(0, color="#64748B", lw=1.1, ls="--", zorder=1)
@@ -105,7 +105,7 @@ def build_fig2():
     r_na_off = r_prior + ext[na_off_key]["interface_region|joint|joint_random/rna"]["interface_5A"]["delta_pp"]
 
     models = ["Frozen\nPriors\n(0)", "NA-MPNN\nSame-Data\n(2.29M)", "LigandMPNN\nSame-Data\n(2.62M)",
-              "Alternating\nHybrid\n(4.91M)", "PRMPNN\n(Ours)\n(31.8k)"]
+              "Alternating\nHybrid\n(4.91M)", "PRMPNN\n(Ours)\n(143k)"]
     p_vals = [p_prior, p_na_same, p_lig_same, p_hyb, p_prmpnn]
     r_vals = [r_prior, r_na_same, np.nan, r_hyb, r_prmpnn]
 
@@ -178,7 +178,7 @@ def build_fig2():
     ax_cp.tick_params(axis="y", labelsize=7.2)
     ax_cp.legend(frameon=True, facecolor="white", framealpha=0.88, edgecolor="none",
                  fontsize=6.4, loc="lower right", ncol=1, handlelength=1.8)
-    ax_cp.set_title("c   Sample efficiency: 10% beats 100% baselines; RNA scales monotonically",
+    ax_cp.set_title("c   Sample efficiency (compact symmetric variant): 10% beats 100% baselines",
                     loc="left", fontsize=9.3, fontweight="bold", pad=7)
 
     # Bottom track: RNA (strictly monotonic +0.46 -> +1.06 -> +1.26 -> +1.49 pp)

@@ -76,6 +76,8 @@ def main(root: Path):
     lines.extend([
         "## 3. Data-Efficiency Scaling Law & Partner-Blind Negative Control",
         "",
+        "*Scaling-law rows below were measured with the compact symmetric predecessor architecture (15,906 parameters per polymer); the asymmetric 143,432-parameter champion additionally improves protein interface recovery by ~+1.7 pp on top of this plateau (see capacity-scaling analysis in the manuscript).*",
+        "",
         "| Training Regimen | Train Complexes | Protein 5Å Gain (pp) | RNA 5Å Gain (pp) |",
         "|---|---:|---:|---:|",
     ])

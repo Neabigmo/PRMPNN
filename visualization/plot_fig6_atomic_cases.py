@@ -186,7 +186,6 @@ def build_fig6():
     z1 = proj["1p6v_zoom"]
     callouts_1p6v = [
         (z1["gly33"], (0.23, 0.86), "Gly33  (Prior: Lys clashes\nwith 2.4 Å RNA PO4−)", "prot"),
-        (z1["leu31"], (0.17, 0.15), "Leu31  (Prior: Phe)", "prot"),
         (z1["c40"],   (0.82, 0.85), "C40  (Prior: A)", "rna"),
         (z1["hb_arg"], (0.83, 0.14), "2.4–3.3 Å H-bonds\nto Arg40 & Asn116", "bond"),
     ]

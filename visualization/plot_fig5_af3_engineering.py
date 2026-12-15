@@ -38,7 +38,7 @@ def build_fig5():
     lbl_map = {
         "nampnn_global": "Same-Data\nNA-MPNN\n(2.29M)",
         "prior_global": "Frozen\nPriors\n(partner-blind)",
-        "prmpnn_global": "PRMPNN\n(Ours)\n(31.8k)",
+        "prmpnn_global": "PRMPNN\n(Ours)\n(143k)",
         "native": "Crystal\nSequence\n(ceiling)",
     }
     col_map = {
@@ -98,15 +98,15 @@ def build_fig5():
         wins_pr = sum(m < p - 1e-3 for m, p in zip(md_rmsd, pr_rmsd))
         wins_na = sum(m < n - 1e-3 for m, n in zip(md_rmsd, na_rmsd))
         ax_b.scatter(pr_rmsd, md_rmsd, s=48, color="#2563EB", edgecolor="#1E3A8A", lw=0.9, alpha=0.88, zorder=4,
-                     label=f"vs Frozen Prior ({wins_pr}/{len(pr_rmsd)} lower iRMSD, −3.78 Å)")
+                     label=f"vs Frozen Prior ({wins_pr}/{len(pr_rmsd)} lower iRMSD, −4.31 Å)")
         ax_b.scatter(na_rmsd, md_rmsd, s=44, marker="^", color="#DC2626", edgecolor="#7F1D1D", lw=0.9, alpha=0.82, zorder=3,
-                     label=f"vs Same-Data NA-MPNN ({wins_na}/{len(na_rmsd)} lower iRMSD, −2.32 Å)")
+                     label=f"vs Same-Data NA-MPNN ({wins_na}/{len(na_rmsd)} lower iRMSD, −2.85 Å)")
     ax_b.set_xlim(3, hi_lim)
     ax_b.set_ylim(3, hi_lim)
     ax_b.set_xlabel("Baseline Pocket iRMSD (Å)  [points below diagonal = PRMPNN better]", fontsize=7.8, fontweight="bold")
     ax_b.set_ylabel("PRMPNN Pocket iRMSD (Å) ↓", fontsize=8.2, fontweight="bold")
     ax_b.legend(frameon=False, fontsize=7.0, loc="upper left")
-    ax_b.set_title("b   De novo complex pocket iRMSD (16/20 beat Prior; ipTM +0.13* vs NA-MPNN)",
+    ax_b.set_title("b   De novo complex pocket iRMSD (17/20 beat Prior; ipTM +0.15* vs NA-MPNN)",
                    loc="left", fontsize=9.1, fontweight="bold", pad=8)
 
     # =========================================================================
