@@ -1,0 +1,31 @@
+{
+  "epochs": 6,
+  "rounds": 2,
+  "site_steps": 2,
+  "damping": 0.65,
+  "validation_count": 205,
+  "protein": {
+    "learning_rate": 0.0009,
+    "weight_decay": 0.02,
+    "gradient_clip": 1.4,
+    "node_shift_ratio": 0.28,
+    "logit_bound": 2.00,
+    "confidence_pivot": 0.80,
+    "confidence_shield": 0.45
+  },
+  "rna": {
+    "learning_rate": 0.00065,
+    "weight_decay": 0.03,
+    "gradient_clip": 1.0,
+    "node_shift_ratio": 0.16,
+    "logit_bound": 1.45,
+    "confidence_pivot": 0.66,
+    "confidence_shield": 0.72
+  },
+  "train_context_budget_gib": 35,
+  "val_context_budget_gib": 2,
+  "context_storage_dtype": "float16",
+  "decoder_compute_dtype": "float32",
+  "partner_categories": 4,
+  "partner_conformers": "all_collision_free"
+}

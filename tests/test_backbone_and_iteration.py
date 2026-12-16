@@ -22,6 +22,21 @@ def setup():
     return runtime(device, ModelOptions(site_steps=2, rounds=2))
 
 
+def test_default_config_builds_asymmetric_143k():
+    import json
+    from pathlib import Path
+    from prmpnn import PRMPNN
+    from prmpnn.conformers import ConformerLibrary
+    root = Path(__file__).resolve().parents[1]
+    cfg = json.loads((root / "configs/default.json").read_text(encoding="utf-8"))
+    opts = ModelOptions.from_config(cfg)
+    lib = ConformerLibrary(**torch.load(root / "weights/prmpnn/conformers.pt", weights_only=True))
+    m = PRMPNN(lib, opts)
+    p0 = sum(p.numel() for p in m.adapters[0].parameters() if p.requires_grad)
+    p1 = sum(p.numel() for p in m.adapters[1].parameters() if p.requires_grad)
+    assert (p0, p1, m.parameter_count()) == (127526, 15906, 143432)
+
+
 def test_scale_and_zero_features():
     adapter = Adapter()
     assert adapter.feat_scale.shape == (1, FEATURE_COUNT)

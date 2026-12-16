@@ -53,17 +53,20 @@ def nested_cluster_subsets(manifests: SplitManifests, fractions=(0.10, 0.25, 0.5
 
 
 def scrub_partner_fields(fields: tuple[PolymerField, PolymerField]) -> tuple[PolymerField, PolymerField]:
-    """Mask all cross-molecular geometry and physical interaction signals while keeping active=True."""
+    """Mask all cross-molecular geometry, pose, and physical interaction signals while keeping active=True."""
     scrubbed = []
-    for f in fields:
+    for side_idx, f in enumerate(fields):
+        # Shifting polymer 1 origin by +1e4 ensures cross-chain distance >= 16 A so pose_valid is strictly False.
+        far_origin = torch.zeros_like(f.origin) + (1e4 if side_idx == 1 else 0.0)
         scrubbed.append(replace(
             f,
+            origin=far_origin,
             coords=torch.zeros_like(f.coords),
             mask=torch.zeros_like(f.mask),
             props=torch.zeros_like(f.props),
             local=torch.zeros_like(f.local),
             atom_props=torch.zeros_like(f.atom_props),
-            gate=torch.ones_like(f.gate) * f.valid.float(),
+            gate=f.gate,
             exposed=torch.ones_like(f.exposed),
             geometry=torch.zeros_like(f.geometry),
             pair_weight=torch.zeros_like(f.pair_weight) if f.pair_weight is not None else None,
@@ -113,15 +116,13 @@ def train_subset_official_recipe(frac: float, sub_ids: list[str], cfg: dict, roo
         torch.load(p, map_location="cpu", weights_only=False) for p in rep_paths
     ).to(device)
 
-    opts = ModelOptions(
-        site_steps=int(cfg["site_steps"]),
-        rounds=int(cfg["rounds"]),
-        damping=float(cfg["damping"]),
-    )
+    opts = ModelOptions.from_config(cfg)
     epochs = int(cfg["epochs"])
+    grad_accum = max(1, int(cfg.get("grad_accum", 1)))
+    grad_clips = (float(cfg["protein"].get("gradient_clip", 1.4)), float(cfg["rna"].get("gradient_clip", 1.0)))
     model = PRMPNN(sub_lib, opts).to(device)
 
-    budget_gib = max(4, round(34 * len(sub_ids) / 1641))
+    budget_gib = max(4, round(20 * len(sub_ids) / 1641))
     static = StaticInputs(contexts, device, budget_gib=budget_gib)
     calibrate(model, priors, root, sub_ids, device, static)
 
@@ -133,7 +134,7 @@ def train_subset_official_recipe(frac: float, sub_ids: list[str], cfg: dict, roo
          "lr": float(cfg["rna"]["learning_rate"]),
          "weight_decay": float(cfg["rna"]["weight_decay"])},
     ])
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=0.00009)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=0.00008)
     rng = random.Random(20261211 + int(round(frac * 1000)))
 
     best_branch = {}
@@ -141,13 +142,19 @@ def train_subset_official_recipe(frac: float, sub_ids: list[str], cfg: dict, roo
         ep_t0 = time.monotonic()
         order = sub_ids[:]
         rng.shuffle(order)
-        for cid in order:
+        for n, cid in enumerate(order, 1):
             if cid not in static.structures:
                 static.structures[cid] = read_complex(root / "data/complexes/train" / f"{cid}.pt")
             s = static.structures[cid].to(device)
             ctx, flds = static.get(s, model)
             tsk = draw_task(s, rng)
-            optimization_step(model, priors, s, tsk, ctx, opt, rng, fields=flds)
+            is_zero = ((n - 1) % grad_accum == 0)
+            is_step = (n % grad_accum == 0) or (n == len(order))
+            rem = ((len(order) - 1) % grad_accum) + 1 if (n > len(order) - ((len(order) - 1) % grad_accum + 1) and len(order) % grad_accum != 0) else grad_accum
+            optimization_step(
+                model, priors, s, tsk, ctx, opt, rng, fields=flds,
+                grad_scale=1.0 / rem, zero_grad=is_zero, step=is_step, grad_clips=grad_clips,
+            )
         sched.step()
         print(json.dumps({"fraction": frac, "epoch": ep, "train_sec": round(time.monotonic() - ep_t0, 1)}), flush=True)
 
@@ -197,15 +204,13 @@ def train_partner_blind_control(cfg: dict, root: Path, manifests: SplitManifests
     tf = time.monotonic()
     train_ids = manifests.rows("train")
     conformers = load_library(root / "weights/prmpnn/conformers.pt", device)
-    opts = ModelOptions(
-        site_steps=int(cfg["site_steps"]),
-        rounds=int(cfg["rounds"]),
-        damping=float(cfg["damping"]),
-    )
+    opts = ModelOptions.from_config(cfg)
     epochs = int(cfg["epochs"])
+    grad_accum = max(1, int(cfg.get("grad_accum", 1)))
+    grad_clips = (float(cfg["protein"].get("gradient_clip", 1.4)), float(cfg["rna"].get("gradient_clip", 1.0)))
     model = PRMPNN(conformers, opts).to(device)
 
-    static = StaticInputs(contexts, device, budget_gib=28)
+    static = StaticInputs(contexts, device, budget_gib=20)
     calibrate(model, priors, root, train_ids, device, static)
 
     opt = torch.optim.AdamW([
@@ -216,7 +221,7 @@ def train_partner_blind_control(cfg: dict, root: Path, manifests: SplitManifests
          "lr": float(cfg["rna"]["learning_rate"]),
          "weight_decay": float(cfg["rna"]["weight_decay"])},
     ])
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=0.00009)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=epochs, eta_min=0.00008)
     rng = random.Random(20261211 + 1000)
 
     best_branch = {}
@@ -224,14 +229,20 @@ def train_partner_blind_control(cfg: dict, root: Path, manifests: SplitManifests
         ep_t0 = time.monotonic()
         order = train_ids[:]
         rng.shuffle(order)
-        for cid in order:
+        for n, cid in enumerate(order, 1):
             if cid not in static.structures:
                 static.structures[cid] = read_complex(root / "data/complexes/train" / f"{cid}.pt")
             s = static.structures[cid].to(device)
             ctx, flds = static.get(s, model)
             flds = scrub_partner_fields(flds)
             tsk = draw_task(s, rng)
-            optimization_step(model, priors, s, tsk, ctx, opt, rng, fields=flds)
+            is_zero = ((n - 1) % grad_accum == 0)
+            is_step = (n % grad_accum == 0) or (n == len(order))
+            rem = ((len(order) - 1) % grad_accum) + 1 if (n > len(order) - ((len(order) - 1) % grad_accum + 1) and len(order) % grad_accum != 0) else grad_accum
+            optimization_step(
+                model, priors, s, tsk, ctx, opt, rng, fields=flds,
+                grad_scale=1.0 / rem, zero_grad=is_zero, step=is_step, grad_clips=grad_clips,
+            )
         sched.step()
         print(json.dumps({"blind_control": True, "epoch": ep, "train_sec": round(time.monotonic() - ep_t0, 1)}), flush=True)
 
@@ -290,11 +301,13 @@ def main():
             if part.get("partner_blind_calibration_control") is not None:
                 blind_sum = part["partner_blind_calibration_control"]
             curve.update(part.get("data_efficiency_curve", {}))
+        tsum_path = args.checkpoint.parent / "training_summary.json"
+        sel_ep = json.loads(tsum_path.read_text(encoding="utf-8")).get("selected_branch_epochs", {"protein": 4, "rna": 2}) if tsum_path.exists() else {"protein": 4, "rna": 2}
         curve["train_100pct"] = {
             "fraction": 1.0,
             "n_train_complexes": len(train_ids),
             "n_train_clusters": len({manifests.components()[c] for c in train_ids}),
-            "selected_val_epochs": {"protein": 4, "rna": 2},
+            "selected_val_epochs": sel_ep,
             "summary": {
                 "joint_random/protein": {"interface_5A": test_bench["interface_region|joint|joint_random/protein"]["interface_5A"]},
                 "joint_random/rna": {"interface_5A": test_bench["interface_region|joint|joint_random/rna"]["interface_5A"]},

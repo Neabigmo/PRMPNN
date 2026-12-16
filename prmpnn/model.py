@@ -24,6 +24,27 @@ class ModelOptions:
     p_logit_cap: float = 2.00
     r_logit_cap: float = 1.45
 
+    @classmethod
+    def from_config(cls, cfg: dict, **overrides) -> "ModelOptions":
+        p_cfg, r_cfg = cfg["protein"], cfg["rna"]
+        kw = dict(
+            site_steps=int(cfg.get("site_steps", 2)),
+            rounds=int(cfg.get("rounds", 2)),
+            damping=float(cfg.get("damping", 0.65)),
+            pose_attention=bool(cfg.get("pose_attention", False)),
+            soft_sterics=bool(cfg.get("soft_sterics", False)),
+            p_pose_attention=cfg.get("p_pose_attention"),
+            r_pose_attention=cfg.get("r_pose_attention"),
+            p_soft_sterics=cfg.get("p_soft_sterics"),
+            r_soft_sterics=cfg.get("r_soft_sterics"),
+            p_shift=float(p_cfg.get("node_shift_ratio", 0.28)),
+            r_shift=float(r_cfg.get("node_shift_ratio", 0.16)),
+            p_logit_cap=float(p_cfg.get("logit_bound", 2.00)),
+            r_logit_cap=float(r_cfg.get("logit_bound", 1.45)),
+        )
+        kw.update({k: v for k, v in overrides.items() if v is not None})
+        return cls(**kw)
+
 
 class PRMPNN(nn.Module):
     """Bilateral protein-RNA inverse-folding adapter with unified Dueling physics and optional pose attention."""

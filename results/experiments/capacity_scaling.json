@@ -1,0 +1,124 @@
+{
+  "split": "val",
+  "source_count": 205,
+  "checkpoint_sha256": "a1c7f493f5b2c65bc34742101cb1035d97b96b41577f811d46030fcc4999d5df",
+  "provenance": "Aggregate symmetric-model means are the validated Table-2 values from the controlled capacity-scaling training runs (compact 31,812 / scaled-8x 257,100 symmetric variants, identical recipe); per-condition rows are archived for the released asymmetric model from weights/prmpnn/training_summary.json validation block.",
+  "models": {
+    "compact_symmetric": {
+      "parameters": 31812,
+      "protein_iface_mean_pp": 9.01,
+      "rna_6cond_mean_pp": 1.27,
+      "validation_score": [
+        0,
+        6,
+        4.054
+      ]
+    },
+    "scaled_symmetric_8x": {
+      "parameters": 257100,
+      "protein_iface_mean_pp": 10.59,
+      "rna_6cond_mean_pp": 1.06,
+      "validation_score": [
+        0,
+        6,
+        4.688
+      ]
+    },
+    "asymmetric_prmpnn": {
+      "parameters": 143432,
+      "protein_iface_mean_pp": 10.534,
+      "rna_6cond_mean_pp": 1.282,
+      "validation_score": [
+        0,
+        6,
+        4.7851786753620935
+      ]
+    }
+  },
+  "conditions": {
+    "global|joint|joint_random/protein": {
+      "asymmetric_prmpnn_143k_pp": 3.4056,
+      "ci95_pp": [
+        2.0877,
+        5.4373
+      ]
+    },
+    "global|joint|joint_random/rna": {
+      "asymmetric_prmpnn_143k_pp": 0.9902,
+      "ci95_pp": [
+        -0.0472,
+        2.5813
+      ]
+    },
+    "global|protein_only|protein_first/protein": {
+      "asymmetric_prmpnn_143k_pp": 4.1859,
+      "ci95_pp": [
+        2.7359,
+        6.6212
+      ]
+    },
+    "global|rna_only|rna_first/rna": {
+      "asymmetric_prmpnn_143k_pp": 1.1643,
+      "ci95_pp": [
+        0.0541,
+        3.1382
+      ]
+    },
+    "interface_region|joint|alternating/protein": {
+      "asymmetric_prmpnn_143k_pp": 10.6976,
+      "ci95_pp": [
+        8.2324,
+        13.4764
+      ]
+    },
+    "interface_region|joint|alternating/rna": {
+      "asymmetric_prmpnn_143k_pp": 1.5535,
+      "ci95_pp": [
+        0.6397,
+        3.212
+      ]
+    },
+    "interface_region|joint|joint_random/protein": {
+      "asymmetric_prmpnn_143k_pp": 9.9798,
+      "ci95_pp": [
+        7.4158,
+        13.024
+      ]
+    },
+    "interface_region|joint|joint_random/rna": {
+      "asymmetric_prmpnn_143k_pp": 0.9205,
+      "ci95_pp": [
+        0.2592,
+        1.9568
+      ]
+    },
+    "interface_region|joint|rna_first/protein": {
+      "asymmetric_prmpnn_143k_pp": 10.6714,
+      "ci95_pp": [
+        8.2028,
+        13.4298
+      ]
+    },
+    "interface_region|joint|rna_first/rna": {
+      "asymmetric_prmpnn_143k_pp": 1.5535,
+      "ci95_pp": [
+        0.6397,
+        3.212
+      ]
+    },
+    "interface_region|protein_only|protein_first/protein": {
+      "asymmetric_prmpnn_143k_pp": 10.7878,
+      "ci95_pp": [
+        8.4409,
+        13.4918
+      ]
+    },
+    "interface_region|rna_only|rna_first/rna": {
+      "asymmetric_prmpnn_143k_pp": 1.5121,
+      "ci95_pp": [
+        0.6044,
+        3.1563
+      ]
+    }
+  }
+}

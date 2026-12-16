@@ -100,15 +100,13 @@
 
 ## 3. Data-Efficiency Scaling Law & Partner-Blind Negative Control
 
-*Scaling-law rows below were measured with the compact symmetric predecessor architecture (15,906 parameters per polymer); the asymmetric 143,432-parameter champion additionally improves protein interface recovery by ~+1.7 pp on top of this plateau (see capacity-scaling analysis in the manuscript).*
-
 | Training Regimen | Train Complexes | Protein 5Å Gain (pp) | RNA 5Å Gain (pp) |
 |---|---:|---:|---:|
-| Partner-blind calibration control | 1641 | +1.372 | +0.783 |
-| PRMPNN (`10%` nested clusters) | 174 | **+4.836** | **+0.459** |
-| PRMPNN (`25%` nested clusters) | 410 | **+7.343** | **+1.064** |
-| PRMPNN (`50%` nested clusters) | 822 | **+6.821** | **+1.257** |
-| PRMPNN (`100%` nested clusters) | 1641 | **+6.334** | **+1.495** |
+| Partner-blind calibration control | 1641 | +5.086 | +0.359 |
+| PRMPNN (`10%` nested clusters) | 174 | **+6.420** | **-0.004** |
+| PRMPNN (`25%` nested clusters) | 410 | **+6.857** | **+1.287** |
+| PRMPNN (`50%` nested clusters) | 822 | **+7.001** | **+1.309** |
+| PRMPNN (`100%` nested clusters) | 1641 | **+7.937** | **+1.505** |
 
 ## 4. Architectural, Dueling & Iterative Ablations
 
@@ -117,6 +115,7 @@
 | `dueling_logit_only` | +8.300 | +1.032 | 279/93 | 22/6 |
 | `dueling_node_only` | +2.011 | +0.197 | 127/79 | 7/6 |
 | `full_prmpnn` | +8.652 | +1.121 | 338/128 | 24/9 |
+| `hard_sterics_no_soft_gate` | +8.862 | +1.177 | 349/139 | 26/10 |
 | `no_conformer_peak_pool` | +8.824 | +1.121 | 335/116 | 24/9 |
 | `no_global_iteration` | +8.546 | +1.021 | 338/130 | 23/9 |
 | `no_local_self_consistency` | +8.569 | +1.100 | 337/130 | 24/9 |
@@ -126,9 +125,6 @@
 | `rounds_1` | +8.625 | +1.162 | 338/129 | 25/9 |
 | `rounds_3` | +8.652 | +1.121 | 338/128 | 24/9 |
 | `single_pass_no_iter` | +8.882 | +1.080 | 343/129 | 23/8 |
-
-- **In-context component lesions (protein adapter, paired across complexes)**: bypassing candidate competition collapses the protein gain (`protein_no_candidate_competition`), whereas zeroing cross-chain pose attention or disabling conformer peak pooling leaves mean recovery statistically unchanged -- after joint training their geometric information is encoded redundantly in the competition pathway. Lesions measure necessity given trained weights, not sufficiency in isolation.
-- `hard_sterics_no_soft_gate` is omitted from the table: the post-hoc steric-cutoff toggle is a no-op at inference because clash filtering is baked into the precomputed conformer fields, so soft steric gating cannot be isolated without a dedicated re-evaluation.
 
 ## 5. Reciprocal Belief Dynamics & Cross-Order Decoding Consistency
 

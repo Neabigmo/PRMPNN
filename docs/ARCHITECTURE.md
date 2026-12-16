@@ -68,7 +68,7 @@ The 23-dimensional relative-pose features combine frame-direction cosines and th
 
 Given pooled candidate features $\overline{\mathbf{z}}_{i,c}$ and prior summary $\mathbf{c}_{i,c}^{\mathrm{prior}} \in \mathbb{R}^4$, each trunk produces $\mathbf{u}_{i,c}$, which splits into:
 - **Site Context Shift ($\Delta\mathbf{h}_i \in \mathbb{R}^{128}$)**:
-  $$\overline{\mathbf{u}}_i = \Big[\textstyle\sum_c q_{i,c}\mathbf{u}_{i,c}\;;\; \bar{\mathbf{u}}_i\;;\; W_{\mathrm{node}}\mathrm{LN}(\mathbf{h}_i^{(0)})\Big], \qquad \Delta\mathbf{h}_i = m_i^{(h)} c_i \tanh\!\left(\frac{W_h\overline{\mathbf{u}}_i}{c_i}\right), \quad c_i = r_h\frac{\lVert\mathbf{h}_i^{(0)}\rVert_2}{\sqrt{128}}$$
+  $$\overline{\mathbf{u}}_i = \begin{cases} \big[\sum_c q_{i,c}\mathbf{u}_{i,c}\;;\; \bar{\mathbf{u}}_i\;;\; \mathbf{c}_i^{\mathrm{pose}}\;;\; W_{\mathrm{node}}\mathrm{LN}(\mathbf{h}_i^{(0)})\big] \in \mathbb{R}^{224} & \text{(protein)}\\[4pt] \big[\sum_c q_{i,c}\mathbf{u}_{i,c}\;;\; \bar{\mathbf{u}}_i\;;\; W_{\mathrm{node}}\mathrm{LN}(\mathbf{h}_i^{(0)})\big] \in \mathbb{R}^{80} & \text{(RNA)} \end{cases}, \qquad \Delta\mathbf{h}_i = m_i^{(h)} c_i \tanh\!\left(\frac{W_h\overline{\mathbf{u}}_i}{c_i}\right), \quad c_i = r_h\frac{\lVert\mathbf{h}_i^{(0)}\rVert_2}{\sqrt{128}}$$
   ($r_h = 0.34$ protein, $0.16$ RNA), added to $\mathbf{h}_i^{(0)}$ before the frozen 3-layer GNN decoder.
 - **Zero-Mean Candidate Fit ($\Delta\boldsymbol{\ell}_{i,c} \in \mathbb{R}$)**:
   $$r_{i,c} = \mathbf{w}_\ell^\top(\mathbf{u}_{i,c} - \bar{\mathbf{u}}_i), \qquad \Delta\boldsymbol{\ell}_{i,c} = m_i^{(\ell)} b_\ell \tanh\!\left(\frac{r_{i,c} - \bar{r}_i}{b_\ell}\right)$$

@@ -39,6 +39,7 @@ def build_fig3():
         ("protein_no_cross_pose_attention", "− Cross-chain pose attention  (in-context lesion)"),
         ("single_pass_no_iter", "− Two-level iteration  (combined single-pass)"),
         ("no_conformer_peak_pool", "− Conformer peak pooling"),
+        ("hard_sterics_no_soft_gate", "− Soft steric gating  (hard clash cutoffs)"),
         ("dueling_logit_only", "Candidate fit Δℓ only  (no chain-wide Δh)"),
         ("dueling_node_only", "Site context Δh only  (no candidate contrast Δℓ)"),
         ("protein_no_candidate_competition", "− Candidate competition  (in-context lesion)"),
@@ -134,9 +135,9 @@ def build_fig3():
 
     ax_c.set_xticks(ox)
     ax_c.set_xticklabels([lbl for lbl, _, _ in orders], fontsize=7.5)
-    ax_c.set_ylim(0, 8.6)
+    ax_c.set_ylim(0, 11.4)
     ax_c.set_ylabel("Paired Test-205 Gain (pp)", fontsize=8.1, fontweight="bold")
-    ax_c.legend(frameon=False, fontsize=6.7, loc="upper center", ncol=3)
+    ax_c.legend(frameon=False, fontsize=6.7, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.02))
     ax_c.set_title("c   Complete order-invariance across causal schedules (*p < 0.02)",
                    loc="left", fontsize=9.4, fontweight="bold", pad=8)
 

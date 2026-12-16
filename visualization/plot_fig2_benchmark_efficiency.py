@@ -162,7 +162,7 @@ def build_fig2():
     ax_cp.axhline(lig_100, color="#059669", lw=1.25, ls="-.", zorder=2,
                   label=f"LigandMPNN 100% data (+{lig_100:.2f} pp)")
     ax_cp.axhline(blind_p, color="#64748B", lw=1.1, ls=":", zorder=2,
-                  label=f"Partner-blind 100% ({blind_p:+.2f} pp, n.s.)")
+                  label=f"Partner-blind 100% ({blind_p:+.2f} pp)")
     ax_cp.fill_between(xs, p_los, p_his, color="#BFDBFE", alpha=0.42, zorder=2)
     ax_cp.errorbar(xs, p_gains, yerr=[p_gains - p_los, p_his - p_gains],
                    fmt="-o", color="#1D4ED8", lw=2.0, capsize=3.2, markersize=5.6, zorder=4)
@@ -178,13 +178,13 @@ def build_fig2():
     ax_cp.tick_params(axis="y", labelsize=7.2)
     ax_cp.legend(frameon=True, facecolor="white", framealpha=0.88, edgecolor="none",
                  fontsize=6.4, loc="lower right", ncol=1, handlelength=1.8)
-    ax_cp.set_title("c   Sample efficiency (compact symmetric variant): 10% beats 100% baselines",
+    ax_cp.set_title("c   Sample efficiency: 10% data beats 100% scratch-trained baselines",
                     loc="left", fontsize=9.3, fontweight="bold", pad=7)
 
     # Bottom track: RNA (strictly monotonic +0.46 -> +1.06 -> +1.26 -> +1.49 pp)
     ax_cr.axhline(0, color="#94A3B8", lw=0.9, ls="--", zorder=1)
     ax_cr.axhline(blind_r, color="#64748B", lw=1.1, ls=":", zorder=2,
-                  label=f"Partner-blind 100% ({blind_r:+.2f} pp, n.s.)")
+                  label=f"Partner-blind 100% ({blind_r:+.2f} pp)")
     ax_cr.fill_between(xs, r_los, r_his, color="#FECACA", alpha=0.45, zorder=2)
     ax_cr.plot(xs, r_gains, "-", color="#DC2626", lw=2.0, zorder=3)
     for xi, rg, lo, hi in zip(xs, r_gains, r_los, r_his):

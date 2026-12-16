@@ -109,17 +109,7 @@ def main():
     if args.limit_train is not None:
         ids = ids[:args.limit_train]
 
-    opts = ModelOptions(
-        site_steps=site_steps,
-        rounds=rounds,
-        damping=float(cfg.get("damping", 0.65)),
-        pose_attention=bool(cfg.get("pose_attention", False)),
-        soft_sterics=bool(cfg.get("soft_sterics", False)),
-        p_shift=float(p_cfg.get("node_shift_ratio", 0.28)),
-        r_shift=float(r_cfg.get("node_shift_ratio", 0.16)),
-        p_logit_cap=float(p_cfg.get("logit_bound", 2.00)),
-        r_logit_cap=float(r_cfg.get("logit_bound", 1.45)),
-    )
+    opts = ModelOptions.from_config(cfg, rounds=rounds, site_steps=site_steps)
     src_conf = args.root / "weights/prmpnn/conformers.pt"
     conformers = load_library(src_conf, device)
     model = PRMPNN(conformers, opts).to(device)
@@ -194,15 +184,39 @@ def main():
         assemble(best, assembled)
         report = args.validation_dir / "assembled_final.json"
         data = evaluate(args.root, "val", assembled, (0, 1), report, device, count=args.validation_count, static=val_static)
-        trials = [(validation_score(data["summary"]), assembled)]
+        trials = [(validation_score(data["summary"]), assembled, data, {k: v["epoch"] for k, v in best.items()})]
         for ep in range(2, epochs + 1, 2):
             ep_ck = args.output.with_stem(args.output.stem + f"_epoch{ep}")
             ep_rep = args.validation_dir / f"epoch_{ep}.json"
             if ep_rep.exists():
                 ep_data = json.loads(ep_rep.read_text())
-                trials.append((validation_score(ep_data["summary"]), ep_ck))
-        winner = max(trials, key=lambda x: x[0])
-        shutil.copyfile(winner[1], args.output)
+                trials.append((validation_score(ep_data["summary"]), ep_ck, ep_data, {"protein": ep, "rna": ep}))
+        win_score, win_path, win_data, win_epochs = max(trials, key=lambda x: x[0])
+        shutil.copyfile(win_path, args.output)
+        if args.output.name == "prmpnn.pt" and len(win_data["cids"]) == 205:
+            sha = hashlib.sha256(args.output.read_bytes()).hexdigest()
+            seal_payload = {
+                "split": "val",
+                "source_count": len(win_data["cids"]),
+                "sha256": sha,
+                "score": list(win_score),
+                "validation": win_data["summary"],
+            }
+            (args.output.parent / "validation_seal.json").write_text(json.dumps(seal_payload, indent=2), encoding="utf-8")
+            p_params = sum(p.numel() for p in model.adapters[0].parameters() if p.requires_grad)
+            r_params = sum(p.numel() for p in model.adapters[1].parameters() if p.requires_grad)
+            summary_payload = {
+                "architecture": "PRMPNN (asymmetric: cross-chain pose-attention protein adapter + compact RNA physical core)",
+                "options": {**{k: getattr(opts, k) for k in opts.__dataclass_fields__}, "grad_accum": grad_accum},
+                "trainable_parameters": {"protein": p_params, "rna": r_params, "total": p_params + r_params},
+                "selected_branch_epochs": win_epochs,
+                "train_complexes": len(ids),
+                "val_complexes": len(win_data["cids"]),
+                "input_mode": "backbone_only",
+                "checkpoint_sha256": sha,
+                "validation": win_data["summary"],
+            }
+            (args.output.parent / "training_summary.json").write_text(json.dumps(summary_payload, indent=2), encoding="utf-8")
     else:
         save_model(model, args.output)
 
