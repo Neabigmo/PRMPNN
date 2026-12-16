@@ -98,7 +98,7 @@
 | `interface_region|joint|rna_first/protein` | +15.732 | [+12.168, +19.761] | 1614 | 411 | 201 |
 | `interface_region|protein_only|protein_first/protein` | +15.732 | [+12.168, +19.761] | 1614 | 411 | 201 |
 
-## 3. Data-Efficiency Scaling Law & Partner-Blind Negative Control
+## 3. Data-Efficiency Scaling Law & Partner-Blind Control
 
 | Training Regimen | Train Complexes | Protein 5Å Gain (pp) | RNA 5Å Gain (pp) |
 |---|---:|---:|---:|

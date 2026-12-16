@@ -74,7 +74,7 @@ def main(root: Path):
         lines.append("")
 
     lines.extend([
-        "## 3. Data-Efficiency Scaling Law & Partner-Blind Negative Control",
+        "## 3. Data-Efficiency Scaling Law & Partner-Blind Control",
         "",
         "| Training Regimen | Train Complexes | Protein 5Å Gain (pp) | RNA 5Å Gain (pp) |",
         "|---|---:|---:|---:|",
