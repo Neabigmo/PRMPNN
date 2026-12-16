@@ -91,8 +91,8 @@ def build_fig1():
             fontsize=6.7, fontweight="bold", color="#92400E", ha="center", va="center", linespacing=1.22)
 
     box(ax, 3.0, 30.6, 41.5, 3.9, fc="#ECFDF5", ec="#34D399", lw=1.15, r=0.8, shadow=False)
-    ax.text(23.75, 32.55, "PRMPNN:  100% Frozen Priors + 143k Asymmetric Physical Layer",
-            fontsize=6.95, fontweight="bold", color="#065F46", ha="center", va="center")
+    ax.text(23.75, 32.55, "PRMPNN:  100% Frozen Priors + 143k Asymmetric Coupling",
+            fontsize=6.4, fontweight="bold", color="#065F46", ha="center", va="center")
 
     # =========================================================================
     # PANEL B (Top Right: x = 48.5 .. 142.5, y = 30 .. 80): 4-STEP ARCHITECTURE

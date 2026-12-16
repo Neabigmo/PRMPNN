@@ -337,9 +337,9 @@ def render_all():
     cmd.set("cartoon_ring_mode", 0, "m and polymer.nucleic")
     cmd.color("rna_ribbon", "m and polymer.nucleic")
 
-    focal_1p6v = "m and ((chain A and resi 31+33) or (chain B and resi 40))"
+    focal_1p6v = "m and ((chain A and resi 33) or (chain B and resi 40))"
     show_ball_and_stick(focal_1p6v, stick_r=0.26, sphere_s=0.36)
-    color_cpk_custom("m and chain A and resi 31+33", "c_repaired_prot")
+    color_cpk_custom("m and chain A and resi 33", "c_repaired_prot")
     color_cpk_custom("m and chain B and resi 40", "c_repaired_rna")
 
     cmd.orient("m")
@@ -350,7 +350,7 @@ def render_all():
     cmd.ray(W_gl, H_gl)
     cmd.png(str(OUT / "case_1p6v_global.png"))
 
-    # --- 1P6V Atomic Pocket Close-Up (ONLY Leu31, Gly33, C40, Arg40, Asn116, C42-PO4!) ---
+    # --- 1P6V Atomic Pocket Close-Up (ONLY Gly33, C40, Arg40, Asn116, C42-PO4!) ---
     cmd.reinitialize()
     setup_clean_style()
     cmd.load(str(CRYSTAL / "1P6V-assembly1.cif"), "m")
@@ -363,9 +363,9 @@ def render_all():
     cmd.color("rna_ghost", "m and polymer.nucleic")
     cmd.set("cartoon_transparency", 0.65)
 
-    # 1. Repaired Leu31 & Gly33 (emerald-teal C; highlight Gly33 CA sphere at 2.4 A PO4 turn!)
-    show_ball_and_stick("m and chain A and resi 31+33", stick_r=0.20, sphere_s=0.24)
-    color_cpk_custom("m and chain A and resi 31+33", "c_repaired_prot")
+    # 1. Repaired Gly33 (emerald-teal C; highlight Gly33 CA sphere at 2.4 A PO4 turn!)
+    show_ball_and_stick("m and chain A and resi 33", stick_r=0.20, sphere_s=0.24)
+    color_cpk_custom("m and chain A and resi 33", "c_repaired_prot")
     cmd.set("sphere_scale", 0.36, "m and chain A and resi 33 and name CA")
 
     # 2. Repaired Cytosine C40 (warm amber-gold C)
@@ -397,16 +397,15 @@ def render_all():
     cmd.set("dash_gap", 0.24)
     cmd.set("dash_length", 0.22)
 
-    p_l31 = atom_xyz("m and chain A and resi 31 and name CG")
+    p_po4 = atom_xyz("m and chain B and resi 42 and name P")
     p_c40 = atom_xyz("m and chain B and resi 40 and name C4")
     p_g33 = atom_xyz("m and chain A and resi 33 and name CA")
-    p_mid2 = (p_l31 + p_c40 + p_g33) / 3.0
-    set_plane_camera(p_mid2, p_l31, p_c40, zoom_span=22.0)
+    p_mid2 = (p_po4 + p_c40 + p_g33) / 3.0
+    set_plane_camera(p_mid2, p_po4, p_c40, zoom_span=22.0)
     cmd.turn("y", 36)
     cmd.turn("x", -10)
 
     meta["1p6v_zoom"] = {
-        "leu31": project_3d_to_norm_uv(atom_xyz("m and chain A and resi 31 and name CD1"), W_zm, H_zm),
         "gly33": project_3d_to_norm_uv(p_g33, W_zm, H_zm),
         "c40": project_3d_to_norm_uv(atom_xyz("m and chain B and resi 40 and name C5"), W_zm, H_zm),
         "arg40": project_3d_to_norm_uv(atom_xyz("m and chain A and resi 40 and name CZ"), W_zm, H_zm),
