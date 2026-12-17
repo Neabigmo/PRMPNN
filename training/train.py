@@ -210,11 +210,14 @@ def main():
         print(json.dumps({
             "epoch": epoch, "train_seconds": time.monotonic() - epoch_start,
             "cache_count": len(static.encoded), "cache_gib": sum(static.bytes) / 2**30,
+            # Resident entries and capacity alone say nothing about effectiveness;
+            # the hit/miss counters are what diagnose a misconfigured budget.
+            "cache_hits": static.hits, "cache_misses": static.misses,
         }), flush=True)
         scheduler.step()
         if args.validation_dir is not None and epoch % 2 == 0:
             args.validation_dir.mkdir(parents=True, exist_ok=True)
-            path = args.output.with_stem(args.output.stem + f"_epoch{epoch}")
+            path = args.validation_dir / f"candidate_epoch{epoch}.pt"
             save_model(model, path)
             torch.cuda.empty_cache()
             out = args.validation_dir / f"epoch_{epoch}.json"
@@ -226,13 +229,13 @@ def main():
                     best[side] = {"path": str(path), "score": score, "epoch": epoch}
 
     if best and args.validation_dir is not None:
-        assembled = args.output.with_stem(args.output.stem + "_assembled")
+        assembled = args.validation_dir / "candidate_assembled.pt"
         assemble(best, assembled)
         report = args.validation_dir / "assembled_final.json"
         data = evaluate(args.root, "val", assembled, (0, 1), report, device, count=args.validation_count, static=val_static)
         trials = [(validation_score(data["summary"]), assembled, data, {k: v["epoch"] for k, v in best.items()})]
         for ep in range(2, epochs + 1, 2):
-            ep_ck = args.output.with_stem(args.output.stem + f"_epoch{ep}")
+            ep_ck = args.validation_dir / f"candidate_epoch{ep}.pt"
             ep_rep = args.validation_dir / f"epoch_{ep}.json"
             if ep_rep.exists():
                 ep_data = json.loads(ep_rep.read_text())
@@ -275,6 +278,15 @@ def main():
                 "input_mode": "backbone_only",
                 "checkpoint_sha256": sha,
                 "validation": win_data["summary"],
+                # Cache effectiveness belongs in the persisted summary, not only
+                # in the epoch log stream: a misconfigured memory budget is only
+                # diagnosable post-hoc through these counters.
+                "cache": {
+                    "train_hits": static.hits, "train_misses": static.misses,
+                    "val_hits": val_static.hits, "val_misses": val_static.misses,
+                    "resident_entries": len(static.encoded),
+                    "resident_gib": round(sum(static.bytes) / 2**30, 3),
+                },
             }
             (args.output.parent / "training_summary.json").write_text(json.dumps(summary_payload, indent=2), encoding="utf-8")
     else:

@@ -22,7 +22,7 @@ plt.rcParams.update({
 
 
 def build_fig4():
-    bio = json.loads((ROOT / "results/experiments/biophysics_localization.json").read_text(encoding="utf-8"))
+    bio = json.loads((ROOT / "archive/historical/results/experiments/biophysics_localization.json").read_text(encoding="utf-8"))
 
     fig = plt.figure(figsize=(15.0, 8.8), dpi=300)
     gs = gridspec.GridSpec(2, 3, height_ratios=[1.0, 1.06], width_ratios=[1.02, 1.04, 1.10], wspace=0.42, hspace=0.42)

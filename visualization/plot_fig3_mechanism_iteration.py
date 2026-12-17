@@ -22,9 +22,9 @@ plt.rcParams.update({
 
 
 def build_fig3():
-    abl = json.loads((ROOT / "results/experiments/ablation_study.json").read_text(encoding="utf-8"))["summary"]
-    itd = json.loads((ROOT / "results/experiments/iteration_dynamics.json").read_text(encoding="utf-8"))
-    raw_ts = json.loads((ROOT / "results/benchmark/TEST_SUMMARY.json").read_text(encoding="utf-8"))
+    abl = json.loads((ROOT / "archive/historical/results/experiments/ablation_study.json").read_text(encoding="utf-8"))["summary"]
+    itd = json.loads((ROOT / "archive/historical/results/experiments/iteration_dynamics.json").read_text(encoding="utf-8"))
+    raw_ts = json.loads((ROOT / "archive/historical/results/benchmark/TEST_SUMMARY.json").read_text(encoding="utf-8"))
     tsum = raw_ts.get("summary", raw_ts)
 
     fig = plt.figure(figsize=(14.2, 7.5), dpi=300)

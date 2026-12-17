@@ -2,6 +2,8 @@
 channel attribution ('which interaction channels the repaired decisions causally depend on')."""
 from collections import defaultdict
 from dataclasses import replace
+import json
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -73,7 +75,25 @@ def _ca_secondary_structure(ca: torch.Tensor, valid: torch.Tensor) -> list[str]:
 
 @torch.no_grad()
 def main():
-    args, model, priors, _ = setup(__doc__)
+    args, model, priors, _ = setup(__doc__, extra=(
+        ("--benchmark", dict(type=Path, required=True,
+                             help="merged benchmark evaluation certifying the attribution trajectories")),
+    ))
+    benchmark = json.loads(args.benchmark.read_text())
+    if benchmark.get("checkpoint_sha256") != args.checkpoint_sha256:
+        raise ValueError("Benchmark does not originate from the same checkpoint")
+    # Index the benchmark's first-seed interface joint_random global-scope rows:
+    # their model fingerprints cover every designed position of the exact task
+    # replayed below, so bitwise identity with the sealed trajectory is checkable
+    # without storing sequences.
+    from evaluation.metrics import unique_predictions
+    certified = {}
+    for row in unique_predictions(benchmark["records"]):
+        if (row["region"] == "global" and row["seed"] == 20261190
+                and row["condition"].startswith("interface_region|joint|joint_random/")):
+            certified[(row["complex_id"], row["condition"].rsplit("/", 1)[-1])] = row["model_fp"]
+    if not certified:
+        raise ValueError("Benchmark carries no certifying interface joint_random rows")
     manifests = SplitManifests(args.root, args.checkpoint if args.split == "test" else None)
     labels = manifests.interface_labels(args.split)
     readout_map = load_labels(manifests, args.split)
@@ -119,6 +139,8 @@ def main():
     wobble_exact = torch.tensor([[0,0,0,0],[0,0,0,0],[0,0,0,1],[0,0,1,0]], device=device)
 
     records = []
+    attribution_exclusions = {"internal_divergence": 0, "benchmark_divergence": 0}
+    attribution_certified = []
     for cid in manifests.rows(args.split):
         st = read_complex(manifests.path(args.split, cid))
         iface, _ = labels[cid]
@@ -288,6 +310,8 @@ def main():
             sites = torch.where(mask_s & (b_if[side] != st.targets[side]) & (m_if[side] == st.targets[side]))[0]
             rep[side] = (set(sites.tolist()), ch_groups, store)
         if any(rep[side][0] for side in (0, 1)):
+            for side in (0, 1):
+                rep[side] = (rep[side][0], rep[side][1], rep[side][2], {g: 0 for g in rep[side][1]})
             tokens = tuple(t.clone() for t in prep.tokens)
             visible = tuple(v.clone() for v in prep.visible)
             rollouts = tuple(
@@ -321,16 +345,48 @@ def main():
                         # means it argued against the repair. No truncation.
                         rep[side][2][gname].append(
                             full_margin - float(m_out[y_nat] - m_out[y_wrong]))
+                        rep[side][3][gname] += 1
                 logits = _one_site(model, prep, state, side, i, tokens, visible, model.options.site_steps, prior)
                 value = logits.argmax()
                 tokens[side][i] = value
                 visible[side][i] = True
                 wrapper.commit_site(rollout, i, value)
             if not all(torch.equal(tokens[sd], m_if[sd]) for sd in (0, 1)):
-                raise ValueError(
-                    f"Attribution replay diverged from the benchmark trajectory for {cid}: "
-                    "measured states cannot be certified as the real decision states"
-                )
+                # This run's own regeneration failed to reproduce: the measured
+                # states are inconsistent even internally. Nothing can be certified
+                # for this complex; exclude it rather than mis-attribute.
+                attribution_exclusions["internal_divergence"] += 1
+                # roll back this complex's attribution contributions
+                for side in (0, 1):
+                    store = rep[side][2]
+                    for gname in store:
+                        del store[gname][len(store[gname]) - rep[side][3][gname]:]
+            # Cross-run certification: the replayed final sequence must hash to the
+            # sealed benchmark's model fingerprint at the same task, otherwise the
+            # attributed states belong to a different trajectory than the one the
+            # benchmark reports.
+            from evaluation.metrics import _fingerprint
+            internally_exact = all(torch.equal(tokens[sd], m_if[sd]) for sd in (0, 1))
+            certified_match = internally_exact
+            for sd, side_name in ((0, "protein"), (1, "rna")):
+                row_fp = certified.get((cid, side_name))
+                if row_fp is None:
+                    certified_match = False
+                    break
+                mask = t_if.design[sd].reshape(-1)
+                positions = torch.nonzero(mask).flatten().cpu()
+                replay_fp = _fingerprint(positions.tolist(), tokens[sd].reshape(-1).cpu()[positions].tolist())
+                if replay_fp != row_fp:
+                    certified_match = False
+                    break
+            if internally_exact and not certified_match:
+                attribution_exclusions["benchmark_divergence"] += 1
+                for side in (0, 1):
+                    store = rep[side][2]
+                    for gname in store:
+                        del store[gname][len(store[gname]) - rep[side][3][gname]:]
+            if certified_match:
+                attribution_certified.append(cid)
 
         records.append({"complex_id": cid, "pair_transitions": transitions})
 
@@ -419,6 +475,14 @@ def main():
         rna_length_stratification=len_summary,
         rna_pocket_conditioned=rna_pocket_flow,
         channel_attribution={"protein": norm_attr(prot_attr), "rna": norm_attr(rna_attr)},
+        attribution_certification={
+            "certified_complexes": len(attribution_certified),
+            "exclusions": dict(attribution_exclusions),
+            # Attribution describes only complexes whose replayed trajectory is
+            # bit-identical to the sealed benchmark's model fingerprint for the
+            # same task. Excluded complexes contribute nothing to the statistics.
+            "meaning": "attribution statistics cover only trajectory-certified complexes",
+        },
     )
 
 

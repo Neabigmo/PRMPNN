@@ -14,8 +14,8 @@
     "weight_decay": 0.02,
     "gradient_clip": 1.4,
     "node_shift_ratio": 0.34,
-    "logit_bound": 2.40,
-    "confidence_pivot": 0.80,
+    "logit_bound": 2.4,
+    "confidence_pivot": 0.8,
     "confidence_shield": 0.45
   },
   "rna": {
@@ -27,7 +27,7 @@
     "confidence_pivot": 0.66,
     "confidence_shield": 0.72
   },
-  "train_context_budget_gib": 35,
+  "train_context_budget_gib": 32,
   "val_context_budget_gib": 2,
   "context_storage_dtype": "float16",
   "decoder_compute_dtype": "float32",

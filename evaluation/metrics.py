@@ -38,6 +38,29 @@ def paired_metrics(target, baseline, prediction, mask):
     }
 
 
+def validate_row_internals(row):
+    """A result row carries derived quantities that must agree with each other.
+
+    delta_pp is exactly 100*(model-prior) by construction, and the correct-count
+    identity (model-prior)*sites == repairs-regressions holds as an integer
+    identity of the underlying matches. Trusting any one of these fields without
+    the others let a tampered or corrupted row pass pairing verification while
+    silently changing every downstream statistic."""
+    try:
+        prior, model, delta = float(row["prior"]), float(row["model"]), float(row["delta_pp"])
+        sites, repairs = int(row["sites"]), int(row["repairs"])
+        regressions = int(row["regressions"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(f"result row lacks required scalar fields: {exc}") from exc
+    if abs(delta - 100 * (model - prior)) > 1e-4:
+        raise ValueError("row delta_pp inconsistent with prior/model accuracies")
+    if not (0 <= repairs <= sites and 0 <= regressions <= sites):
+        raise ValueError("row repairs/regressions outside scored-site bounds")
+    if abs((model - prior) * sites - (repairs - regressions)) > 0.51:
+        raise ValueError("row correct-count identity violated: fields disagree")
+    return True
+
+
 def cluster_ci(per_complex, components, n_boot=2000, seed=20261111):
     by_cluster = defaultdict(list)
     for cid, value in sorted(per_complex.items()):

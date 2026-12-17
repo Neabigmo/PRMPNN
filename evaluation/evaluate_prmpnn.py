@@ -96,7 +96,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
     # Phase-level timing: the cloud review showed validation can cost more than
     # training without anyone being able to say why. Waiting, structure reads,
     # context encoding, inference and writing are accumulated separately.
-    timing = {"read_s": 0.0, "encode_s": 0.0, "inference_s": 0.0}
+    timing = {"read_s": 0.0, "encode_s": 0.0, "inference_s": 0.0, "scoring_s": 0.0}
     for i, cid in enumerate(assigned, 1):
         tick = time.monotonic()
         if split == "external":
@@ -141,6 +141,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
                 model, priors, structure, task, contexts=contexts, fields=fields, diagnostics=details
             )
             timing["inference_s"] += time.monotonic() - tick
+            score_tick = time.monotonic()
             diagnostics.append(dict(details, complex_id=cid, scope=scope, task=task_name, policy=policy, seed=seed))
             reference_key = (cid, scope, task_name, policy, seed)
             baseline = static.references.get(reference_key) if static is not None else None
@@ -161,6 +162,10 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
                             row, condition=f"{scope}|{task_name}|{policy}/{name}",
                             complex_id=cid, seed=seed, region=region,
                         ))
+            # scoring_s covers the reference prior rollout plus metrics and row
+            # assembly: everything after the model's own design inference that
+            # still belongs to this task's evaluation cost.
+            timing["scoring_s"] += time.monotonic() - score_tick
             cov["rows"][task_key] = len(records) - rows_before
         coverage[cid] = cov
         if i % 10 == 0 or i == len(assigned):

@@ -30,7 +30,7 @@ def test_default_config_builds_asymmetric_143k():
     root = Path(__file__).resolve().parents[1]
     cfg = json.loads((root / "configs/default.json").read_text(encoding="utf-8"))
     opts = ModelOptions.from_config(cfg)
-    lib = ConformerLibrary(**torch.load(root / "weights/prmpnn/conformers.pt", weights_only=True))
+    lib = ConformerLibrary(**torch.load(root / "archive/historical/weights/prmpnn/conformers.pt", weights_only=True))
     m = PRMPNN(lib, opts)
     p0 = sum(p.numel() for p in m.adapters[0].parameters() if p.requires_grad)
     p1 = sum(p.numel() for p in m.adapters[1].parameters() if p.requires_grad)

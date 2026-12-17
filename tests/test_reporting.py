@@ -1,4 +1,4 @@
-import json
+﻿import json
 from pathlib import Path
 
 import pytest
@@ -206,10 +206,17 @@ def test_shard_merge_requires_complete_coverage(tmp_path):
 
 def test_verify_provenance_rejects_foreign_or_legacy_inputs():
     from evaluation.final_report import verify_provenance
-    verify_provenance({"checkpoint_sha256": "abc"}, "x", "abc")
+    verify_provenance({"checkpoint_sha256": "abc", "split": "test"}, "x", "abc")
     for payload in ({}, {"checkpoint_sha256": "other"}, {"checkpoint": "weights/prmpnn/prmpnn.pt"}):
         with pytest.raises(ValueError, match="regenerate"):
             verify_provenance(payload, "x", "abc")
+    # correct checkpoint but wrong measurement population is still rejected:
+    # validation-split evidence must not serve test-split claims
+    with pytest.raises(ValueError, match="split"):
+        verify_provenance({"checkpoint_sha256": "abc", "split": "val"}, "x", "abc")
+    # a missing split declaration is hollow provenance, not a pass
+    with pytest.raises(ValueError, match="split"):
+        verify_provenance({"checkpoint_sha256": "abc"}, "x", "abc")
 
 
 def test_shard_merge_rejects_missing_or_mixed_provenance(tmp_path):
@@ -258,3 +265,48 @@ def test_shard_merge_rejects_missing_or_mixed_provenance(tmp_path):
     consistent = two_shard(sha, sha)
     out = merge(consistent, ROOT, "val", str(ckpt))
     assert out["checkpoint_sha256"] == sha and len(out["records"]) == len(ids)
+
+
+def test_merge_rejects_undeclared_task_records(tmp_path):
+    """Re-review drill: a record belonging to no declared evaluated task must not
+    merge even when every declared task is consistent - nothing accounts for its
+    provenance."""
+    import json as js
+    ids = js.loads((ROOT/"data/splits/splits.json").read_text())["val"]
+    spec = first_spec()
+    ckpt, sha, tkey, coverage, global_row, write_shard = shard_fixture(tmp_path, ids, spec)
+    rows = [global_row(cid) for cid in ids]
+    extra = dict(global_row(ids[0]), condition="interface_region|bogus_unprotocolled_task|joint_random/protein",
+                 region="global")
+    shard = write_shard("s.json", ids, rows + [extra])
+    from training.selector import merge
+    with pytest.raises(ValueError, match="undeclared task"):
+        merge([shard], ROOT, "val", ckpt)
+
+
+def test_merge_rejects_internally_inconsistent_rows(tmp_path):
+    """Re-review drill: flipping delta_pp while keeping every other scalar identical
+    must fail - the row's derived fields are bound by integer identities."""
+    import json as js
+    ids = js.loads((ROOT/"data/splits/splits.json").read_text())["val"]
+    spec = first_spec()
+    ckpt, sha, tkey, coverage, global_row, write_shard = shard_fixture(tmp_path, ids, spec)
+    rows = [global_row(cid) for cid in ids]
+    rows[0] = dict(rows[0], delta_pp=-100.0)  # tampered: inconsistent with prior/model
+    shard = write_shard("s.json", ids, rows)
+    from training.selector import merge
+    with pytest.raises(ValueError, match="inconsistent|identity"):
+        merge([shard], ROOT, "val", ckpt)
+
+
+def test_validate_row_internals_identities():
+    from evaluation.metrics import validate_row_internals
+    validate_row_internals({"prior": 0.5, "model": 0.75, "delta_pp": 25.0,
+                            "sites": 4, "repairs": 1, "regressions": 0})
+    for bad in (
+        dict(prior=0.5, model=0.75, delta_pp=-100.0, sites=4, repairs=1, regressions=0),
+        dict(prior=0.5, model=0.75, delta_pp=25.0, sites=4, repairs=3, regressions=0),
+        dict(prior=0.5, model=0.75, delta_pp=25.0, sites=4, repairs=5, regressions=0),
+    ):
+        with pytest.raises(ValueError):
+            validate_row_internals(bad)

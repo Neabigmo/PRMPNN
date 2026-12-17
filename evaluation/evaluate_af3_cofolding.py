@@ -197,6 +197,8 @@ def evaluate_af3_directory(panel_path: Path, outputs_root: Path, out_json: Path,
                 }
 
     out_payload = {
+        "split": "test",
+        "split": "test",
         "protocol": "AlphaFold 3 single-sequence template-free co-folding across 20 independent Test clusters",
         "n_complexes_evaluated": len(records),
         "summary": summary,

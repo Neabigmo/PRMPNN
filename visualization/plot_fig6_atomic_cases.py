@@ -172,7 +172,7 @@ def draw_case_row(fig, gs_row, case: dict, global_png: Path, zoom_png: Path,
 
 
 def build_fig6():
-    cs = {c["complex_id"]: c for c in json.loads((ROOT / "results/experiments/case_studies.json").read_text(encoding="utf-8"))["records"]}
+    cs = {c["complex_id"]: c for c in json.loads((ROOT / "archive/historical/results/experiments/case_studies.json").read_text(encoding="utf-8"))["records"]}
     proj = json.loads((RENDERS / "projection_coords.json").read_text(encoding="utf-8"))
 
     z7 = proj["7act_zoom"]

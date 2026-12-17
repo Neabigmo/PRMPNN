@@ -72,7 +72,7 @@ def test_actual_asymmetric_terms_are_finite():
     path = ROOT/"data/complexes/train/2RSK-ASSEMBLY1.pt"
     if not path.exists():
         pytest.skip("Local fixture required")
-    model = load_model(ROOT/"weights/prmpnn/prmpnn.pt","cpu")
+    model = load_model(ROOT/"archive/historical/weights/prmpnn/prmpnn.pt","cpu")
     s = read_complex(path)
     fields = model.fields(s)
     beliefs = (torch.full((s.protein.n,20),.05), torch.full((s.rna.n,4),.25))

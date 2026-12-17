@@ -51,7 +51,7 @@ def collect():
         for seq in sorted(set(seqs)):
             if seq in train or any(near(seq,t) for t in train):
                 matches.setdefault(cid,[]).append(dict(length=len(seq),alphabet=len(set(seq)),exact=seq in train))
-    records = json.loads(Path("results/benchmark/TEST_SUMMARY.json").read_text())["records"]
+    records = json.loads(Path("archive/historical/results/benchmark/TEST_SUMMARY.json").read_text())["records"]
     secondary = {}
     for label, exclude in (("protein_alignment",set(hits)),
                            ("informative_chain_or_protein_match",set(informative_match)|set(hits)),

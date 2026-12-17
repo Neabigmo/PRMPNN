@@ -30,10 +30,10 @@ def read(path):
 
 
 def inventory(root, external=None):
-    yield "主基准", root / "results/benchmark/TEST_SUMMARY.json"
-    yield "四组基线", root / "results/baselines/external.json"
+    yield "主基准", root / "archive/historical/results/benchmark/TEST_SUMMARY.json"
+    yield "四组基线", root / "archive/historical/results/baselines/external.json"
     for key, label in EXPERIMENTS.items():
-        yield label, root / "results/experiments" / (key + ".json")
+        yield label, root / "archive/historical/results/experiments" / (key + ".json")
     if external:
         yield "时间外队列", external
 
@@ -180,8 +180,8 @@ def describe(data, population):
 
 
 def audit(root, external=None):
-    seal = read(root / "weights/prmpnn/validation_seal.json").get("sha256")
-    train = read(root / "weights/prmpnn/training_summary.json")
+    seal = read(root / "archive/historical/weights/prmpnn/validation_seal.json").get("sha256")
+    train = read(root / "archive/historical/weights/prmpnn/training_summary.json")
     population = set(read(root / "data/splits/splits.json")["test"])
     data = {}
     table = []

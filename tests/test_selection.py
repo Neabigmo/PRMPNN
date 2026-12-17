@@ -1,17 +1,17 @@
-from training.selector import passes_validation
+from training.selector import passes_validation, TASK_SIDES
 
 
 def rows():
+    """Synthetic validation rows covering exactly the twelve protocol conditions,
+    derived from the task specifications rather than invented names."""
+    from evaluation.evaluate_prmpnn import task_specs
     result = {}
-    for side in ("protein", "rna"):
-        for scope, policy in [
-            ("global", "joint_random"), ("global", "only"),
-            ("interface_region", "joint_random"), ("interface_region", "alternating"),
-            ("interface_region", "rna_first"), ("interface_region", "only"),
-        ]:
-            result[f"{scope}|joint|{policy}/{side}"] = {
+    for scope, task_name, policy, _seed in task_specs():
+        for side in TASK_SIDES[task_name]:
+            result[f"{scope}|{task_name}|{policy}/{side}"] = {
                 "delta_pp": 2.0, "ci95_pp": [0.1, 4.0], "repairs": 20, "regressions": 5,
             }
+    assert len(result) == 12
     return result
 
 
@@ -34,3 +34,20 @@ def test_validation_gate_is_not_a_significance_test():
     for r in data.values():
         r["ci95_pp"] = [-5.0, 9.0]  # every interval crosses zero
     assert passes_validation(data, {"delta_pp": 1.0, "ci95_pp": [-5.0, 9.0]})
+
+
+def test_incomplete_protocol_never_passes():
+    """The re-review drill: deleting global-scope conditions must not leave a
+    passable gate. Completeness is enforced against the derived twelve-condition
+    protocol, not the subsets the gate happens to examine."""
+    import pytest
+    data = rows()
+    for victim in ("global|protein_only|protein_first/protein", "global|joint|joint_random/protein"):
+        del data[victim]
+    with pytest.raises(ValueError, match="incomplete validation protocol"):
+        passes_validation(data, {"delta_pp": 1.0, "ci95_pp": [0.1, 3.0]})
+    # dropping even one interface condition also fails
+    data = rows()
+    del data["interface_region|joint|rna_first/rna"]
+    with pytest.raises(ValueError, match="incomplete validation protocol"):
+        passes_validation(data, {"delta_pp": 1.0, "ci95_pp": [0.1, 3.0]})

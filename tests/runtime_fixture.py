@@ -17,7 +17,7 @@ def runtime(device="cpu", options=ModelOptions()):
     if not complex_path.exists():
         pytest.skip("structure caches are gitignored and only materialized on the training host")
     sample = read_complex(complex_path).to(device)
-    lib = ConformerLibrary(**torch.load(ROOT/"weights/prmpnn/conformers.pt", weights_only=True))
+    lib = ConformerLibrary(**torch.load(ROOT/"archive/historical/weights/prmpnn/conformers.pt", weights_only=True))
     model = PRMPNN(lib, options).to(device)
     priors = PriorsBundle.load(device)
     task = task_for(sample,"global","joint","alternating",32)

@@ -25,23 +25,32 @@ def verify_shared_rows(main, control, variant, policy):
         ref = expected[key]
         if any(k not in r or k not in ref for k in fp_fields):
             raise ValueError("Control rows lack scoring fingerprints; regenerate evaluation")
-        if any(r[k]!=ref[k] for k in ("prior","model","sites","repairs","regressions")+fp_fields):
+        if any(r[k]!=ref[k] for k in ("prior","model","delta_pp","sites","repairs","regressions")+fp_fields):
             raise ValueError(f"Unmatched {variant} control at {key}")
+        from evaluation.metrics import validate_row_internals
+        validate_row_internals(r)
         seen.add(key)
     if not expected or seen != set(expected):
         raise ValueError(f"Incomplete {variant} controls")
 
 
-def verify_provenance(payload, name, sha256):
+def verify_provenance(payload, name, sha256, expect_split="test"):
     """Every input to the formal report must originate from the sealed checkpoint.
 
     Files generated before provenance tracking was introduced simply lack the
     field and are rejected here, which forces regeneration under the current
-    checkpoint instead of silently mixing model versions into one report."""
+    checkpoint instead of silently mixing model versions into one report. The
+    declared measurement population is checked as well: a validation-split
+    measurement must not serve as test-split evidence no matter which
+    checkpoint produced it."""
     if payload.get("checkpoint_sha256") != sha256:
         raise ValueError(
             f"{name} does not carry checkpoint_sha256 matching the sealed checkpoint; "
             "regenerate it from the sealed model before reporting"
+        )
+    if payload.get("split") != expect_split:
+        raise ValueError(
+            f"{name} declares split {payload.get('split')!r}; the report requires {expect_split}"
         )
 
 
@@ -113,11 +122,16 @@ def main(root: Path):
     verify_shared_rows(main_rows, abl_payload, "full_prmpnn", "joint_random")
     from evaluation.evaluate_baselines import verify_comparators
     from evaluation.metrics import summary
-    verify_comparators(load(res / "benchmark/TEST_SUMMARY.json"),external.get("paired_records",{}))
+    actual_mode = verify_comparators(load(res / "benchmark/TEST_SUMMARY.json"),external.get("paired_records",{}))
     ext = {model:summary(records,groups) for model,records in external["paired_records"].items()}
     pairing_mode = external.get("pairing_verification")
     if pairing_mode is None:
         raise ValueError("Baseline comparison lacks a pairing-verification declaration; regenerate it")
+    if pairing_mode != actual_mode:
+        raise ValueError(
+            f"Declared pairing evidence ({pairing_mode}) disagrees with the independently "
+            f"verified level ({actual_mode}); the file's self-description cannot be trusted"
+        )
     # Display tables are re-derived from the verified records themselves rather
     # than trusting payload summaries that could in principle disagree with them.
     abl = summary(abl_payload["records"], groups)
@@ -144,13 +158,13 @@ def main(root: Path):
         "",
     ]
     if pairing_mode == "scalar_legacy":
-        lines.append(
+        lines.extend([
             "> **Pairing evidence level: scalar-only.** These comparisons were imported "
             "from archived scalar summaries. Population keys and scalar protocol consistency "
             "are verified, but per-position pairing with the benchmark cannot be proven for "
             "them; treat exact small-margin differences with caution.",
             "",
-        )
+        ])
 
     for mname, stats in ext.items():
         lines.extend([
@@ -316,6 +330,13 @@ def main(root: Path):
         lines.append("")
         lines.append("_Paired stem base-pair transition records are absent from this input; regenerate the biophysical analysis to populate them._")
 
+    cert = bio.get("attribution_certification") or {}
+    if not cert:
+        raise ValueError(
+            "Biophysical input lacks attribution-certification accounting; regenerate it "
+            "against the sealed benchmark so the attributed population is explicit"
+        )
+    excl = cert.get("exclusions", {})
     lines.extend([
         "",
         "### 6.3 Decision-time channel interventions on repaired sites",
@@ -323,8 +344,14 @@ def main(root: Path):
         "At each repaired interface site the exact greedy trajectory is replayed and one "
         "channel group is masked at the causal decision moment (only earlier positions "
         "visible). Positive signed margin drops mean the group helped the native identity "
-        "win; negative values mean it argued against the repair. Replay fidelity is "
-        "verified bit-exactly against the benchmark trajectory per complex.",
+        "win; negative values mean it argued against the repair. A complex contributes "
+        "only when its replayed sequence is bit-identical to the sealed benchmark's "
+        "certified model fingerprint for the same task; complexes diverging internally "
+        "or against the benchmark are excluded and counted here, not silently dropped.",
+        "",
+        f"**Certified complexes**: `{cert.get('certified_complexes')}`; "
+        f"excluded for internal divergence: `{excl.get('internal_divergence', 0)}`, "
+        f"for benchmark divergence: `{excl.get('benchmark_divergence', 0)}`.",
         "",
         "| Side | Channel group | Sites | Mean signed drop | Median signed drop | Fraction positive |",
         "|---|---|---:|---:|---:|---:|",
@@ -399,7 +426,7 @@ def main(root: Path):
     cohort_path = res / "benchmark/EXTERNAL_SUMMARY.json"
     if cohort_path.exists():
         cohort = load(cohort_path)
-        verify_provenance(cohort, "EXTERNAL_SUMMARY", sha)
+        verify_provenance(cohort, "EXTERNAL_SUMMARY", sha, expect_split="external")
         lines.extend([
             "",
             "## 10. Prospective Temporal-Holdout Cohort",
@@ -440,5 +467,7 @@ def main(root: Path):
 
 
 if __name__ == "__main__":
-    import sys
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path.cwd())
+    import argparse
+    parser = argparse.ArgumentParser(description="Render the final report from sealed, provenance-verified inputs.")
+    parser.add_argument("root", type=Path, nargs="?", default=Path.cwd())
+    main(parser.parse_args().root)

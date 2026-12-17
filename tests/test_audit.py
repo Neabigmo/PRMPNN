@@ -1,4 +1,4 @@
-from dataclasses import replace
+﻿from dataclasses import replace
 from pathlib import Path
 import json
 
@@ -70,7 +70,7 @@ def test_blind_has_live_heads_without_partner():
 
 
 def test_release_template_disagreement(tmp_path):
-    folder = ROOT / "weights/prmpnn"
+    folder = ROOT / "archive/historical/weights/prmpnn"
     model = load_model(folder/"prmpnn.pt","cpu")
     assert model.parameter_count() == 143432
     data = torch.load(folder/"conformers.pt", weights_only=True, map_location="cpu")

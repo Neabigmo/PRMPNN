@@ -292,7 +292,9 @@ def main():
                 raise ValueError(f"Evaluation population of {label} differs from the reference benchmark")
         control["data_efficiency_curve"] = dict(sorted(curve.items(), key=lambda item: item[1]["fraction"]))
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(control, indent=2), encoding="utf-8")
+        partial = args.output.with_suffix(".partial")
+        partial.write_text(json.dumps(control, indent=2), encoding="utf-8")
+        partial.replace(args.output)
         return
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

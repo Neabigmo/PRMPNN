@@ -96,8 +96,18 @@ def merge(paths, root, split="val", checkpoint=None):
             if key in keys or key[0] not in assigned:
                 raise ValueError("duplicate or misplaced record")
             task_key = row["condition"].rsplit("/", 1)[0] + f"|{row['seed']}"
-            if task_key in set(cov_all[row["complex_id"]].get("skipped", [])):
+            cov_row = cov_all[row["complex_id"]]
+            if task_key in set(cov_row.get("skipped", [])):
                 raise ValueError(f"Record reported for a skipped task: {key}")
+            # Reverse direction: every record must belong to a task the coverage
+            # ledger declared as evaluated. Undeclared extra records — for tasks
+            # neither evaluated nor skipped — cannot be merged, because nothing
+            # accounts for their provenance.
+            declared_rows = cov_row.get("rows") or {}
+            if task_key not in declared_rows:
+                raise ValueError(f"Record reported for an undeclared task: {key}")
+            from evaluation.metrics import validate_row_internals
+            validate_row_internals(row)
             keys.add(key)
             rows.append(row)
     if indices != set(range(n)):
@@ -109,8 +119,32 @@ def merge(paths, root, split="val", checkpoint=None):
         "records": rows,
         "summary": summary(rows, manifests.components()), "source_count": len(expected),
         "diagnostics": [row for obj in files for row in obj.get("diagnostics", [])],
-        "skipped": sum(obj["skip"] for obj in files),
+        # Two different quantities, honestly named: whole complexes skipped
+        # entirely versus individual protocol tasks skipped per complex.
+        "complexes_skipped": sum(obj["skip"] for obj in files),
+        "task_skips": sum(
+            len(cov.get("skipped", []))
+            for obj in files for cov in obj.get("coverage", {}).values()
+        ),
+        # Phase timing and coverage propagate so the merged benchmark explains
+        # where evaluation time went instead of dropping the shards' accounting.
+        "timing": _merge_timing(files),
     }
+
+
+def _merge_timing(files):
+    """Aggregate per-shard phase timings; shards without timing are reported as
+    missing rather than silently zeroed."""
+    total = {"read_s": 0.0, "encode_s": 0.0, "inference_s": 0.0, "total_s": 0.0}
+    missing = 0
+    for obj in files:
+        timing = obj.get("timing")
+        if not timing:
+            missing += 1
+            continue
+        for key in total:
+            total[key] += float(timing.get(key, 0.0))
+    return {**{k: round(v, 2) for k, v in total.items()}, "shards_without_timing": missing}
 
 
 def validation_score(stats):
@@ -158,9 +192,19 @@ def passes_validation(rows, rna_mean):
         r for condition, r in rows.items()
         if condition.startswith("interface_region|") and condition.endswith("/protein")
     ]
-    # The interface-region protocol designs protein in exactly four conditions:
-    # protein_only|protein_first plus the three joint policies. An incomplete
-    # evaluation must not pass merely because it happens to contain one of them.
+    # Completeness is enforced against the full twelve-condition protocol derived
+    # from the task specifications themselves, not against convenient subsets:
+    # dropping global-scope conditions must not leave a passable gate.
+    from evaluation.evaluate_prmpnn import task_specs
+    expected = set()
+    for scope, task_name, policy, _seed in task_specs():
+        for side in TASK_SIDES[task_name]:
+            expected.add(f"{scope}|{task_name}|{policy}/{side}")
+    if len(expected) != 12:
+        raise ValueError(f"protocol derivation changed: expected 12 conditions, got {len(expected)}")
+    missing = expected - set(rows)
+    if missing:
+        raise ValueError(f"incomplete validation protocol: missing {sorted(missing)}")
     if len(rna) != 6 or len(protein) != 4:
         raise ValueError("missing RNA or protein validation conditions")
     severe_loss = any(r["delta_pp"] < -3.0 and r["ci95_pp"][1] < 0.0 for r in rows.values())
