@@ -1,6 +1,7 @@
 """Evaluate a validation candidate or the sealed final PRMPNN checkpoint."""
 import argparse
 from dataclasses import asdict, replace
+import hashlib
 import json
 import random
 import time
@@ -86,6 +87,8 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
     records = []
     diagnostics = []
     skipped = 0
+    coverage = {}
+    expected_tasks = list(task_specs())
     for i, cid in enumerate(assigned, 1):
         if split == "external":
             structure = external[cid][0]
@@ -107,14 +110,17 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
         else:
             contexts = cache.get(structure, cached=(split == "val"))
             fields = model.fields(structure)
-        for scope, task_name, policy, seed in task_specs():
+        cov = {"evaluated": 0, "skipped": []}
+        for scope, task_name, policy, seed in expected_tasks:
             task = task_for(
                 structure, scope, task_name, policy,
                 benchmark_seed(seed, cid, task_name, scope, policy),
             )
             if task is None:
+                cov["skipped"].append(f"{scope}|{task_name}|{policy}|{seed}")
                 skipped += 1
                 continue
+            cov["evaluated"] += 1
             details = {}
             pred = design_complex(
                 model, priors, structure, task, contexts=contexts, fields=fields, diagnostics=details
@@ -139,6 +145,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
                             row, condition=f"{scope}|{task_name}|{policy}/{name}",
                             complex_id=cid, seed=seed, region=region,
                         ))
+        coverage[cid] = cov
         if i % 10 == 0 or i == len(assigned):
             print(json.dumps({
                 "split": split, "shard": shard_id, "done": i, "total": len(assigned),
@@ -146,7 +153,9 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
             }), flush=True)
     result = {
         "split": split, "checkpoint": str(checkpoint), "input_mode": "backbone_only",
+        "checkpoint_sha256": hashlib.sha256(Path(checkpoint).read_bytes()).hexdigest(),
         "source": list(source), "cids": assigned, "skip": skipped,
+        "coverage": coverage,
         "records": records, "summary": summary(records, comp), "diagnostics": diagnostics,
         "base_readout_labels_available": any(r["region"] == "base_readout_4A" for r in records),
     }

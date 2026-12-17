@@ -1,18 +1,40 @@
 from collections import defaultdict
+import hashlib
 import math
 
 import numpy as np
+import torch
+
+
+def _fingerprint(positions, values=None):
+    """Content hash of scored positions, optionally combined with the tokens at them.
+
+    Two rows can share identical scalar summaries (site count, recovery) while
+    scoring disjoint residue sets; only a position-aware fingerprint proves that
+    the same residues were scored with the same reference predictions."""
+    h = hashlib.sha256()
+    h.update(",".join(str(int(p)) for p in positions).encode())
+    if values is not None:
+        h.update(b"|")
+        h.update(",".join(str(int(v)) for v in values).encode())
+    return h.hexdigest()[:16]
 
 
 def paired_metrics(target, baseline, prediction, mask):
     before, after = (baseline == target)[mask], (prediction == target)[mask]
     if not before.numel():
         return None
+    positions = torch.nonzero(mask.reshape(-1)).flatten().cpu()
+    flat_baseline = baseline.reshape(-1).cpu()
+    flat_prediction = prediction.reshape(-1).cpu()
     return {
         "prior": float(before.float().mean()), "model": float(after.float().mean()),
         "delta_pp": 100 * float(after.float().mean() - before.float().mean()),
         "repairs": int((~before & after).sum()), "regressions": int((before & ~after).sum()),
         "sites": before.numel(),
+        "mask_fp": _fingerprint(positions.tolist()),
+        "prior_fp": _fingerprint(positions.tolist(), flat_baseline[positions].tolist()),
+        "model_fp": _fingerprint(positions.tolist(), flat_prediction[positions].tolist()),
     }
 
 
@@ -44,8 +66,8 @@ def unique_predictions(rows):
             kept[key] = row
             continue
         previous = kept.setdefault(key[:3], row)
-        for name in ("prior", "model", "delta_pp", "repairs", "regressions", "sites"):
-            if previous[name] != row[name]:
+        for name in ("prior", "model", "delta_pp", "repairs", "regressions", "sites", "mask_fp", "prior_fp", "model_fp"):
+            if previous.get(name) != row.get(name):
                 raise ValueError(f"Deterministic repeats disagree: {key} {name}")
     return list(kept.values())
 

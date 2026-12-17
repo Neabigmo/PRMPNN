@@ -64,7 +64,7 @@ def kabsch_align(P: np.ndarray, Q: np.ndarray) -> np.ndarray:
     return Pc @ R + q_mu
 
 
-def evaluate_af3_directory(panel_path: Path, outputs_root: Path, out_json: Path) -> dict:
+def evaluate_af3_directory(panel_path: Path, outputs_root: Path, out_json: Path, checkpoint: Path | None = None) -> dict:
     panel = json.loads(panel_path.read_text(encoding="utf-8"))
     by_name = {}
     for summary_file in outputs_root.rglob("*_summary_confidences.json"):
@@ -204,6 +204,10 @@ def evaluate_af3_directory(panel_path: Path, outputs_root: Path, out_json: Path)
         "records": records,
         "aligned_prmpnn_traces": aligned_traces,
     }
+    if checkpoint is not None:
+        import hashlib
+        out_payload["checkpoint"] = str(checkpoint)
+        out_payload["checkpoint_sha256"] = hashlib.sha256(Path(checkpoint).read_bytes()).hexdigest()
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(out_payload, indent=2), encoding="utf-8")
     return out_payload
@@ -214,7 +218,9 @@ if __name__ == "__main__":
     p.add_argument("--panel", type=Path, required=True)
     p.add_argument("--outputs-root", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--checkpoint", type=Path, default=None,
+                   help="Checkpoint whose designed sequences were folded; recorded as provenance")
     a = p.parse_args()
-    res = evaluate_af3_directory(a.panel, a.outputs_root, a.output)
+    res = evaluate_af3_directory(a.panel, a.outputs_root, a.output, a.checkpoint)
     print(json.dumps({"evaluated": res["n_complexes_evaluated"], "summary": res["summary"],
                       "paired": res["paired_comparisons"]}, indent=2))

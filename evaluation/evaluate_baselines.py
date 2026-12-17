@@ -125,7 +125,9 @@ def verify_comparators(benchmark, records):
         if not required or required != actual.keys():
             raise ValueError(f"Unmatched population for {method}")
         for k,r in actual.items():
-            if r["sites"]!=reference[k]["sites"] or abs(r["prior"]-reference[k]["prior"])>1e-6:
+            if "mask_fp" not in r or "mask_fp" not in reference[k]:
+                raise ValueError("Comparator rows lack scoring fingerprints; regenerate evaluation")
+            if (r["mask_fp"],r["prior_fp"]) != (reference[k]["mask_fp"],reference[k]["prior_fp"]):
                 raise ValueError(f"Unmatched baseline for {method} {k}")
 
 
@@ -154,7 +156,10 @@ def main():
     verify_comparators(benchmark,records)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     partial=args.output.with_suffix(".partial")
-    partial.write_text(json.dumps({"split":benchmark["split"],"input_mode":"backbone_only","models":result,"paired_records":records},indent=2))
+    provenance = {"benchmark_checkpoint_sha256": benchmark.get("checkpoint_sha256")}
+    if provenance["benchmark_checkpoint_sha256"] is None:
+        raise ValueError("Reference benchmark lacks checkpoint provenance; regenerate it first")
+    partial.write_text(json.dumps({"split":benchmark["split"],"input_mode":"backbone_only","models":result,"paired_records":records,**provenance},indent=2))
     partial.replace(args.output)
 
 

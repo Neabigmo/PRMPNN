@@ -4,7 +4,10 @@ from pathlib import Path
 
 
 def verify_shared_rows(main, control, variant, policy):
-    """A full-model control must be the paired benchmark prediction for its exact task."""
+    """A full-model control must be the paired benchmark prediction for its exact task.
+
+    Comparison is by content fingerprint: identical scalar counts can arise from
+    disjoint scored positions, so masks and predictions are compared by hash."""
     expected = {}
     for name, values in main.items():
         if name.startswith(f"interface_region|joint|{policy}/"):
@@ -16,12 +19,30 @@ def verify_shared_rows(main, control, variant, policy):
         if not r["condition"].startswith(variant+"/") or r["region"]!="interface_5A":
             continue
         key = (r["complex_id"],r["condition"].split("/")[-1],r["seed"])
-        if key in seen or key not in expected or any(r[k]!=expected[key][k] for k in
-                ("prior","model","sites","repairs","regressions")):
+        fp_fields = ("mask_fp","prior_fp","model_fp")
+        if key in seen or key not in expected:
+            raise ValueError(f"Unmatched {variant} control at {key}")
+        ref = expected[key]
+        if any(k not in r or k not in ref for k in fp_fields):
+            raise ValueError("Control rows lack scoring fingerprints; regenerate evaluation")
+        if any(r[k]!=ref[k] for k in ("prior","model","sites","repairs","regressions")+fp_fields):
             raise ValueError(f"Unmatched {variant} control at {key}")
         seen.add(key)
     if not expected or seen != set(expected):
         raise ValueError(f"Incomplete {variant} controls")
+
+
+def verify_provenance(payload, name, sha256):
+    """Every input to the formal report must originate from the sealed checkpoint.
+
+    Files generated before provenance tracking was introduced simply lack the
+    field and are rejected here, which forces regeneration under the current
+    checkpoint instead of silently mixing model versions into one report."""
+    if payload.get("checkpoint_sha256") != sha256:
+        raise ValueError(
+            f"{name} does not carry checkpoint_sha256 matching the sealed checkpoint; "
+            "regenerate it from the sealed model before reporting"
+        )
 
 
 def render_summary_table(raw_ts: dict) -> list[str]:
@@ -61,32 +82,47 @@ def main(root: Path):
         groups = {r["complex_id"]: r["component_id"] for r in csv.DictReader(stream) if r["split"]=="test"}
     if test_sum["split"]!="test" or seal["sha256"]!=tsum["checkpoint_sha256"]:
         raise ValueError("Wrong split or checkpoint metadata")
-    test_sum, main_rows = main_statistics(unique_predictions(test_sum["records"]),groups)
-    verify_shared_rows(main_rows, load(res / "experiments/alternating_hybrid.json"), "prmpnn", "alternating")
-    verify_shared_rows(main_rows, load(res / "experiments/ablation_study.json"), "full_prmpnn", "joint_random")
-    from evaluation.evaluate_baselines import verify_comparators
-    from evaluation.metrics import summary
-    external = load(res / "baselines/external.json")
-    verify_comparators(load(res / "benchmark/TEST_SUMMARY.json"),external.get("paired_records",{}))
-    ext = {model:summary(records,groups) for model,records in external["paired_records"].items()}
-    abl = load(res / "experiments/ablation_study.json")["summary"]
-    hyb = load(res / "experiments/alternating_hybrid.json")["summary"]
+    sha = seal["sha256"]
+    verify_provenance(test_sum, "TEST_SUMMARY", sha)
+    hyb_payload = load(res / "experiments/alternating_hybrid.json")
+    abl_payload = load(res / "experiments/ablation_study.json")
     itd = load(res / "experiments/iteration_dynamics.json")
     bio = load(res / "experiments/biophysics_localization.json")
     rob = load(res / "experiments/robustness_pareto_decoys.json")
     deff = load(res / "experiments/data_efficiency.json")
     af3 = load(res / "experiments/af3_cofolding.json")
     cases = load(res / "experiments/case_studies.json")
+    external = load(res / "baselines/external.json")
+    for name, payload in (
+        ("alternating_hybrid", hyb_payload), ("ablation_study", abl_payload),
+        ("iteration_dynamics", itd), ("biophysics_localization", bio),
+        ("robustness_pareto_decoys", rob), ("data_efficiency", deff),
+        ("af3_cofolding", af3), ("case_studies", cases),
+    ):
+        verify_provenance(payload, name, sha)
+    if external.get("benchmark_checkpoint_sha256") != sha:
+        raise ValueError("External baselines were not aligned against the sealed checkpoint")
+    test_sum, main_rows = main_statistics(unique_predictions(test_sum["records"]),groups)
+    verify_shared_rows(main_rows, hyb_payload, "prmpnn", "alternating")
+    verify_shared_rows(main_rows, abl_payload, "full_prmpnn", "joint_random")
+    from evaluation.evaluate_baselines import verify_comparators
+    from evaluation.metrics import summary
+    verify_comparators(load(res / "benchmark/TEST_SUMMARY.json"),external.get("paired_records",{}))
+    ext = {model:summary(records,groups) for model,records in external["paired_records"].items()}
+    abl = abl_payload["summary"]
+    hyb = hyb_payload["summary"]
 
+    opts = tsum.get("options", {})
+    n_components = len(set(groups.values()))
     lines = [
         "# PRMPNN Final Evaluation & Mechanistic Report",
         "",
-        f"- **Architecture**: PRMPNN asymmetric adapters (`rounds=2`, `site_steps=2`, `damping=0.65`)",
+        f"- **Architecture**: PRMPNN asymmetric adapters (`rounds={opts.get('rounds')}`, `site_steps={opts.get('site_steps')}`, `damping={opts.get('damping')}`)",
         f"- **Trainable Parameters**: `{tsum['trainable_parameters']['total']:,}` (`{tsum['trainable_parameters']['protein']:,}` protein + `{tsum['trainable_parameters']['rna']:,}` RNA)",
         f"- **Input Policy**: Strict identity-neutral backbone coordinates (`N, CA, C, O, virtual CB*` & `12` RNA sugar–phosphate heavy atoms)",
         f"- **Checkpoint SHA-256**: `{seal['sha256']}` (selected on Val-205. Earlier models used the same Test-205)",
         "",
-        "## 1. Historical Test-205 benchmark (73 manifest components)",
+        f"## 1. Historical Test-205 benchmark ({n_components} manifest components)",
         "",
         "Complexes are weighted equally after averaging over orders. Counts pool actual predictions. "
         "Only interface joint-random uses three orders. Intervals are pointwise cluster bootstrap intervals.",
@@ -148,6 +184,28 @@ def main(root: Path):
 
     lines.extend([
         "",
+        "## 4b. Alternating-Schedule Hybrid Comparison",
+        "",
+        "Full-model alternating rows are verified row-by-row against the paired benchmark predictions above.",
+        "",
+        "| Variant | Protein Gain (pp) | RNA Gain (pp) | Prot Rep/Reg | RNA Rep/Reg |",
+        "|---|---:|---:|---:|---:|",
+    ])
+    hyb_keys = sorted({k.rsplit("/", 1)[0] for k in hyb.keys()})
+    for vk in hyb_keys:
+        prow = hyb.get(f"{vk}/protein", {}).get("interface_5A")
+        rrow = hyb.get(f"{vk}/rna", {}).get("interface_5A")
+        if prow is None:
+            continue
+        rna_delta = f"{rrow['delta_pp']:+.3f}" if rrow else "—"
+        rna_rr = f"{rrow['repairs']}/{rrow['regressions']}" if rrow else "—"
+        lines.append(
+            f"| `{vk}` | {prow['delta_pp']:+.3f} | {rna_delta} | "
+            f"{prow['repairs']}/{prow['regressions']} | {rna_rr} |"
+        )
+
+    lines.extend([
+        "",
         "## 5. Reciprocal Belief Dynamics & Cross-Order Decoding Consistency",
         "",
         "| Stage | Protein NLL ↓ | RNA NLL ↓ | Protein Acc (%) | RNA Acc (%) | Protein Acidic D/E (%) |",
@@ -192,6 +250,39 @@ def main(root: Path):
         )
     for m, sp in bio["rna_stem_pairing_integrity"].items():
         lines.append(f"- **Stem pairing (`{m}`, `n={sp['n_pairs']}` pairs)**: Canonical WC+Wobble `{sp['canonical_total_pct']:.2f}%` (WC `{sp['wc_pct']:.2f}%`, Wobble `{sp['wobble_pct']:.2f}%`).")
+
+    # Aggregate per-complex paired transitions at identical proxy pairs. Compatible-pair
+    # totals alone cannot establish retention; only these four-way counts can.
+    transitions = {}
+    complexes_with_pairs = 0
+    for record in bio.get("records", []):
+        pt = record.get("pair_transitions") or {}
+        if not pt:
+            continue
+        complexes_with_pairs += 1
+        for title, counts in pt.items():
+            acc = transitions.setdefault(title, {"retained": 0, "lost": 0, "gained": 0, "neither": 0})
+            for k in acc:
+                acc[k] += counts.get(k, 0)
+    if transitions:
+        lines.extend([
+            "",
+            "### 6.2b Paired stem base-pair transitions at identical proxy pairs",
+            "",
+            f"Aggregated over `{complexes_with_pairs}` complexes with designed stem pairs. "
+            "`retained` = canonical before and after, `lost` = canonical only before, "
+            "`gained` = canonical only after, `neither` = non-canonical in both.",
+            "",
+            "| Definition | Retained | Lost | Gained | Neither |",
+            "|---|---:|---:|---:|---:|",
+        ])
+        for title in ("wc", "wc_or_wobble"):
+            if title in transitions:
+                t = transitions[title]
+                lines.append(f"| `{title}` | {t['retained']} | {t['lost']} | {t['gained']} | {t['neither']} |")
+    else:
+        lines.append("")
+        lines.append("_Paired stem base-pair transition records are absent from this input; regenerate the biophysical analysis to populate them._")
 
     lines.extend([
         "",

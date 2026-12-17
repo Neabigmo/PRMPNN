@@ -46,9 +46,16 @@ def contexts(priors, structure):
     return move_static(move_static(encoded,"cpu",compact=True),structure.protein.coords.device,restore=True)
 
 
+def checkpoint_sha256(path):
+    import hashlib
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def write(args, records, **metadata):
     args.output.parent.mkdir(parents=True,exist_ok=True)
     tmp=args.output.with_suffix(".partial")
-    tmp.write_text(json.dumps({"split":args.split,"checkpoint":str(args.checkpoint),"input_mode":"backbone_only",
+    tmp.write_text(json.dumps({"split":args.split,"checkpoint":str(args.checkpoint),
+                               "checkpoint_sha256":checkpoint_sha256(args.checkpoint),
+                               "input_mode":"backbone_only",
                                "records":records,**metadata},indent=2))
     tmp.replace(args.output)

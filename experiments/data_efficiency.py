@@ -1,5 +1,6 @@
 """Matched nested subsets and control conditional on the same design masks and ranks."""
 import argparse
+import hashlib
 from collections import defaultdict
 from dataclasses import replace
 import json
@@ -178,7 +179,11 @@ def train_subset_official_recipe(frac: float, sub_ids: list[str], cfg: dict, roo
 
 
 def check_matched_predictions(studies):
-    """Compare masks and priors by complex, side and draw before pooling."""
+    """Compare scored positions and priors by content fingerprint, not scalar summaries.
+
+    Identical site counts and recovery rates can arise from disjoint residue sets;
+    only position-aware fingerprints prove the same residues were scored against
+    the same reference predictions."""
     first = None
     for predictions in studies:
         observed = {}
@@ -187,7 +192,9 @@ def check_matched_predictions(studies):
             if (key in observed or r["region"]!="interface_5A" or r["seed"] not in EVAL_SEEDS
                     or r["condition"] not in ("joint_random/protein","joint_random/rna")):
                 raise ValueError("Invalid data-efficiency prediction")
-            observed[key] = r["sites"],r["prior"]
+            if "mask_fp" not in r or "prior_fp" not in r:
+                raise ValueError("Records lack scoring fingerprints; regenerate evaluation")
+            observed[key] = r["mask_fp"],r["prior_fp"]
         if not observed or len(observed) != 3*len({key[:2] for key in observed}):
             raise ValueError("Missing random orders")
         if first is None:
@@ -213,6 +220,27 @@ def main():
         manifests = SplitManifests(args.root, args.checkpoint)
         expected = nested_cluster_subsets(manifests, (.1,.25,.5,1.))
         test_ids = set(manifests.rows("test"))
+        bench_path = args.root / "results/benchmark/TEST_SUMMARY.json"
+        if not bench_path.exists():
+            raise ValueError("Merged scaling evidence requires the completed Test benchmark as reference population")
+        bench = json.loads(bench_path.read_text(encoding="utf-8"))
+        if bench.get("checkpoint_sha256") != hashlib.sha256(args.checkpoint.read_bytes()).hexdigest():
+            raise ValueError("Reference benchmark does not originate from the same checkpoint")
+        def normalized(condition):
+            # Benchmark rows use full "scope|task|policy/side"; curve rows use the
+            # compact "policy/side". Compare populations in normalized form.
+            tail = condition.rsplit("|", 1)[-1] if "|" in condition else condition
+            return tail
+
+        reference_keys = {
+            (r["complex_id"], normalized(r["condition"]), r["seed"])
+            for r in bench["records"]
+            if r["region"] == "interface_5A" and r["seed"] in EVAL_SEEDS
+            and normalized(r["condition"]) in ("joint_random/protein", "joint_random/rna")
+            and (r["condition"].startswith("interface_region|") or "|" not in r["condition"])
+        }
+        if not reference_keys:
+            raise ValueError("Reference benchmark has no joint-random interface population")
         curve = {}
         control = None
         for path in args.merge_parts:
@@ -241,10 +269,27 @@ def main():
                     raise ValueError("Unmatched control training or evaluation membership")
                 part["partner_blind_calibration_control"] = summary(meta["records"], manifests.components())
                 control = part
+        expected_sha = hashlib.sha256(args.checkpoint.read_bytes()).hexdigest()
+        for path in args.merge_parts:
+            part = json.loads(path.read_text(encoding="utf-8"))
+            if part.get("checkpoint_sha256") != expected_sha:
+                raise ValueError("Merge input does not originate from the same checkpoint")
         if set(curve) != {"train_10pct", "train_25pct", "train_50pct", "train_100pct"} or control is None:
             raise ValueError("Missing matched fraction or control")
+        control["checkpoint_sha256"] = expected_sha
         check_matched_predictions([control["blind_control_meta"]["records"]] +
                                   [p["records"] for p in curve.values()])
+        # Cross-arm consistency alone cannot detect samples missing from every arm;
+        # each arm's population must match the reference benchmark exactly.
+        for label, point in list(curve.items()) + [("control", {"records": control["blind_control_meta"]["records"]})]:
+            keys = {
+                (r["complex_id"], normalized(r["condition"]), r["seed"])
+                for r in point["records"]
+                if r["region"] == "interface_5A" and r["seed"] in EVAL_SEEDS
+                and normalized(r["condition"]) in ("joint_random/protein", "joint_random/rna")
+            }
+            if keys != reference_keys:
+                raise ValueError(f"Evaluation population of {label} differs from the reference benchmark")
         control["data_efficiency_curve"] = dict(sorted(curve.items(), key=lambda item: item[1]["fraction"]))
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(control, indent=2), encoding="utf-8")
@@ -264,6 +309,7 @@ def main():
         payload = {
             "split": "test",
             "checkpoint": str(args.checkpoint), "recipe": cfg,
+            "checkpoint_sha256": hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
             "input_mode": "backbone_only",
             "config_reference": "configs/default.json",
             "partner_blind_calibration_control": control["summary"],
@@ -292,6 +338,7 @@ def main():
     payload = {
         "split": "test",
         "checkpoint": str(args.checkpoint), "recipe": cfg,
+        "checkpoint_sha256": hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
         "input_mode": "backbone_only",
         "config_reference": "configs/default.json",
         "partner_blind_calibration_control": blind_sum,

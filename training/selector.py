@@ -16,26 +16,57 @@ def merge(paths, root, split="val", checkpoint=None):
     indices = set()
     rows = []
     keys = set()
+    shas = set()
     for obj in files:
         idx, count = obj["source"]
         if not 0 <= idx < n or count != n or idx in indices or obj["checkpoint"] != str(checkpoint) or obj["split"] != split:
             raise ValueError("inconsistent source, split or checkpoint across shards")
+        sha = obj.get("checkpoint_sha256")
+        if sha is None:
+            raise ValueError("Shard lacks checkpoint provenance; regenerate evaluation")
+        shas.add(sha)
         if obj["cids"] != expected[idx::n]:
             raise ValueError("invalid shard assignment")
         assigned = set(obj["cids"])
         if not obj["records"] and assigned:
             raise ValueError("Assigned sources have no records")
+        # Per-complex coverage accounting: every assigned complex must account for
+        # every protocol task as either evaluated or explicitly skipped. A non-empty
+        # shard can still silently lose individual complexes without this check.
+        from evaluation.evaluate_prmpnn import task_specs
+        expected_keys = {f"{scope}|{task}|{policy}|{seed}" for scope, task, policy, seed in task_specs()}
+        cov_all = obj.get("coverage")
+        if not isinstance(cov_all, dict):
+            raise ValueError("Shard lacks per-complex coverage accounting")
+        for cid in obj["cids"]:
+            cov = cov_all.get(cid)
+            if cov is None:
+                raise ValueError(f"Complex {cid} has no coverage record in shard {idx}")
+            skips = set(cov.get("skipped", []))
+            if not skips <= expected_keys:
+                raise ValueError(f"Unknown skipped tasks for {cid}")
+            if cov.get("evaluated", 0) + len(skips) != len(expected_keys):
+                raise ValueError(
+                    f"Incomplete task accounting for {cid}: "
+                    f"{cov.get('evaluated', 0)} evaluated + {len(skips)} skipped != {len(expected_keys)}"
+                )
         indices.add(idx)
         for row in obj["records"]:
             key = tuple(row[field] for field in ("complex_id", "condition", "region", "seed"))
             if key in keys or key[0] not in assigned:
                 raise ValueError("duplicate or misplaced record")
+            task_key = row["condition"].rsplit("/", 1)[0] + f"|{row['seed']}"
+            if task_key in set(cov_all[row["complex_id"]].get("skipped", [])):
+                raise ValueError(f"Record reported for a skipped task: {key}")
             keys.add(key)
             rows.append(row)
     if indices != set(range(n)):
         raise ValueError("missing evaluation shards")
+    if len(shas) != 1:
+        raise ValueError("Shards originate from different checkpoints")
     return {
-        "split": split, "checkpoint": str(checkpoint), "records": rows,
+        "split": split, "checkpoint": str(checkpoint), "checkpoint_sha256": shas.pop(),
+        "records": rows,
         "summary": summary(rows, manifests.components()), "source_count": len(expected),
         "diagnostics": [row for obj in files for row in obj.get("diagnostics", [])],
         "skipped": sum(obj["skip"] for obj in files),
@@ -73,7 +104,15 @@ def branch_scores(stats):
 
 
 def passes_validation(rows, rna_mean):
-    """Release guard verifying positive validation gains and absence of severe regressions."""
+    """Release sanity gate for formal checkpoints.
+
+    This is a model-selection sanity check, not a significance test. It requires:
+    (1) no condition with a severe, significant regression (delta < -3 pp with the
+    whole 95% interval below zero); (2) positive mean protein interface gain across
+    the interface-region protein conditions; (3) positive macro-averaged RNA
+    interface gain point estimate. Multiple-comparison-corrected significance is a
+    post-hoc property of the evaluation benchmark and never enters model selection.
+    """
     rna = [r for condition, r in rows.items() if condition.endswith("/rna")]
     protein = [
         r for condition, r in rows.items()
@@ -83,7 +122,7 @@ def passes_validation(rows, rna_mean):
         raise ValueError("missing RNA or protein validation conditions")
     severe_loss = any(r["delta_pp"] < -3.0 and r["ci95_pp"][1] < 0.0 for r in rows.values())
     mean_protein = sum(r["delta_pp"] for r in protein) / len(protein)
-    return (not severe_loss) and (rna_mean["ci95_pp"][1] > 0.0) and (mean_protein > 0.0)
+    return (not severe_loss) and (mean_protein > 0.0) and (rna_mean["delta_pp"] > 0.0)
 
 
 def main():

@@ -125,7 +125,7 @@ def main():
         raise ValueError("Formal output requires full train and validation with even epochs")
     opts = ModelOptions.from_config(cfg, rounds=rounds, site_steps=site_steps)
     src_conf = args.output.parent / "conformers.pt"
-    if (args.output.parent / "prmpnn.pt").exists():
+    if args.output.parent.exists() and any(args.output.parent.iterdir()):
         raise FileExistsError("Use an empty staging directory to keep released weights and templates together")
     fit_library(args.root, src_conf, ids)
     conformers = load_library(src_conf, device)
@@ -216,9 +216,9 @@ def main():
                 if row["region"] == "interface_5A" and row["condition"].endswith("/rna"):
                     by_cid[row["complex_id"]][row["condition"]].append(row["delta_pp"])
             averages = {cid: mean(mean(v) for v in groups.values()) for cid, groups in by_cid.items()}
-            _, ci, _ = cluster_ci(averages, SplitManifests(args.root).components())
+            rna_point, ci, _ = cluster_ci(averages, SplitManifests(args.root).components())
             rows = {k: v["interface_5A"] for k, v in win_data["summary"].items()}
-            if set(win_data["cids"]) != set(SplitManifests(args.root).rows("val")) or not passes_validation(rows, {"ci95_pp": ci}):
+            if set(win_data["cids"]) != set(SplitManifests(args.root).rows("val")) or not passes_validation(rows, {"ci95_pp": ci, "delta_pp": rna_point}):
                 raise ValueError("Selected model did not pass full validation")
         shutil.copyfile(win_path, args.output)
         if args.output.name == "prmpnn.pt" and len(win_data["cids"]) == 205:
