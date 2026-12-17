@@ -1,0 +1,1194 @@
+{
+  "10ZD": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "10ZE": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "11NV": {
+    "released": "2026-12-09",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "12CD": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "12CD"
+  },
+  "12CE": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "12CD"
+  },
+  "12CF": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "12CD"
+  },
+  "12CG": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "12CD"
+  },
+  "12CH": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "12CD"
+  },
+  "12DM": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "13FK": {
+    "released": "2026-10-28",
+    "exclusions": [],
+    "component": "13FK"
+  },
+  "21HP": {
+    "released": "2026-12-16",
+    "exclusions": [],
+    "component": "21HP"
+  },
+  "21JC": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA"
+    ],
+    "component": "21JC"
+  },
+  "21SJ": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "21SJ"
+  },
+  "22CV": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "22CV"
+  },
+  "22HM": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "21SJ"
+  },
+  "22YN": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "22YP": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "23AR": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "23EA": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "23EP": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "12CD"
+  },
+  "23EZ": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "23FS": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "23FS"
+  },
+  "23KD": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "23LR": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "24NM": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "24NN": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "24NP": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "24NS": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "24NU": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "24NV": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "24NW": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "28BD": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "21SJ"
+  },
+  "28BE": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "21SJ"
+  },
+  "29FB": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "29FB"
+  },
+  "29GX": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "30EQ": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA"
+    ],
+    "component": "30EQ"
+  },
+  "30ER": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA"
+    ],
+    "component": "30EQ"
+  },
+  "31KS": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31KT": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31KU": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31KV": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31KW": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31KX": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31KY": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31TU": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31TV": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31TW": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31TX": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31VK": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "31VL": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "32FH": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "32PB": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "32PC": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "32PD": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "32PE": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "32QC": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "32QC"
+  },
+  "32VG": {
+    "released": "2026-12-09",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "32YK": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "29FB"
+  },
+  "32ZQ": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "12CD"
+  },
+  "32ZR": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "12CD"
+  },
+  "32ZS": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "12CD"
+  },
+  "33XT": {
+    "released": "2026-12-09",
+    "exclusions": [],
+    "component": "33XT"
+  },
+  "33YQ": {
+    "released": "2026-12-09",
+    "exclusions": [],
+    "component": "33XT"
+  },
+  "35CE": {
+    "released": "2026-12-09",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "36AB": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "36AB"
+  },
+  "36AU": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "36AB"
+  },
+  "36BQ": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "36AB"
+  },
+  "36PT": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "36PT"
+  },
+  "36PU": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "36PT"
+  },
+  "37KM": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "37PO": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "37PO"
+  },
+  "37PP": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "37PO"
+  },
+  "37PQ": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "37PO"
+  },
+  "37SF": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "37PO"
+  },
+  "43YH": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "RNA"
+    ],
+    "component": "43YH"
+  },
+  "44CN": {
+    "released": "2026-12-02",
+    "exclusions": [],
+    "component": "44CN"
+  },
+  "45PZ": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "45PZ"
+  },
+  "47TQ": {
+    "released": "2026-12-09",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "47WO": {
+    "released": "2026-12-09",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "47WW": {
+    "released": "2026-12-09",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9EBD": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9ONE": {
+    "released": "2026-12-16",
+    "exclusions": [],
+    "component": "9ONE"
+  },
+  "9ONF": {
+    "released": "2026-12-16",
+    "exclusions": [],
+    "component": "9ONE"
+  },
+  "9OOV": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "9OOV"
+  },
+  "9OOW": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "9OOV"
+  },
+  "9OTT": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "22CV"
+  },
+  "9OWR": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "9OWR"
+  },
+  "9OY5": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "9OWR"
+  },
+  "9OY6": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "9OWR"
+  },
+  "9OY7": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "9OWR"
+  },
+  "9QES": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9RA6": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9RA8": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9RA9": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9RCF": {
+    "released": "2026-12-09",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9SE1": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9SJ3": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9SJ4": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9SVJ": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9SWZ": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "9SWZ"
+  },
+  "9SX0": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "9SWZ"
+  },
+  "9SX5": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9SXK": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9SY6": {
+    "released": "2026-10-21",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9SYG": {
+    "released": "2026-10-21",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9T0I": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9T0J": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9T2U": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "9T2U"
+  },
+  "9T3B": {
+    "released": "2026-10-21",
+    "exclusions": [],
+    "component": "9T3B"
+  },
+  "9T3H": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "9T2U"
+  },
+  "9T3I": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9T5G": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9T7X": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9T8U": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9T8X": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TA1": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TAP": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TCO": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TCQ": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TCR": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TRS": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TRT": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TRV": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TS7": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9TZV": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9U0F": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "9U0F"
+  },
+  "9V8B": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "32QC"
+  },
+  "9V8J": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "32QC"
+  },
+  "9V8K": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "32QC"
+  },
+  "9V8O": {
+    "released": "2026-12-02",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "32QC"
+  },
+  "9V8V": {
+    "released": "2026-12-09",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "32QC"
+  },
+  "9WA3": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA"
+    ],
+    "component": "9WA3"
+  },
+  "9WA4": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA"
+    ],
+    "component": "9WA3"
+  },
+  "9XFP": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "9XFP"
+  },
+  "9XHK": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9XJ6": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9XJA": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9XJH": {
+    "released": "2026-11-11",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9XP4": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9XP5": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9XRG": {
+    "released": "2026-11-25",
+    "exclusions": [],
+    "component": "9XRG"
+  },
+  "9XRX": {
+    "released": "2026-10-28",
+    "exclusions": [],
+    "component": "9XRX"
+  },
+  "9XSB": {
+    "released": "2026-10-28",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "9XSB"
+  },
+  "9XXF": {
+    "released": "2026-12-02",
+    "exclusions": [],
+    "component": "44CN"
+  },
+  "9XXG": {
+    "released": "2026-12-02",
+    "exclusions": [],
+    "component": "44CN"
+  },
+  "9XXH": {
+    "released": "2026-12-02",
+    "exclusions": [],
+    "component": "44CN"
+  },
+  "9XXI": {
+    "released": "2026-12-02",
+    "exclusions": [],
+    "component": "44CN"
+  },
+  "9YLQ": {
+    "released": "2026-10-21",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9YPH": {
+    "released": "2026-10-21",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9YPK": {
+    "released": "2026-10-21",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9YPN": {
+    "released": "2026-10-21",
+    "exclusions": [
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9YWB": {
+    "released": "2026-11-04",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9Z4K": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9Z4L": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9Z4M": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9Z4N": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9Z6J": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA"
+    ],
+    "component": "9Z6J"
+  },
+  "9Z6K": {
+    "released": "2026-11-18",
+    "exclusions": [
+      "RNA"
+    ],
+    "component": "9Z6J"
+  },
+  "9ZJ9": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "9ZJ9"
+  },
+  "9ZJA": {
+    "released": "2026-12-16",
+    "exclusions": [
+      "RNA",
+      "protein"
+    ],
+    "component": "9ZJ9"
+  },
+  "9ZR0": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9ZR1": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9ZR3": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  },
+  "9ZR4": {
+    "released": "2026-11-25",
+    "exclusions": [
+      "RNA",
+      "missing_self_hit",
+      "protein"
+    ],
+    "component": "10ZD"
+  }
+}

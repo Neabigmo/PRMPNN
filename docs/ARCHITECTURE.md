@@ -1,6 +1,6 @@
 # PRMPNN Architecture
 
-PRMPNN couples frozen **ProteinMPNN** and **RNA-MPNN** through two asymmetric physical interaction adapters (**143,432** trainable parameters total: `127,526` protein + `15,906` RNA). Capacity is allocated in proportion to each polymer's physical complexity: the 20-letter rotameric protein adapter carries cross-chain $SE(3)$ pose attention and across-candidate competition, while the 4-letter rigid-base RNA adapter retains a compact, strongly regularized physical core—an allocation validated by controlled capacity-scaling experiments on `Val-205`. Model inputs consist exclusively of bare backbone coordinates—protein $\{\mathrm{N}, \mathrm{C}_\alpha, \mathrm{C}, \mathrm{O}\}$ plus analytically reconstructed $\mathrm{C}_\beta^*$, and the `12` ribose–phosphate heavy atoms of RNA—with zero side-chain or nucleobase coordinates exposed.
+PRMPNN couples frozen **ProteinMPNN** and **RNA-MPNN** through two asymmetric physical interaction adapters (**143,432** trainable parameters total: `127,526` protein + `15,906` RNA). Capacity is allocated in proportion to each polymer's physical complexity: the 20-letter rotameric protein adapter carries cross-chain $SE(3)$ pose attention and across-candidate competition, while the 4-letter rigid-base RNA adapter retains a compact, strongly regularized physical core. Model inputs consist exclusively of bare backbone coordinates—protein $\{\mathrm{N}, \mathrm{C}_\alpha, \mathrm{C}, \mathrm{O}\}$ plus analytically reconstructed $\mathrm{C}_\beta^*$, and the `12` ribose–phosphate heavy atoms of RNA—with zero side-chain or nucleobase coordinates exposed.
 
 ---
 
@@ -46,7 +46,7 @@ Both tensors are scaled by candidate-shared training RMS constants ($\boldsymbol
 | `CrossPoseAttention` | 4-headed cross-chain $SE(3)$ pose attention: queries $\mathrm{LN}(\mathbf{h}_i^{(0)})\in\mathbb{R}^{128}\to 64$; keys/values from $[\mathrm{LN}(\mathbf{h}_k^{\mathrm{partner}});\, \mathbf{q}_k^{\mathrm{partner}}(4);\, \mathrm{pose}(23)]\in\mathbb{R}^{155}$ over the $K=12$ nearest partner backbone groups, with learned pose-bias on attention logits | `49,796` |
 | `Shared Trunk` | Widened candidate MLP ($\mathbb{R}^{147}\to 96\to 64$, SiLU) fusing physical features with the 64-dim pose context | `20,416` |
 | `CandidateCompetition` | Across-candidate 4-headed self-attention + FFN at the same site | `21,056` |
-| `Prior Node Proj` | Frozen node projection ($\mathrm{LN}(\mathbf{h}_i^{(0)})\in\mathbb{R}^{128}\to\mathbb{R}^{32}$) | `4,128` |
+| `Prior Node Proj` | Trainable projection of a frozen node ($\mathrm{LN}(\mathbf{h}_i^{(0)})\in\mathbb{R}^{128}\to\mathbb{R}^{32}$) | `4,128` |
 | `Site Shift Head` | Zero-initialized linear head ($\mathbb{R}^{224}\to\mathbb{R}^{128}$) | `28,800` |
 | `Logit Proj` | Candidate contrast projection | `2,048` |
 | `Candidate Head` | Zero-initialized contrast head (no bias) | `32` |
@@ -60,7 +60,7 @@ The 23-dimensional relative-pose features combine frame-direction cosines and th
 |---|---|---:|
 | `ConformerPool` | Temperature-scaled conformer attention ($\mathbb{R}^{24}\to 24\to 1 + \tau$) | `626` |
 | `Shared Trunk` | Candidate MLP ($\mathbb{R}^{83}\to 24\to 32$, SiLU) | `2,816` |
-| `Prior Node Proj` | Frozen node projection ($\mathbb{R}^{128}\to\mathbb{R}^{16}$) | `2,064` |
+| `Prior Node Proj` | Trainable projection of a frozen node ($\mathbb{R}^{128}\to\mathbb{R}^{16}$) | `2,064` |
 | `Site Shift Head` | Zero-initialized linear head ($\mathbb{R}^{80}\to\mathbb{R}^{128}$) | `10,368` |
 | `Candidate Head` | Zero-initialized contrast head (no bias) | `32` |
 | **RNA Total** | | **`15,906`** |
@@ -71,19 +71,19 @@ Given pooled candidate features $\overline{\mathbf{z}}_{i,c}$ and prior summary 
   $$\overline{\mathbf{u}}_i = \begin{cases} \big[\sum_c q_{i,c}\mathbf{u}_{i,c}\;;\; \bar{\mathbf{u}}_i\;;\; \mathbf{c}_i^{\mathrm{pose}}\;;\; W_{\mathrm{node}}\mathrm{LN}(\mathbf{h}_i^{(0)})\big] \in \mathbb{R}^{224} & \text{(protein)}\\[4pt] \big[\sum_c q_{i,c}\mathbf{u}_{i,c}\;;\; \bar{\mathbf{u}}_i\;;\; W_{\mathrm{node}}\mathrm{LN}(\mathbf{h}_i^{(0)})\big] \in \mathbb{R}^{80} & \text{(RNA)} \end{cases}, \qquad \Delta\mathbf{h}_i = m_i^{(h)} c_i \tanh\!\left(\frac{W_h\overline{\mathbf{u}}_i}{c_i}\right), \quad c_i = r_h\frac{\lVert\mathbf{h}_i^{(0)}\rVert_2}{\sqrt{128}}$$
   ($r_h = 0.34$ protein, $0.16$ RNA), added to $\mathbf{h}_i^{(0)}$ before the frozen 3-layer GNN decoder.
 - **Zero-Mean Candidate Fit ($\Delta\boldsymbol{\ell}_{i,c} \in \mathbb{R}$)**:
-  $$r_{i,c} = \mathbf{w}_\ell^\top(\mathbf{u}_{i,c} - \bar{\mathbf{u}}_i), \qquad \Delta\boldsymbol{\ell}_{i,c} = m_i^{(\ell)} b_\ell \tanh\!\left(\frac{r_{i,c} - \bar{r}_i}{b_\ell}\right)$$
+  Let $r$ be the output of the scalar head. Protein projects centered candidate states to 32 dimensions, applies SiLU and centers again. RNA uses the centered trunk states directly. With $z_{i,c}=b_\ell\tanh(r_{i,c}/b_\ell)$, the correction is $m_i^{(\ell)}(z_{i,c}-\bar z_i)$. Centered elements can exceed the pre-centering scale.
   ($b_\ell = 2.40$ protein, $1.45$ RNA), attenuated where the frozen prior is already confident ($p_0 = 0.80$ protein, $0.66$ RNA) and scaled by $e_j^{\mathrm{stem}}$ on RNA stems.
 
-Both adapters are zero-initialized at their output heads, so the untrained model reproduces the frozen priors exactly. The two sides communicate only through physical conformer-cloud probabilities—which is what permitted zero-cost weight surgery when assembling the asymmetric champion from separately trained modules.
+Both output heads start at zero. Protein also reads frozen partner states through pose attention. RNA uses a compact representation with nine padding channels in the geometry vector.
 
 ---
 
 ## 4. Two-Level Reciprocal Belief Exchange & Causal Training (`prmpnn/inference.py`, `training/trainer.py`)
 
 1. **Stage I — Pre-Commitment Soft Cloud Exchange (`rounds = 2`)**:
-   - At $r=0$, protein updates against the bare RNA $\mathrm{PO}_4^-$ backbone to yield $\mathbf{q}_P^{(0)}$ (clearing repulsive `Asp/Glu` groove predictions), and RNA updates against $\mathbf{q}_P^{(0)}$ to yield $\mathbf{q}_R^{(0)}$.
+   - Initialization updates protein using both prior beliefs, then RNA using the new protein belief. Fixed positions are pinned to one-hot identities.
    - Over $R = 2$ synchronous rounds, both chains exchange soft probability clouds with annealed temperature $\tau_r = 1 + 0.2(R-r)/R$ and damping $\alpha = 0.65$:
      $$\mathbf{q}_{\mathrm{side}}^{(r)} = (1 - \alpha)\,\mathbf{q}_{\mathrm{side}}^{(r-1)} + \alpha\,\mathrm{softmax}\!\left(\frac{\boldsymbol{\ell}_{\mathrm{prior}}(\Delta\mathbf{h}^{(r)}) + \Delta\boldsymbol{\ell}^{(r)}}{\tau_r}\right)$$
 2. **Stage II — Step-by-Step Causal Design with Local Polish (`site_steps = 2`)**:
    - Decoding proceeds along any causal order: earlier sites are pinned to committed one-hot letters, future sites retain $\mathbf{q}^{(2)}$, and each active site runs $K = 2$ damped fixed-point updates before sampling.
-3. **Training**: Unrolls the exact $R = 2$ global rounds and rank-causal prefix queries under native-margin, prior-preservation KL, non-interface silence KL, and round-monotonicity losses.
+3. **Training** detaches beliefs between global rounds. A training prefix normally uses the current argmax. In 20% of examples, prefix tokens use native identities with probability 0.8 and prior samples otherwise. Only earlier ranks and fixed positions are visible. Losses cover margin, prior preservation, cascade KL, update magnitude and round-wise changes.

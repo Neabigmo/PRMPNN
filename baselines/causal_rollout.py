@@ -28,7 +28,9 @@ def _na_mpnn_freerunning_greedy(
     B, L = S_true.shape
     assert B == 1 and L == p_len + r_len
 
-    V, E, E_idx = model.features(feature)
+    design_all = torch.cat([p_design.bool().to(device), r_design.bool().to(device)])
+    S_true = S_true.masked_fill(design_all[None], 0)
+    V, E, E_idx = model.features(dict(feature, S=S_true.clone()))
     h_V = model.W_v(V)
     h_E = model.W_e(E)
     mask_attend_enc = gather_nodes(full_mask.unsqueeze(-1), E_idx).squeeze(-1)
@@ -36,7 +38,6 @@ def _na_mpnn_freerunning_greedy(
     for layer in model.encoder_layers:
         h_V, h_E = layer(h_V, h_E, E_idx, full_mask, mask_attend_enc)
 
-    design_all = torch.cat([p_design.bool().to(device), r_design.bool().to(device)])
     ranks_all = torch.cat([p_rank.long().to(device), r_rank.long().to(device)])
 
     # Fixed context residues decode first (order_value=0, stable order), followed by
@@ -144,7 +145,8 @@ def _ligandmpnn_freerunning_greedy(
     des = p_design.bool().to(device)
     rk = p_rank.long().to(device)
 
-    h_V, h_E, E_idx = model.encode(features)
+    S_true = S_true.masked_fill(des[None], 0)
+    h_V, h_E, E_idx = model.encode(dict(features, S=S_true.clone()))
 
     order_val = torch.where(
         des,

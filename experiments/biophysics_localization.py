@@ -250,10 +250,19 @@ def main():
                     rna_pocket_flow[pk]["native_ACGU"][y] += 1
                     rna_pocket_flow[pk]["model_ACGU"][int(m_if[1][j])] += 1
 
+        # Paired transitions, at the exact same proxy pair under each predictor.
+        transitions = {}
         # Stem base-pair integrity
         left = torch.where(is_paired & t_if.design[1] & t_if.design[1][rf.pair] & (r_pos < rf.pair))[0]
         if len(left) > 0:
             right = rf.pair[left]
+            for title, valid in (("wc", wc_exact), ("wc_or_wobble", wc_exact | wobble_exact)):
+                before = valid[b_if[1][left], b_if[1][right]].bool()
+                after = valid[m_if[1][left], m_if[1][right]].bool()
+                transitions[title] = dict(retained=int((before & after).sum()),
+                                          lost=int((before & ~after).sum()),
+                                          gained=int((~before & after).sum()),
+                                          neither=int((~before & ~after).sum()))
             for mname, seq in (("Native", st.targets[1]), ("Frozen Prior", b_if[1]),
                                ("Same-Data NA-MPNN", na_if[1]), ("PRMPNN", m_if[1])):
                 stem_pairs[mname]["total"] += len(left)
@@ -296,7 +305,7 @@ def main():
                 drops = (full_margin - m_margin).clamp_min(0.0).tolist()
                 store[gname].extend(drops)
 
-        records.append({"complex_id": cid})
+        records.append({"complex_id": cid, "pair_transitions": transitions})
 
     shell_summary = {}
     for side, sdict in shells.items():

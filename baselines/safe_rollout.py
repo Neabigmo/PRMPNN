@@ -92,10 +92,12 @@ class ExternalBaselines:
             y=torch.cat((y,y.new_zeros((16-count,3))))
             y_t=torch.cat((y_t,y_t.new_zeros((16-count,))))
         lig={"X":p.coords[:,:4],"mask":p.atom_mask[:,:4].all(-1).float(),
-             "S":pseq,"R_idx":p.residue_idx,"chain_labels":chains[:p.n],"chain_mask":p_mask,
+             "S":torch.zeros_like(pseq),"R_idx":p.residue_idx,"chain_labels":chains[:p.n],"chain_mask":p_mask,
              "Y":y,"Y_t":y_t,"Y_m":(torch.arange(len(y),device=device)<count).float()}
-        return na,self.lig_data.featurize(lig,cutoff_for_score=8.,use_atom_context=True,
+        ligand = self.lig_data.featurize(lig,cutoff_for_score=8.,use_atom_context=True,
                                          number_of_ligand_atoms=16,model_type="ligand_mpnn")
+        ligand["S"] = pseq[None]
+        return na, ligand
 
     @torch.no_grad()
     def predict(self, structure, task, features, name="retrained", hybrid=False):

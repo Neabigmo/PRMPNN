@@ -29,7 +29,7 @@ def task_specs():
         ("interface_region", EXTENDED, (20261190, 20261191, 20261192)),
     ):
         for task, policy in settings:
-            for seed in seeds:
+            for seed in (seeds if policy == "joint_random" else seeds[:1]):
                 yield scope, task, policy, seed
 
 
@@ -40,6 +40,9 @@ def load_model(checkpoint, device):
     valid_fields = set(ModelOptions.__dataclass_fields__.keys())
     raw_opts = {k: v for k, v in data.get("options", {}).items() if k in valid_fields}
     model = PRMPNN(library, ModelOptions(**raw_opts)).to(device)
+    for name, value in vars(library).items():
+        if not torch.equal(value, data["state"][name]):
+            raise ValueError(f"Checkpoint and external conformer library differ: {name}")
     model.load_state_dict(data["state"])
     return model.eval()
 
@@ -49,11 +52,23 @@ def save_model(model, path):
     torch.save({"options": asdict(model.options), "state": model.state_dict()}, path)
 
 
+@torch.no_grad()
 def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=False, static=None):
     if split == "test" and (not allow_test or Path(checkpoint).name != "prmpnn.pt"):
         raise PermissionError("Test-205 requires the sealed final model and explicit unlock")
-    manifests = SplitManifests(root, checkpoint if allow_test else None)
-    cids = manifests.rows(split)
+    manifests = SplitManifests(root, checkpoint if allow_test or split == "external" else None)
+    if split == "external":
+        from data_pipeline.external_inputs import external_inputs
+        if manifests.checkpoint is None or static is not None or count or source != (0, 1):
+            raise ValueError("External evaluation uses a selected checkpoint and the complete separate cohort")
+        cids, comp, external = external_inputs(root)
+        audited = {cid: (s.interface, None) for cid,(s,_) in external.items()}
+        readout = {cid: v[1] for cid,v in external.items()}
+    else:
+        cids = manifests.rows(split)
+        comp = manifests.components()
+        audited = manifests.interface_labels(split)
+        readout = load_labels(manifests, split)
     if count:
         if split == "test":
             raise ValueError("partial Test-205 previews are disabled")
@@ -62,9 +77,6 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
     if not 0 <= shard_id < num_shards:
         raise ValueError("invalid shard index")
     assigned = cids[shard_id::num_shards]
-    comp = manifests.components()
-    audited = manifests.interface_labels(split)
-    readout = load_labels(manifests, split)
     model = load_model(checkpoint, device)
     priors = PriorsBundle.load(device)
     cache = EncodedContexts(root / "cache/encoded", priors, device)
@@ -75,10 +87,14 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
     diagnostics = []
     skipped = 0
     for i, cid in enumerate(assigned, 1):
-        if static is not None and cid in static.structures:
+        if split == "external":
+            structure = external[cid][0]
+        elif static is not None and cid in static.structures:
             structure = static.structures[cid]
         else:
             structure = read_complex(manifests.path(split, cid))
+            if structure.id != cid:
+                raise ValueError("Complex file ID differs from manifest")
             if static is not None and split != "test":
                 static.structures[cid] = structure
         labels, _ = audited[cid]
@@ -89,7 +105,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
         if static is not None and split != "test":
             contexts, fields = static.get(structure, model)
         else:
-            contexts = cache.get(structure, cached=(split != "test"))
+            contexts = cache.get(structure, cached=(split == "val"))
             fields = model.fields(structure)
         for scope, task_name, policy, seed in task_specs():
             task = task_for(
@@ -134,6 +150,12 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
         "records": records, "summary": summary(records, comp), "diagnostics": diagnostics,
         "base_readout_labels_available": any(r["region"] == "base_readout_4A" for r in records),
     }
+    if split == "external":
+        incomplete = {cid for cid,(s,_) in external.items() if not s.rna.atom_mask[:,15].all()}
+        result["missing_c1_assemblies"] = sorted(incomplete)
+        result["complete_anchor_sensitivity"] = summary(
+            [r for r in records if r["complex_id"] not in incomplete], comp)
+        result["components_by_id"] = comp
     out.parent.mkdir(parents=True, exist_ok=True)
     partial = out.with_suffix(".partial")
     partial.write_text(json.dumps(result, indent=2))
@@ -144,7 +166,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--root", type=Path, default=Path.cwd())
-    p.add_argument("--split", choices=("val", "test"), default="val")
+    p.add_argument("--split", choices=("val", "test", "external"), default="val")
     p.add_argument("--checkpoint", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--count", type=int, default=0)

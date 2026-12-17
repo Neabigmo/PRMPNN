@@ -1,0 +1,44 @@
+{
+  "train": true,
+  "val": true,
+  "test": true,
+  "ligandmpnn": {
+    "n": 1846,
+    "unique": 1846,
+    "matches": true,
+    "unknown": 130,
+    "mismatch": 0,
+    "mapping": "payload CA-coordinate chain assignment; all non-protein atoms retained",
+    "unknown_by_complex": {
+      "train": {
+        "1C04-ASSEMBLY1": 3,
+        "1DK1-ASSEMBLY1": 4,
+        "1I6U-ASSEMBLY1": 2,
+        "1MJI-ASSEMBLY1": 4,
+        "1ZHO-ASSEMBLY1": 3,
+        "2HW8-ASSEMBLY1": 3,
+        "5JJK-ASSEMBLY1": 89,
+        "6AAY-ASSEMBLY1": 12
+      },
+      "val": {
+        "1MZP-ASSEMBLY1": 4,
+        "4QIK-ASSEMBLY1": 6
+      }
+    }
+  },
+  "na_mpnn": {
+    "n": 1846,
+    "unique": 1846,
+    "matches": true,
+    "unknown": 0,
+    "mismatch": 0,
+    "mapping": "payload CA-coordinate chain assignment; all RNA residues retained"
+  },
+  "cache": {
+    "train_val_symmetric_difference": 0,
+    "test_ids": 0,
+    "nonempty_files": 1846
+  },
+  "distinct_resolved_paths": 2051,
+  "prior_split_inventory": "RNA config names gRNAde das_split.pt and processed.pt. Neither found under /root/autodl-tmp. Upstream overlap unresolved."
+}

@@ -15,6 +15,7 @@
     "min_sequence_identity": 0.3,
     "coverage": 0.8
   },
-  "rna_policy": "chain-aware; >=80% edit identity for non-low-complexity chains",
+  "rna_policy": "Exact sorted multiset of RNA chains with at least one non-low-complexity chain, per archived split builder",
+  "audit_note": "The former 80% edit-identity statement described a broader criterion than the implemented grouping. Membership is unchanged.",
   "source_membership_count": 2051
 }

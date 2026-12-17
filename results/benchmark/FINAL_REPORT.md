@@ -1,11 +1,13 @@
-# PRMPNN Final Evaluation & Mechanistic Report
+# PRMPNN historical evaluation and mechanistic analyses
+
+> This report preserves the original measurements. Test-205 has been used repeatedly during development. These results cannot establish prospective performance or performance after the template correction. See the [retrospective audit](../audit/README.md) for paired estimates, multiplicity correction and limitations.
 
 - **Architecture**: PRMPNN Unified Conformer-Physics Dueling Adapter (`rounds=2`, `site_steps=2`, `damping=0.65`)
 - **Trainable Parameters**: `143,432` (`127,526` protein + `15,906` RNA)
 - **Input Policy**: Strict identity-neutral backbone coordinates (`N, CA, C, O, virtual CB*` & `12` RNA sugar–phosphate heavy atoms)
-- **Checkpoint SHA-256**: `a1c7f493f5b2c65bc34742101cb1035d97b96b41577f811d46030fcc4999d5df` (selected exclusively on `Val-205` prior to unlocking `Test-205`)
+- **Checkpoint SHA-256**: `a1c7f493f5b2c65bc34742101cb1035d97b96b41577f811d46030fcc4999d5df` (the selection record for this checkpoint lists Val-205)
 
-## 1. Locked `Test-205` Benchmark (`73` Independent Structural Clusters)
+## 1. Retrospective `Test-205` benchmark (73 structural components)
 
 | Condition | Region | Prior (%) | PRMPNN (%) | Gain (pp) | Cluster 95% CI (pp) | Complexes | Repairs | Regressions | McNemar p |
 |---|---|---:|---:|---:|---|---:|---:|---:|---:|
@@ -41,6 +43,8 @@
 | `interface_region|rna_only|rna_first/rna` | `base_readout_4A` | 60.12 | 62.18 | **+2.061** | [+0.603, +3.982] | 195 | 99 | 36 | 0.00287 |
 
 ## 2. External Baselines (`Train-1641` Retrained & Official Upstream Pretrained)
+
+The two retrained systems share complex IDs but have different input policies and chain coverage. Their [mapping records](../audit/mapping_counts.json) document gaps during training and validation. The table does not establish equal input information or identical scored positions.
 
 ### NA-MPNN_retrained
 
@@ -98,7 +102,7 @@
 | `interface_region|joint|rna_first/protein` | +15.732 | [+12.168, +19.761] | 1614 | 411 | 201 |
 | `interface_region|protein_only|protein_first/protein` | +15.732 | [+12.168, +19.761] | 1614 | 411 | 201 |
 
-## 3. Data-Efficiency Scaling Law & Partner-Blind Control
+## 3. Historical data-efficiency and partner-blind comparisons
 
 | Training Regimen | Train Complexes | Protein 5Å Gain (pp) | RNA 5Å Gain (pp) |
 |---|---:|---:|---:|

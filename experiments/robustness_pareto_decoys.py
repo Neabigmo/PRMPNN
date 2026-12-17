@@ -92,6 +92,7 @@ def main():
     }
 
     records = []
+    components = manifests.components()
     for c_i, cid in enumerate(cids):
         st = read_complex(manifests.path(args.split, cid))
         iface, _ = labels[cid]
@@ -105,6 +106,8 @@ def main():
         pm = task.design[0] & st.interface[0]
         rm = task.design[1] & st.interface[1]
 
+        record = dict(complex_id=cid, noise={}, temperature={}, decoys={})
+        records.append(record)
         # 1. Coordinate noise robustness
         gen = torch.Generator(device=device).manual_seed(seed_for(cid, "coord-noise"))
         for sig in sigmas:
@@ -120,11 +123,15 @@ def main():
             for s_idx, s_name, msk in ((0, "protein", pm), (1, "rna", rm)):
                 if msk.any():
                     tgt = st.targets[s_idx][msk]
+                    record["noise"].setdefault(str(sig), {})[s_name] = {
+                        name: float((seq[s_idx][msk] == tgt).float().mean())
+                        for name, seq in (("frozen_prior",b_n),("nampnn_retrained",na_n),("prmpnn",m_n))
+                    }
                     noise_acc[sig]["frozen_prior"][s_name].append(100.0 * float((b_n[s_idx][msk] == tgt).float().mean()))
                     noise_acc[sig]["nampnn_retrained"][s_name].append(100.0 * float((na_n[s_idx][msk] == tgt).float().mean()))
                     noise_acc[sig]["prmpnn"][s_name].append(100.0 * float((m_n[s_idx][msk] == tgt).float().mean()))
 
-        # 2. Temperature-Diversity Pareto (subset of 80 evenly spaced Test complexes for fast 8x5x2=80 rollouts/complex -> ~3 min)
+        # 2. Temperature-Diversity Pareto (even indices in the ordered source list)
         if c_i % 2 == 0:
             for temp in temps:
                 pr_draws = [_sample_prior(priors, st, task, ctx, temp, seed_for(cid, "p", k)) for k in range(n_draws)]
@@ -138,6 +145,8 @@ def main():
                         accs = [100.0 * float((d[s_idx][msk] == tgt).float().mean()) for d in draws]
                         divs = [100.0 * float((a[s_idx][msk] != b[s_idx][msk]).float().mean())
                                 for a, b in combinations(draws, 2)]
+                        record["temperature"].setdefault(str(temp), {}).setdefault(who, {})[s_name] = dict(
+                            accuracy_pct=accs, diversity_pct=divs)
                         pareto_raw[temp][who][s_name]["mean_acc"].append(float(np.mean(accs)))
                         pareto_raw[temp][who][s_name]["top8_acc"].append(float(max(accs)))
                         pareto_raw[temp][who][s_name]["diversity"].append(float(np.mean(divs)))
@@ -147,9 +156,12 @@ def main():
                         benchmark_seed(20261190, cid, "protein_only", "interface_region", "protein_first"))
         t_ro = task_for(st, "interface_region", "rna_only", "rna_first",
                         benchmark_seed(20261190, cid, "rna_only", "interface_region", "rna_first"))
-        p_inds = torch.where(st.interface[0])[0]
-        r_inds = torch.where(st.interface[1])[0]
-        if t_po is not None and t_ro is not None and len(p_inds) >= 4 and len(r_inds) >= 3:
+        if t_po is None or t_ro is None:
+            continue
+        p_inds = torch.where(st.interface[0] & t_po.design[0])[0]
+        r_inds = torch.where(st.interface[1] & t_ro.design[1])[0]
+        if len(p_inds) >= 4 and len(r_inds) >= 3:
+            record["sites"] = [len(p_inds), len(r_inds)]
             p_nat, r_nat = st.targets
 
             def score_pair(p_seq, r_seq):
@@ -178,6 +190,7 @@ def main():
             p_chg[p_inds] = swap_map[p_nat[p_inds]]
             if not torch.equal(p_chg, p_nat):
                 d_pr, d_md = score_pair(p_chg, r_nat)
+                record["decoys"]["charge_swap"] = [nat_pr, d_pr, nat_md, d_md]
                 s_d = decoy_stats["charge_swap"]
                 s_d["prior_margins"].append(nat_pr - d_pr)
                 s_d["prmpnn_margins"].append(nat_md - d_md)
@@ -192,6 +205,7 @@ def main():
             r_shf[r_inds] = r_nat[r_inds[torch.randperm(len(r_inds), device=device, generator=rng_s)]]
             if not (torch.equal(p_shf, p_nat) and torch.equal(r_shf, r_nat)):
                 d_pr, d_md = score_pair(p_shf, r_shf)
+                record["decoys"]["composition_shuffle"] = [nat_pr, d_pr, nat_md, d_md]
                 s_d = decoy_stats["composition_shuffle"]
                 s_d["prior_margins"].append(nat_pr - d_pr)
                 s_d["prmpnn_margins"].append(nat_md - d_md)
@@ -199,21 +213,24 @@ def main():
                 s_d["prmpnn_nat"].append(nat_md); s_d["prmpnn_dec"].append(d_md)
 
             # (c) Cross-complex mismatched partner swap (grafting foreign native RNA interface tokens)
-            other_pool = [seq for ocid, seq in rna_iface_pool if ocid != cid]
+            other_pool = [(ocid, seq) for ocid, seq in rna_iface_pool if components[ocid] != components[cid]]
             if other_pool:
-                donor = other_pool[c_i % len(other_pool)].to(device)
+                donor_id, donor = other_pool[c_i % len(other_pool)]
+                donor = donor.to(device)
                 repeats = (len(r_inds) + len(donor) - 1) // len(donor)
                 r_foreign = r_nat.clone()
                 r_foreign[r_inds] = donor.repeat(repeats)[: len(r_inds)]
                 if not torch.equal(r_foreign, r_nat):
                     d_pr, d_md = score_pair(p_nat, r_foreign)
+                    record["donor"] = donor_id
+                    record["decoys"]["cross_complex_partner_swap"] = [nat_pr, d_pr, nat_md, d_md]
                     s_d = decoy_stats["cross_complex_partner_swap"]
                     s_d["prior_margins"].append(nat_pr - d_pr)
                     s_d["prmpnn_margins"].append(nat_md - d_md)
                     s_d["prior_nat"].append(nat_pr); s_d["prior_dec"].append(d_pr)
                     s_d["prmpnn_nat"].append(nat_md); s_d["prmpnn_dec"].append(d_md)
 
-        records.append({"complex_id": cid})
+
 
     noise_summary = {
         str(sig): {

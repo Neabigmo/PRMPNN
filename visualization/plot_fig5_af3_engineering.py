@@ -76,7 +76,7 @@ def build_fig5():
     h1, l1 = ax_a.get_legend_handles_labels()
     h2, l2 = ax_a2.get_legend_handles_labels()
     ax_a.legend(h1 + h2, l1 + l2, frameon=False, fontsize=7.0, loc="upper left")
-    ax_a.set_title("a   De novo whole-complex AlphaFold 3 co-folding (20 clusters)",
+    ax_a.set_title("a   De novo whole-complex AlphaFold 3 co-folding (20 test components)",
                    loc="left", fontsize=9.4, fontweight="bold", pad=8)
 
     # =========================================================================

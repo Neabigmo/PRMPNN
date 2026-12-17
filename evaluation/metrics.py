@@ -2,7 +2,6 @@ from collections import defaultdict
 import math
 
 import numpy as np
-import torch
 
 
 def paired_metrics(target, baseline, prediction, mask):
@@ -31,9 +30,29 @@ def cluster_ci(per_complex, components, n_boot=2000, seed=20261111):
     return float(sums.sum() / counts.sum()), np.quantile(draws, [.025, .975]).tolist(), len(values)
 
 
+def unique_predictions(rows):
+    seen = {}
+    for row in rows:
+        key = (row["complex_id"], row["condition"], row["region"], row["seed"])
+        if key in seen:
+            raise ValueError(f"Duplicate prediction {key}")
+        seen[key] = row
+    kept = {}
+    for key, row in sorted(seen.items()):
+        policy = row["condition"].split("/")[0].split("|")[-1]
+        if policy not in {"protein_first", "rna_first", "alternating"}:
+            kept[key] = row
+            continue
+        previous = kept.setdefault(key[:3], row)
+        for name in ("prior", "model", "delta_pp", "repairs", "regressions", "sites"):
+            if previous[name] != row[name]:
+                raise ValueError(f"Deterministic repeats disagree: {key} {name}")
+    return list(kept.values())
+
+
 def summary(records, components):
     grouped = defaultdict(list)
-    for r in records:
+    for r in unique_predictions(records):
         grouped[r["condition"],r["region"]].append(r)
     result = {}
     for (condition,region), rows in sorted(grouped.items()):
@@ -54,6 +73,8 @@ def summary(records, components):
             "prior_recovery": float(macro[0]), "model_recovery": float(macro[1]),
             "delta_pp": delta, "ci95_pp": ci, "components": clusters, "complexes": len(means),
             "repairs": sum(r["repairs"] for r in rows), "regressions": sum(r["regressions"] for r in rows),
+            "prediction_count": len(rows), "seeds": sorted({r["seed"] for r in rows}),
+            "first_seed": first_seed, "first_seed_repairs": b, "first_seed_regressions": c,
             "seed1_mcnemar": math.erfc(max(0,abs(b-c)-1)/math.sqrt(2*(b+c))) if b+c else 1.,
         }
     return result

@@ -4,6 +4,7 @@ from collections import defaultdict
 from pathlib import Path
 import random
 import shutil
+import tempfile
 
 import torch
 
@@ -15,6 +16,10 @@ class EncodedContexts:
     def __init__(self, directory, priors, device):
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True)
+        # Disk reuse is local to this encoder instance. A previous run may have
+        # encoded different backbones or priors under the same complex ID.
+        self.workspace = tempfile.TemporaryDirectory(dir=self.directory)
+        self.directory = Path(self.workspace.name)
         self.priors = priors.protein, priors.rna
         self.device = device
 
@@ -32,11 +37,17 @@ class EncodedContexts:
         return move_static(move_static(contexts,"cpu",compact=True),self.device,restore=True)
 
 
-def fit_library(root, output):
+def fit_library(root, output, ids=None):
+    if (output.parent / "prmpnn.pt").exists():
+        raise FileExistsError("Do not replace the template of a published checkpoint")
     split = SplitManifests(root)
     by_id = split.components()
     groups = defaultdict(list)
-    for cid in split.rows("train"):
+    train = split.rows("train")
+    ids = train if ids is None else ids
+    if not ids or not set(ids) <= set(train):
+        raise ValueError("Conformers must use only the current training set")
+    for cid in ids:
         groups[by_id[cid]].append(cid)
     keys = sorted(groups)
     random.Random(20261125).shuffle(keys)
@@ -54,7 +65,7 @@ def load_library(path, device):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    parser.add_argument("--output", type=Path, default=Path("weights/prmpnn/conformers.pt"))
+    parser.add_argument("--output", type=Path, default=Path("cache/training/conformers.pt"))
     cfg = parser.parse_args()
     fit_library(cfg.root, cfg.output)
 

@@ -18,10 +18,11 @@ Rather than training millions of parameters from scratch on scarce protein–RNA
    - **Value–Advantage (Dueling) Split**: Shared trunks encode each candidate into $\mathbf{u}_{i,c}$ ($\mathbb{R}^{64}$ with across-candidate competition on protein; $\mathbb{R}^{32}$ on RNA) and split into an **average site shift** ($\Delta\mathbf{h}_i \in \mathbb{R}^{128}$, informing the frozen GNN of the binding cleft) and a **zero-mean candidate score** ($\Delta\boldsymbol{\ell}_{i,c}$, ranking competing residues at the same site).
    - **Mean-Field Soft Cloud Exchange**: Two synchronous rounds of damped probability updates align protein and RNA conformational clouds before locking in discrete sequence letters, eliminating decoding-order bias.
 
-2. **Headline Performance on Held-Out `Test-205` (`73` Structural Clusters)**:
-   - **11 of 12 conditions statistically significant** (all 12 positive): **`+7.94` to `+8.07 pp`** on protein $5\,\text{\AA}$ interfaces (`2.53:1` repairs/regressions; cutting spurious `Asp/Glu` groove predictions from `18.7%` to `5.0%`, vs `7.0%` native) and **`+1.24` to `+1.55 pp`** across RNA interfaces (**`+1.89` to `+2.14 pp`** at $4\,\text{\AA}$ direct base-contact hotspots while preserving `100%` of canonical duplex base pairing).
-   - **High Sample Efficiency**: Under identical training hyperparameters, PRMPNN trained on just **10% of the training set (`174` complexes)** (`+6.42 pp` protein interface gain) already outperforms full-data scratch-trained `LigandMPNN` (`2.62M` params, `+3.03 pp`) and `NA-MPNN` (`2.29M` params, `-0.79 pp` protein / `-10.76 pp` RNA), with protein gains climbing strictly monotonically `+6.42` → `+6.86` → `+7.00` → `+7.94 pp` and RNA interface gains `0.00` → `+1.29` → `+1.31` → `+1.50 pp` across `10%`–`100%` data.
-   - **AlphaFold 3 Co-Folding Consistency**: On de novo whole-complex design across `20` independent test clusters, PRMPNN reduces binding-pocket `iRMSD` by **`4.3 Å`** relative to frozen priors (`17/20` clusters improved; `14.1 Å` vs the native crystal sequence's own `12.6 Å`) and increases complex `ipTM` by **`+0.15`** over same-data `NA-MPNN` (95% CI `[+0.05, +0.25]`; `3.5×` higher high-confidence co-folding rate, `35%` vs `10%`).
+2. **Historical evaluation and current audit**
+
+   The released checkpoint and figures predate the Ser OG correction. The protein branch came from a pose-attention run and the RNA branch from a separate compact model. Current training fits a new candidate. Only global joint design hides both complete sequences.
+
+   All twelve historical 5 Å point estimates were positive. Eleven pointwise intervals excluded zero and eight comparisons passed the subsequent Holm-adjusted cluster sign tests. See [recomputed estimates](results/audit/historical.json), [overlap sensitivity](results/audit/sensitivity.json) and [control audit](results/audit/controls.json). Historical hybrid, data-efficiency and partner-control summaries require matched reruns.
 
 ---
 
@@ -42,6 +43,10 @@ Rather than training millions of parameters from scratch on scarce protein–RNA
 
 ---
 
+## Local prerequisites
+
+Training requires canonical train and validation payloads and frozen priors. External comparators additionally need their repositories and weights. Git excludes these assets. Stage a new candidate separately from published weights.
+
 ## Quick Start
 
 ```bash
@@ -55,16 +60,16 @@ python -m pytest tests/ -q
 python -m training.train \
   --epochs 6 --rounds 2 --site-steps 2 \
   --validation-dir results/benchmark/validation \
-  --output weights/prmpnn/prmpnn.pt
+  --output cache/training/prmpnn.pt
 
 # Evaluate 12-condition benchmark on Test-205
 python -m evaluation.evaluate_prmpnn \
   --split test --unlock-test-final \
-  --checkpoint weights/prmpnn/prmpnn.pt \
-  --output results/benchmark/test.json
+  --checkpoint cache/training/prmpnn.pt \
+  --output cache/training/test.json
 
 # Rebuild all publication figures
-python -m visualization.build_all_figures
+# Regenerate figures after reconciling results for the same model.
 ```
 
 ---

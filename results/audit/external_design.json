@@ -1,0 +1,74 @@
+{
+  "13FK-ASSEMBLY1": {
+    "component": "13FK",
+    "tasks": 10,
+    "valid_protein_backbone": 385,
+    "valid_rna_anchor": 11,
+    "n_protein": 385,
+    "n_rna": 13,
+    "base4": 7
+  },
+  "21HP-ASSEMBLY1": {
+    "component": "21HP",
+    "tasks": 10,
+    "valid_protein_backbone": 214,
+    "valid_rna_anchor": 7,
+    "n_protein": 214,
+    "n_rna": 7,
+    "base4": 4
+  },
+  "33XT-ASSEMBLY1": {
+    "component": "33XT",
+    "tasks": 10,
+    "valid_protein_backbone": 1476,
+    "valid_rna_anchor": 34,
+    "n_protein": 1476,
+    "n_rna": 34,
+    "base4": 8
+  },
+  "33YQ-ASSEMBLY1": {
+    "component": "33XT",
+    "tasks": 10,
+    "valid_protein_backbone": 1476,
+    "valid_rna_anchor": 34,
+    "n_protein": 1476,
+    "n_rna": 34,
+    "base4": 6
+  },
+  "9ONE-ASSEMBLY1": {
+    "component": "9ONE",
+    "tasks": 10,
+    "valid_protein_backbone": 834,
+    "valid_rna_anchor": 121,
+    "n_protein": 834,
+    "n_rna": 121,
+    "base4": 3
+  },
+  "9ONF-ASSEMBLY1": {
+    "component": "9ONE",
+    "tasks": 10,
+    "valid_protein_backbone": 832,
+    "valid_rna_anchor": 88,
+    "n_protein": 832,
+    "n_rna": 88,
+    "base4": 5
+  },
+  "9T3B-ASSEMBLY1": {
+    "component": "9T3B",
+    "tasks": 10,
+    "valid_protein_backbone": 2572,
+    "valid_rna_anchor": 8,
+    "n_protein": 2572,
+    "n_rna": 9,
+    "base4": 7
+  },
+  "9XRG-ASSEMBLY1": {
+    "component": "9XRG",
+    "tasks": 10,
+    "valid_protein_backbone": 375,
+    "valid_rna_anchor": 165,
+    "n_protein": 375,
+    "n_rna": 165,
+    "base4": 26
+  }
+}

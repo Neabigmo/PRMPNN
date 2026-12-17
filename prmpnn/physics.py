@@ -68,6 +68,7 @@ class PolymerField:
     ring_normal: torch.Tensor
     ring_valid: torch.Tensor
     is_rna: bool
+    partner_blind: bool = False
 
 
     def atom_positions(self, ids):
@@ -284,6 +285,11 @@ def _stacking(field, partner, ids, k, prob, category, conformer):
 @torch.no_grad()
 def features(field, partner, q, partner_q, ids):
     """Calculate candidate features without retaining geometry activations."""
+    if field.partner_blind:
+        # Retain the constant task gate. All-zero rows disable both heads.
+        blind = field.origin.new_zeros((len(ids), *field.local.shape[:2], FEATURE_COUNT))
+        blind[..., 20] = 1.0
+        return blind
     k = field.opposing[ids]
     xyz = field.atom_positions(ids)
     bk = partner.coords[k]

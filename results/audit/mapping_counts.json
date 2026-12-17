@@ -1,0 +1,23 @@
+{
+  "ligandmpnn_assignments": {
+    "missing_source_residues": 961,
+    "extra_source_residues": 0,
+    "chains": 7088,
+    "complexes_with_missing": 12,
+    "max_coordinate_error": 0.3765270008480052
+  },
+  "na_mpnn_assignments": {
+    "missing_source_residues": 2893,
+    "extra_source_residues": 0,
+    "chains": 7088,
+    "complexes_with_missing": 24,
+    "max_coordinate_error": 0.3765270008480052
+  },
+  "na_mpnn_rna_assignments": {
+    "missing_source_residues": 1529,
+    "extra_source_residues": null,
+    "chains": 2982,
+    "complexes_with_missing": 585,
+    "max_coordinate_error": 0.0
+  }
+}

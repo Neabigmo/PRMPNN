@@ -3,10 +3,31 @@ import json
 from pathlib import Path
 
 
+def verify_shared_rows(main, control, variant, policy):
+    """A full-model control must be the paired benchmark prediction for its exact task."""
+    expected = {}
+    for name, values in main.items():
+        if name.startswith(f"interface_region|joint|{policy}/"):
+            for (cid,seed),row in values.items():
+                if seed==20261190:
+                    expected[(cid,name.split("/")[-1],seed)] = row
+    seen = set()
+    for r in control["records"]:
+        if not r["condition"].startswith(variant+"/") or r["region"]!="interface_5A":
+            continue
+        key = (r["complex_id"],r["condition"].split("/")[-1],r["seed"])
+        if key in seen or key not in expected or any(r[k]!=expected[key][k] for k in
+                ("prior","model","sites","repairs","regressions")):
+            raise ValueError(f"Unmatched {variant} control at {key}")
+        seen.add(key)
+    if not expected or seen != set(expected):
+        raise ValueError(f"Incomplete {variant} controls")
+
+
 def render_summary_table(raw_ts: dict) -> list[str]:
     test_sum = raw_ts.get("summary", raw_ts)
     lines = [
-        "| Condition | Region | Prior (%) | PRMPNN (%) | Gain (pp) | Cluster 95% CI (pp) | Complexes | Repairs | Regressions | McNemar p |",
+        "| Condition | Region | Prior (%) | PRMPNN (%) | Gain (pp) | Cluster 95% CI (pp) | Complexes | Repairs | Regressions | Cluster sign p (Holm, 12 endpoints) |",
         "|---|---|---:|---:|---:|---|---:|---:|---:|---:|",
     ]
     for cond in sorted(test_sum.keys()):
@@ -17,11 +38,11 @@ def render_summary_table(raw_ts: dict) -> list[str]:
             lo, hi = r["ci95_pp"]
             pr = r.get("prior_recovery", r.get("prior"))
             md = r.get("model_recovery", r.get("model"))
-            pv = r.get("seed1_mcnemar", r.get("mcnemar_p", 1.0))
+            pv = format(r["p_holm"], ".4g") if "p_holm" in r else "—"
             lines.append(
                 f"| `{cond}` | `{region}` | {100*pr:.2f} | {100*md:.2f} | "
                 f"**{r['delta_pp']:+.3f}** | [{lo:+.3f}, {hi:+.3f}] | {r['complexes']} | "
-                f"{r['repairs']} | {r['regressions']} | {pv:.3g} |"
+                f"{r['repairs']} | {r['regressions']} | {pv} |"
             )
     return lines
 
@@ -33,7 +54,21 @@ def main(root: Path):
     seal = load(root / "weights/prmpnn/validation_seal.json")
     tsum = load(root / "weights/prmpnn/training_summary.json")
     test_sum = load(res / "benchmark/TEST_SUMMARY.json")
-    ext = load(res / "baselines/external.json")["models"]
+    from evaluation.reanalyse import main_statistics
+    from evaluation.metrics import unique_predictions
+    import csv
+    with (root / "data/splits/component_manifest.csv").open() as stream:
+        groups = {r["complex_id"]: r["component_id"] for r in csv.DictReader(stream) if r["split"]=="test"}
+    if test_sum["split"]!="test" or seal["sha256"]!=tsum["checkpoint_sha256"]:
+        raise ValueError("Wrong split or checkpoint metadata")
+    test_sum, main_rows = main_statistics(unique_predictions(test_sum["records"]),groups)
+    verify_shared_rows(main_rows, load(res / "experiments/alternating_hybrid.json"), "prmpnn", "alternating")
+    verify_shared_rows(main_rows, load(res / "experiments/ablation_study.json"), "full_prmpnn", "joint_random")
+    from evaluation.evaluate_baselines import verify_comparators
+    from evaluation.metrics import summary
+    external = load(res / "baselines/external.json")
+    verify_comparators(load(res / "benchmark/TEST_SUMMARY.json"),external.get("paired_records",{}))
+    ext = {model:summary(records,groups) for model,records in external["paired_records"].items()}
     abl = load(res / "experiments/ablation_study.json")["summary"]
     hyb = load(res / "experiments/alternating_hybrid.json")["summary"]
     itd = load(res / "experiments/iteration_dynamics.json")
@@ -46,12 +81,15 @@ def main(root: Path):
     lines = [
         "# PRMPNN Final Evaluation & Mechanistic Report",
         "",
-        f"- **Architecture**: PRMPNN Unified Conformer-Physics Dueling Adapter (`rounds=2`, `site_steps=2`, `damping=0.65`)",
+        f"- **Architecture**: PRMPNN asymmetric adapters (`rounds=2`, `site_steps=2`, `damping=0.65`)",
         f"- **Trainable Parameters**: `{tsum['trainable_parameters']['total']:,}` (`{tsum['trainable_parameters']['protein']:,}` protein + `{tsum['trainable_parameters']['rna']:,}` RNA)",
         f"- **Input Policy**: Strict identity-neutral backbone coordinates (`N, CA, C, O, virtual CB*` & `12` RNA sugar–phosphate heavy atoms)",
-        f"- **Checkpoint SHA-256**: `{seal['sha256']}` (selected exclusively on `Val-205` prior to unlocking `Test-205`)",
+        f"- **Checkpoint SHA-256**: `{seal['sha256']}` (selected on Val-205. Earlier models used the same Test-205)",
         "",
-        "## 1. Locked `Test-205` Benchmark (`73` Independent Structural Clusters)",
+        "## 1. Historical Test-205 benchmark (73 manifest components)",
+        "",
+        "Complexes are weighted equally after averaging over orders. Counts pool actual predictions. "
+        "Only interface joint-random uses three orders. Intervals are pointwise cluster bootstrap intervals.",
         "",
         *render_summary_table(test_sum),
         "",
@@ -74,7 +112,7 @@ def main(root: Path):
         lines.append("")
 
     lines.extend([
-        "## 3. Data-Efficiency Scaling Law & Partner-Blind Control",
+        "## 3. Nested data fractions and a control conditional on design masks and ranks",
         "",
         "| Training Regimen | Train Complexes | Protein 5Å Gain (pp) | RNA 5Å Gain (pp) |",
         "|---|---:|---:|---:|",
@@ -157,7 +195,7 @@ def main(root: Path):
 
     lines.extend([
         "",
-        "### 6.3 Counterfactual Physical-Channel Attribution on Repaired Sites",
+        "### 6.3 Descriptive channel perturbations on repaired sites",
         "",
     ])
     for side in ("protein", "rna"):

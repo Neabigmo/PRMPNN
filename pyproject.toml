@@ -12,6 +12,7 @@ license = {file = "LICENSE"}
 
 [project.optional-dependencies]
 test = ["pytest"]
+audit = ["biopython>=1.81"]
 
 [tool.setuptools.packages.find]
 include = ["prmpnn*", "data_pipeline*", "training*", "evaluation*", "experiments*", "visualization*", "baselines*"]

@@ -76,10 +76,10 @@ def build_fig2():
     ax_a.set_yticklabels([lbl for _, lbl in cond_order], fontsize=7.9, color="#1E293B")
     ax_a.set_xlim(-1.4, 13.8)
     ax_a.set_ylim(-0.7, 11.7)
-    ax_a.set_xlabel("5 Å Interface Recovery Gain over Frozen Prior (percentage points, 95% cluster CI)", fontsize=8.6, fontweight="bold")
-    ax_a.text(13.5, 11.25, "PROTEIN (6/6 sig.)", ha="right", va="center", fontsize=8.0, fontweight="bold", color="#1E40AF")
-    ax_a.text(13.5, 5.05, "RNA (5/6 sig. at 5Å; 5/6 sig. at 4Å)", ha="right", va="center", fontsize=8.0, fontweight="bold", color="#991B1B")
-    ax_a.set_title("a   Locked Test-205 benchmark across 12 task/order conditions (73 clusters)",
+    ax_a.set_xlabel("5 Å Interface Recovery Gain over Frozen Prior (percentage points, 95% component CI)", fontsize=8.6, fontweight="bold")
+    ax_a.text(13.5, 11.25, "PROTEIN (6/6 sig., Holm-adj.)", ha="right", va="center", fontsize=8.0, fontweight="bold", color="#1E40AF")
+    ax_a.text(13.5, 5.05, "RNA (2/6 Holm-adj. sig. at 5Å)", ha="right", va="center", fontsize=8.0, fontweight="bold", color="#991B1B")
+    ax_a.set_title("a   Test-205 retrospective benchmark across 12 task/order conditions (73 components)",
                    loc="left", fontsize=9.8, fontweight="bold", pad=8)
 
     # =========================================================================

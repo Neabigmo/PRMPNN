@@ -18,11 +18,13 @@ def merge(paths, root, split="val", checkpoint=None):
     keys = set()
     for obj in files:
         idx, count = obj["source"]
-        if count != n or idx in indices or obj["checkpoint"] != str(checkpoint) or obj["split"] != split:
+        if not 0 <= idx < n or count != n or idx in indices or obj["checkpoint"] != str(checkpoint) or obj["split"] != split:
             raise ValueError("inconsistent source, split or checkpoint across shards")
         if obj["cids"] != expected[idx::n]:
             raise ValueError("invalid shard assignment")
         assigned = set(obj["cids"])
+        if not obj["records"] and assigned:
+            raise ValueError("Assigned sources have no records")
         indices.add(idx)
         for row in obj["records"]:
             key = tuple(row[field] for field in ("complex_id", "condition", "region", "seed"))

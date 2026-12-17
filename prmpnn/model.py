@@ -19,6 +19,10 @@ class ModelOptions:
     r_pose_attention: bool | None = None
     p_soft_sterics: bool | None = None
     r_soft_sterics: bool | None = None
+    p_pivot: float = 0.80
+    p_strength: float = 0.45
+    r_pivot: float = 0.66
+    r_strength: float = 0.72
     p_shift: float = 0.28
     r_shift: float = 0.16
     p_logit_cap: float = 2.00
@@ -37,6 +41,10 @@ class ModelOptions:
             r_pose_attention=cfg.get("r_pose_attention"),
             p_soft_sterics=cfg.get("p_soft_sterics"),
             r_soft_sterics=cfg.get("r_soft_sterics"),
+            p_pivot=float(p_cfg.get("confidence_pivot", .80)),
+            p_strength=float(p_cfg.get("confidence_shield", .45)),
+            r_pivot=float(r_cfg.get("confidence_pivot", .66)),
+            r_strength=float(r_cfg.get("confidence_shield", .72)),
             p_shift=float(p_cfg.get("node_shift_ratio", 0.28)),
             r_shift=float(r_cfg.get("node_shift_ratio", 0.16)),
             p_logit_cap=float(p_cfg.get("logit_bound", 2.00)),
@@ -58,6 +66,11 @@ class PRMPNN(nn.Module):
             Adapter(shift=options.p_shift, logit_cap=options.p_logit_cap, rna=False, pose_attention=p_pose),
             Adapter(shift=options.r_shift, logit_cap=options.r_logit_cap, rna=True, pose_attention=r_pose),
         ])
+        for adapter, pivot, strength in zip(self.adapters, (options.p_pivot, options.r_pivot),
+                                            (options.p_strength, options.r_strength)):
+            if not 0 <= pivot < 1 or not 0 <= strength <= 1:
+                raise ValueError("Invalid confidence settings")
+            adapter.pivot, adapter.strength = pivot, strength
         for name, tensor in vars(conformers).items():
             self.register_buffer(name, tensor)
 
@@ -76,7 +89,7 @@ class PRMPNN(nn.Module):
 
     def partner_context(self, side: int, field, partner, ids: torch.Tensor,
                         partner_h: torch.Tensor | None, partner_q: torch.Tensor):
-        if not self.adapters[side].pose_attention or partner_h is None:
+        if field.partner_blind or not self.adapters[side].pose_attention or partner_h is None:
             return None
         k = field.opposing[ids]
         pose, pose_valid = pose_features(field, partner, ids)

@@ -1,0 +1,240 @@
+{
+  "13FK": {
+    "component": "13FK",
+    "released": "2026-10-28",
+    "lengths": [
+      385,
+      13
+    ],
+    "interface": [
+      39,
+      13
+    ],
+    "designed_interface": [
+      7,
+      5
+    ],
+    "resolved_rna_match": false
+  },
+  "21HP": {
+    "component": "21HP",
+    "released": "2026-12-16",
+    "lengths": [
+      214,
+      7
+    ],
+    "interface": [
+      21,
+      5
+    ],
+    "designed_interface": [
+      3,
+      2
+    ],
+    "resolved_rna_match": false
+  },
+  "33XT": {
+    "component": "33XT",
+    "released": "2026-12-09",
+    "lengths": [
+      1476,
+      34
+    ],
+    "interface": [
+      57,
+      33
+    ],
+    "designed_interface": [
+      2,
+      2
+    ],
+    "resolved_rna_match": false
+  },
+  "33YQ": {
+    "component": "33XT",
+    "released": "2026-12-09",
+    "lengths": [
+      1476,
+      34
+    ],
+    "interface": [
+      51,
+      31
+    ],
+    "designed_interface": [
+      1,
+      1
+    ],
+    "resolved_rna_match": false
+  },
+  "44CN": {
+    "component": "44CN",
+    "released": "2026-12-02",
+    "lengths": [
+      1150,
+      6
+    ],
+    "interface": [
+      48,
+      6
+    ],
+    "designed_interface": [
+      15,
+      6
+    ],
+    "resolved_rna_match": false
+  },
+  "9ONE": {
+    "component": "9ONE",
+    "released": "2026-12-16",
+    "lengths": [
+      834,
+      121
+    ],
+    "interface": [
+      40,
+      29
+    ],
+    "designed_interface": [
+      8,
+      8
+    ],
+    "resolved_rna_match": false
+  },
+  "9ONF": {
+    "component": "9ONE",
+    "released": "2026-12-16",
+    "lengths": [
+      832,
+      88
+    ],
+    "interface": [
+      46,
+      32
+    ],
+    "designed_interface": [
+      8,
+      8
+    ],
+    "resolved_rna_match": false
+  },
+  "9T3B": {
+    "component": "9T3B",
+    "released": "2026-10-21",
+    "lengths": [
+      2572,
+      9
+    ],
+    "interface": [
+      41,
+      9
+    ],
+    "designed_interface": [
+      4,
+      3
+    ],
+    "resolved_rna_match": false
+  },
+  "9XRG": {
+    "component": "9XRG",
+    "released": "2026-11-25",
+    "lengths": [
+      375,
+      165
+    ],
+    "interface": [
+      115,
+      65
+    ],
+    "designed_interface": [
+      28,
+      23
+    ],
+    "resolved_rna_match": false
+  },
+  "9XRX": {
+    "component": "9XRX",
+    "released": "2026-10-28",
+    "lengths": [
+      1425,
+      10
+    ],
+    "interface": [
+      50,
+      10
+    ],
+    "designed_interface": [
+      11,
+      8
+    ],
+    "resolved_rna_match": true
+  },
+  "9XXF": {
+    "component": "44CN",
+    "released": "2026-12-02",
+    "lengths": [
+      1150,
+      18
+    ],
+    "interface": [
+      85,
+      18
+    ],
+    "designed_interface": [
+      24,
+      10
+    ],
+    "resolved_rna_match": false
+  },
+  "9XXG": {
+    "component": "44CN",
+    "released": "2026-12-02",
+    "lengths": [
+      1156,
+      16
+    ],
+    "interface": [
+      78,
+      16
+    ],
+    "designed_interface": [
+      24,
+      10
+    ],
+    "resolved_rna_match": false
+  },
+  "9XXH": {
+    "component": "44CN",
+    "released": "2026-12-02",
+    "lengths": [
+      1150,
+      12
+    ],
+    "interface": [
+      76,
+      12
+    ],
+    "designed_interface": [
+      12,
+      7
+    ],
+    "resolved_rna_match": true
+  },
+  "9XXI": {
+    "component": "44CN",
+    "released": "2026-12-02",
+    "lengths": [
+      716,
+      5
+    ],
+    "interface": [
+      29,
+      5
+    ],
+    "designed_interface": [
+      4,
+      3
+    ],
+    "resolved_rna_match": false
+  }
+}

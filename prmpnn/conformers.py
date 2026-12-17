@@ -5,10 +5,26 @@ from typing import Iterable
 import torch
 
 from .chemistry import (
-    PROTEIN_ALPHABET, PROTEIN_BACKBONE_NAMES, RNA_ALPHABET, RNA_SAFE_NAMES,
+    PROTEIN_ALPHABET, RNA_ALPHABET,
     protein_atom_physics, rna_atom_physics,
 )
 from .frames import protein_backbone_frames, rna_sugar_frames
+
+
+# Fixed heavy-atom names: an incomplete first observation must not define the library.
+SIDECHAIN = {
+    "A": "CB", "C": "CB SG", "D": "CB CG OD1 OD2", "E": "CB CG CD OE1 OE2",
+    "F": "CB CG CD1 CD2 CE1 CE2 CZ", "G": "", "H": "CB CG ND1 CD2 CE1 NE2",
+    "I": "CB CG1 CG2 CD1", "K": "CB CG CD CE NZ", "L": "CB CG CD1 CD2",
+    "M": "CB CG SD CE", "N": "CB CG OD1 ND2", "P": "CB CG CD",
+    "Q": "CB CG CD OE1 NE2", "R": "CB CG CD NE CZ NH1 NH2", "S": "CB OG",
+    "T": "CB OG1 CG2", "V": "CB CG1 CG2", "W": "CB CG CD1 CD2 NE1 CE2 CE3 CZ2 CZ3 CH2",
+    "Y": "CB CG CD1 CD2 CE1 CE2 CZ OH",
+}
+BASE = {
+    "A": "N9 C8 N7 C5 C6 N6 N1 C2 N3 C4", "C": "N1 C2 O2 N3 C4 N4 C5 C6",
+    "G": "N9 C8 N7 C5 C6 O6 N1 C2 N2 N3 C4", "U": "N1 C2 O2 N3 C4 O4 C5 C6",
+}
 
 
 @dataclass(frozen=True)
@@ -57,45 +73,39 @@ def _select_medoids(local_conformers: list[torch.Tensor], n_medoids: int) -> tor
 def build_conformer_library(
     fit_payloads: Iterable[dict], m_protein: int = 8, m_rna: int = 3
 ) -> ConformerLibrary:
-    aa_canon: dict[int, list[str]] = {}
+    aa_canon = {i: SIDECHAIN[letter].split() for i, letter in enumerate(PROTEIN_ALPHABET)}
     aa_obs: dict[int, list[torch.Tensor]] = defaultdict(list)
-    rna_canon: dict[int, list[str]] = {}
+    rna_canon = {i: BASE[letter].split() for i, letter in enumerate(RNA_ALPHABET)}
     rna_obs: dict[int, list[torch.Tensor]] = defaultdict(list)
 
     for pay in fit_payloads:
         p_origin, p_frame, p_ok = protein_backbone_frames(pay["sample"]["protein"])
         for idx, (res, tok) in enumerate(zip(pay["atoms"]["protein"], pay["sample"]["p_seq"].tolist())):
-            if not (0 <= tok < 20) or not bool(p_ok[idx]):
+            if not (0 <= tok < 20) or not bool(p_ok[idx]) or len(aa_obs[tok]) >= 400:
                 continue
             lut = {nm: torch.as_tensor(xyz, dtype=torch.float32) for nm, xyz in zip(res["names"], res["xyz"])}
-            sc = [nm for nm in res["names"]
-                  if nm not in PROTEIN_BACKBONE_NAMES and not nm.startswith(("OXT", "H")) and not nm[0].isdigit()]
-            if tok not in aa_canon and (len(sc) > 0 or PROTEIN_ALPHABET[tok] == "G"):
-                aa_canon[tok] = sc
-            canon = aa_canon.get(tok)
-            if canon is None or not all(nm in lut for nm in canon):
+            canon = aa_canon[tok]
+            if not all(nm in lut and torch.isfinite(lut[nm]).all() for nm in canon):
                 continue
             local = (torch.zeros((0, 3)) if len(canon) == 0
                      else (torch.stack([lut[nm] for nm in canon], 0) - p_origin[idx][None, :]) @ p_frame[idx])
-            if len(aa_obs[tok]) < 400:
-                aa_obs[tok].append(local)
+            aa_obs[tok].append(local)
 
         r_origin, r_frame, r_ok = rna_sugar_frames(pay["sample"]["rna"])
         for idx, (res, tok) in enumerate(zip(pay["atoms"]["rna"], pay["sample"]["r_seq"].tolist())):
-            if not (0 <= tok < 4) or not bool(r_ok[idx]):
+            if not (0 <= tok < 4) or not bool(r_ok[idx]) or len(rna_obs[tok]) >= 400:
                 continue
             lut = {nm: torch.as_tensor(xyz, dtype=torch.float32) for nm, xyz in zip(res["names"], res["xyz"])}
-            bn = [nm for nm in res["names"]
-                  if nm not in RNA_SAFE_NAMES and nm != "OP3" and not nm.startswith("H") and not nm[0].isdigit()]
-            if tok not in rna_canon and len(bn) >= 8:
-                rna_canon[tok] = bn
-            canon = rna_canon.get(tok)
-            if not canon or not all(nm in lut for nm in canon):
+            canon = rna_canon[tok]
+            if not all(nm in lut and torch.isfinite(lut[nm]).all() for nm in canon):
                 continue
             local = (torch.stack([lut[nm] for nm in canon], 0) - r_origin[idx][None, :]) @ r_frame[idx]
-            if len(rna_obs[tok]) < 400:
-                rna_obs[tok].append(local)
+            rna_obs[tok].append(local)
 
+    missing = [letter for alphabet, obs in ((PROTEIN_ALPHABET, aa_obs), (RNA_ALPHABET, rna_obs))
+               for i, letter in enumerate(alphabet) if not obs[i]]
+    if missing:
+        raise ValueError(f"No complete template observations: {missing}")
     max_p = max((len(v) for v in aa_canon.values()), default=1)
     p_coords = torch.zeros((20, m_protein, max_p, 3))
     p_mask = torch.zeros((20, max_p), dtype=torch.bool)

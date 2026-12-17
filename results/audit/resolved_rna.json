@@ -1,0 +1,492 @@
+{
+  "status": "CIF proxy only, chain membership not verified against training tensors",
+  "mismatched_or_unparsed": [
+    "1RC7-ASSEMBLY1",
+    "2YKG-ASSEMBLY1",
+    "36HT-ASSEMBLY1",
+    "3A6P-ASSEMBLY1",
+    "3NMU-ASSEMBLY1",
+    "3W1K-ASSEMBLY1",
+    "3ZD6-ASSEMBLY1",
+    "3ZD7-ASSEMBLY1",
+    "4BOC-ASSEMBLY1",
+    "4BPB-ASSEMBLY1",
+    "4EYA-ASSEMBLY1",
+    "4IJS-ASSEMBLY1",
+    "5A8L-ASSEMBLY1",
+    "5CCX-ASSEMBLY1",
+    "5F6C-ASSEMBLY1",
+    "5F98-ASSEMBLY1",
+    "5F9F-ASSEMBLY1",
+    "5F9H-ASSEMBLY1",
+    "5NEW-ASSEMBLY1",
+    "5ODV-ASSEMBLY1",
+    "5XWP-ASSEMBLY1",
+    "5ZSM-ASSEMBLY1",
+    "6AH3-ASSEMBLY1",
+    "6AHU-ASSEMBLY1",
+    "6EEN-ASSEMBLY1",
+    "6IV8-ASSEMBLY1",
+    "6K0A-ASSEMBLY1",
+    "6K0B-ASSEMBLY1",
+    "6LT7-ASSEMBLY1",
+    "6LTP-ASSEMBLY1",
+    "6MDZ-ASSEMBLY1",
+    "6NM9-ASSEMBLY1",
+    "6O1L-ASSEMBLY1",
+    "6QCV-ASSEMBLY1",
+    "6QCW-ASSEMBLY1",
+    "6QCX-ASSEMBLY1",
+    "6QX8-ASSEMBLY1",
+    "6QXE-ASSEMBLY1",
+    "6RLP-ASSEMBLY1",
+    "6RR7-ASSEMBLY1",
+    "6T34-ASSEMBLY1",
+    "6XMG-ASSEMBLY1",
+    "6XN3-ASSEMBLY1",
+    "6Z6B-ASSEMBLY1",
+    "6Z6G-ASSEMBLY1",
+    "6Z8K-ASSEMBLY1",
+    "7AF5-ASSEMBLY1",
+    "7AF8-ASSEMBLY1",
+    "7AFA-ASSEMBLY1",
+    "7AFD-ASSEMBLY1",
+    "7AFH-ASSEMBLY1",
+    "7AFK-ASSEMBLY1",
+    "7AFN-ASSEMBLY1",
+    "7BKQ-ASSEMBLY1",
+    "7BZF-ASSEMBLY1",
+    "7C7A-ASSEMBLY1",
+    "7CXM-ASSEMBLY1",
+    "7CXN-ASSEMBLY1",
+    "7CYQ-ASSEMBLY1",
+    "7D1A-ASSEMBLY1",
+    "7DTE-ASSEMBLY1",
+    "7EIZ-ASSEMBLY1",
+    "7EU0-ASSEMBLY1",
+    "7KA0-ASSEMBLY1",
+    "7MPM-ASSEMBLY1",
+    "7MPN-ASSEMBLY1",
+    "7MPU-ASSEMBLY1",
+    "7N0D-ASSEMBLY1",
+    "7NGA-ASSEMBLY1",
+    "7NHX-ASSEMBLY1",
+    "7NIK-ASSEMBLY1",
+    "7NIL-ASSEMBLY1",
+    "7NIR-ASSEMBLY1",
+    "7NJ3-ASSEMBLY1",
+    "7NJ4-ASSEMBLY1",
+    "7NJ5-ASSEMBLY1",
+    "7NJ7-ASSEMBLY1",
+    "7NK1-ASSEMBLY1",
+    "7NK2-ASSEMBLY1",
+    "7NK4-ASSEMBLY1",
+    "7NK6-ASSEMBLY1",
+    "7NKA-ASSEMBLY1",
+    "7NKC-ASSEMBLY1",
+    "7NKI-ASSEMBLY1",
+    "7NKR-ASSEMBLY1",
+    "7OM7-ASSEMBLY1",
+    "7OMA-ASSEMBLY1",
+    "7ORI-ASSEMBLY1",
+    "7ORL-ASSEMBLY1",
+    "7ORM-ASSEMBLY1",
+    "7ORO-ASSEMBLY1",
+    "7S7B-ASSEMBLY1",
+    "7UO7-ASSEMBLY1",
+    "7V01-ASSEMBLY1",
+    "7V59-ASSEMBLY1",
+    "7V9U-ASSEMBLY1",
+    "7VG2-ASSEMBLY1",
+    "7VG3-ASSEMBLY1",
+    "7W0D-ASSEMBLY1",
+    "7WAH-ASSEMBLY1",
+    "7XC7-ASSEMBLY1",
+    "7XPL-ASSEMBLY1",
+    "7XT4-ASSEMBLY1",
+    "7Y7R-ASSEMBLY1",
+    "7Y7S-ASSEMBLY1",
+    "7Y83-ASSEMBLY1",
+    "7Y85-ASSEMBLY1",
+    "7Y8Y-ASSEMBLY1",
+    "7Y9Y-ASSEMBLY1",
+    "7ZPL-ASSEMBLY1",
+    "8ASD-ASSEMBLY1",
+    "8ASG-ASSEMBLY1",
+    "8CAZ-ASSEMBLY1",
+    "8CF8-ASSEMBLY1",
+    "8CGI-ASSEMBLY1",
+    "8CVO-ASSEMBLY1",
+    "8D8N-ASSEMBLY1",
+    "8D9E-ASSEMBLY1",
+    "8DG7-ASSEMBLY1",
+    "8DO6-ASSEMBLY1",
+    "8EEY-ASSEMBLY1",
+    "8FFI-ASSEMBLY1",
+    "8FZT-ASSEMBLY1",
+    "8GNA-ASSEMBLY1",
+    "8GS2-ASSEMBLY1",
+    "8GW1-ASSEMBLY1",
+    "8GWF-ASSEMBLY1",
+    "8GWG-ASSEMBLY1",
+    "8GWI-ASSEMBLY1",
+    "8GWK-ASSEMBLY1",
+    "8GWM-ASSEMBLY1",
+    "8GWN-ASSEMBLY1",
+    "8GWO-ASSEMBLY1",
+    "8H2H-ASSEMBLY1",
+    "8I87-ASSEMBLY1",
+    "8IFL-ASSEMBLY1",
+    "8IFM-ASSEMBLY1",
+    "8IT0-ASSEMBLY1",
+    "8J7S-ASSEMBLY1",
+    "8JG9-ASSEMBLY1",
+    "8KBD-ASSEMBLY1",
+    "8OPE-ASSEMBLY1",
+    "8OZ6-ASSEMBLY1",
+    "8OZD-ASSEMBLY1",
+    "8OZF-ASSEMBLY1",
+    "8OZG-ASSEMBLY1",
+    "8OZI-ASSEMBLY1",
+    "8PDM-ASSEMBLY1",
+    "8PDQ-ASSEMBLY1",
+    "8PSZ-ASSEMBLY1",
+    "8PT2-ASSEMBLY1",
+    "8QBK-ASSEMBLY1",
+    "8QBL-ASSEMBLY1",
+    "8QLP-ASSEMBLY1",
+    "8QOZ-ASSEMBLY1",
+    "8QP9-ASSEMBLY1",
+    "8QPA-ASSEMBLY1",
+    "8QPB-ASSEMBLY1",
+    "8QPK-ASSEMBLY1",
+    "8R6Y-ASSEMBLY1",
+    "8SPO-ASSEMBLY1",
+    "8U72-ASSEMBLY1",
+    "8UBC-ASSEMBLY1",
+    "8UBF-ASSEMBLY1",
+    "8WMN-ASSEMBLY1",
+    "8WND-ASSEMBLY1",
+    "8WR4-ASSEMBLY1",
+    "8Y7G-ASSEMBLY1",
+    "8Y80-ASSEMBLY1",
+    "8Y82-ASSEMBLY1",
+    "8YHD-ASSEMBLY1",
+    "8Z4J-ASSEMBLY1",
+    "8Z99-ASSEMBLY1",
+    "8Z9E-ASSEMBLY1",
+    "8Z9H-ASSEMBLY1",
+    "9BWV-ASSEMBLY1",
+    "9DRS-ASSEMBLY1",
+    "9DRT-ASSEMBLY1",
+    "9DRV-ASSEMBLY1",
+    "9DSX-ASSEMBLY1",
+    "9DTF-ASSEMBLY1",
+    "9ERE-ASSEMBLY1",
+    "9EY1-ASSEMBLY1",
+    "9F0J-ASSEMBLY1",
+    "9F20-ASSEMBLY1",
+    "9F2L-ASSEMBLY1",
+    "9F3P-ASSEMBLY1",
+    "9FVD-ASSEMBLY1",
+    "9G9I-ASSEMBLY1",
+    "9GBW-ASSEMBLY1",
+    "9GMX-ASSEMBLY1",
+    "9H9I-ASSEMBLY1",
+    "9H9K-ASSEMBLY1",
+    "9H9M-ASSEMBLY1",
+    "9IAK-ASSEMBLY1",
+    "9IKZ-ASSEMBLY1",
+    "9JM0-ASSEMBLY1",
+    "9JSZ-ASSEMBLY1",
+    "9JT2-ASSEMBLY1",
+    "9JXX-ASSEMBLY1",
+    "9KFX-ASSEMBLY1",
+    "9L8M-ASSEMBLY1",
+    "9LP9-ASSEMBLY1",
+    "9LPA-ASSEMBLY1",
+    "9NHB-ASSEMBLY1",
+    "9NLX-ASSEMBLY1",
+    "9NNH-ASSEMBLY1",
+    "9PRC-ASSEMBLY1",
+    "9T99-ASSEMBLY1",
+    "9VJ9-ASSEMBLY1",
+    "9VX1-ASSEMBLY1",
+    "9VX6-ASSEMBLY1",
+    "9W1H-ASSEMBLY1",
+    "9WXH-ASSEMBLY1",
+    "9WXI-ASSEMBLY1",
+    "9WXJ-ASSEMBLY1",
+    "9X94-ASSEMBLY1",
+    "9X9B-ASSEMBLY1",
+    "9YCL-ASSEMBLY1",
+    "9YCM-ASSEMBLY1",
+    "9YRN-ASSEMBLY1",
+    "9Z7V-ASSEMBLY1",
+    "9Z7X-ASSEMBLY1",
+    "1TFW-ASSEMBLY1",
+    "1TFY-ASSEMBLY1",
+    "2BGG-ASSEMBLY1",
+    "2MFC-ASSEMBLY1",
+    "2MFE-ASSEMBLY1",
+    "2MFF-ASSEMBLY1",
+    "3L25-ASSEMBLY1",
+    "3OVA-ASSEMBLY1",
+    "3VJR-ASSEMBLY1",
+    "4X4U-ASSEMBLY1",
+    "5B63-ASSEMBLY1",
+    "6XBU-ASSEMBLY1",
+    "6YBV-ASSEMBLY1",
+    "7K5L-ASSEMBLY1",
+    "7K9Y-ASSEMBLY1",
+    "8DH0-ASSEMBLY1",
+    "2AZX-ASSEMBLY1",
+    "4A36-ASSEMBLY1",
+    "4ILM-ASSEMBLY1",
+    "4JVH-ASSEMBLY1",
+    "4KQ0-ASSEMBLY1",
+    "4KTG-ASSEMBLY1",
+    "4NH6-ASSEMBLY1",
+    "5DV7-ASSEMBLY1",
+    "5L2L-ASSEMBLY1",
+    "5W0O-ASSEMBLY1",
+    "6HTU-ASSEMBLY1",
+    "9J8G-ASSEMBLY1",
+    "9OWT-ASSEMBLY1",
+    "9OWU-ASSEMBLY1",
+    "9OWW-ASSEMBLY1",
+    "9OWX-ASSEMBLY1",
+    "9OWY-ASSEMBLY1",
+    "9V7S-ASSEMBLY1"
+  ],
+  "overlaps": [
+    {
+      "length": 6,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "28XB-ASSEMBLY1",
+          "2HYI-ASSEMBLY1",
+          "2J0Q-ASSEMBLY1",
+          "2J0S-ASSEMBLY1",
+          "3EX7-ASSEMBLY1",
+          "3ICE-ASSEMBLY1",
+          "4NL3-ASSEMBLY1",
+          "5SUP-ASSEMBLY1",
+          "7EWQ-ASSEMBLY1",
+          "7EXA-ASSEMBLY1",
+          "7ZNJ-ASSEMBLY1",
+          "8ENK-ASSEMBLY1",
+          "9RV1-ASSEMBLY1"
+        ],
+        "val": [
+          "6DUQ-ASSEMBLY1",
+          "6M7D-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 3,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "2A1R-ASSEMBLY1",
+          "6M6V-ASSEMBLY1",
+          "7QQK-ASSEMBLY1"
+        ],
+        "val": [
+          "8KBH-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 7,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "2WJ8-ASSEMBLY1",
+          "8OP1-ASSEMBLY1",
+          "8PDL-ASSEMBLY1",
+          "8PDN-ASSEMBLY1",
+          "8PDP-ASSEMBLY1",
+          "8PDR-ASSEMBLY1"
+        ],
+        "test": [
+          "9LRI-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 10,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "3I5X-ASSEMBLY1",
+          "3I61-ASSEMBLY1",
+          "3I62-ASSEMBLY1",
+          "6O16-ASSEMBLY1",
+          "9FI8-ASSEMBLY1"
+        ],
+        "val": [
+          "7C45-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 4,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "4BA2-ASSEMBLY1",
+          "6R7B-ASSEMBLY1",
+          "6R9R-ASSEMBLY1",
+          "9MUE-ASSEMBLY1",
+          "9MUO-ASSEMBLY1",
+          "9YLU-ASSEMBLY1",
+          "9YLX-ASSEMBLY1"
+        ],
+        "val": [
+          "8QJK-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 14,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "4H5P-ASSEMBLY1"
+        ],
+        "test": [
+          "4PMW-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 6,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "4OO1-ASSEMBLY1",
+          "6LLB-ASSEMBLY1",
+          "7WNU-ASSEMBLY1",
+          "8Z3P-ASSEMBLY1",
+          "9UBM-ASSEMBLY1",
+          "9UBO-ASSEMBLY1",
+          "9W1E-ASSEMBLY1",
+          "9W1G-ASSEMBLY1",
+          "9W1I-ASSEMBLY1",
+          "9W3V-ASSEMBLY1"
+        ],
+        "val": [
+          "9C68-ASSEMBLY1"
+        ],
+        "test": [
+          "7DOL-ASSEMBLY1",
+          "9QS9-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 9,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "4TYY-ASSEMBLY1",
+          "9HDO-ASSEMBLY1",
+          "9HDP-ASSEMBLY1",
+          "9HDQ-ASSEMBLY1",
+          "9HDR-ASSEMBLY1"
+        ],
+        "test": [
+          "7DIC-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 5,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "5HAB-ASSEMBLY1",
+          "9W3W-ASSEMBLY1"
+        ],
+        "test": [
+          "6R9J-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 7,
+      "alphabet": 3,
+      "members": {
+        "train": [
+          "6XQB-ASSEMBLY1"
+        ],
+        "test": [
+          "2E9Z-ASSEMBLY1",
+          "2EC0-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 2,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "7MPL-ASSEMBLY1",
+          "7MQB-ASSEMBLY1",
+          "7MQC-ASSEMBLY1",
+          "7MQD-ASSEMBLY1",
+          "7MQE-ASSEMBLY1",
+          "7MQF-ASSEMBLY1",
+          "7MQG-ASSEMBLY1",
+          "7MQI-ASSEMBLY1"
+        ],
+        "test": [
+          "4K4U-ASSEMBLY1",
+          "4K4X-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 5,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "8ENK-ASSEMBLY1"
+        ],
+        "test": [
+          "4J7L-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 12,
+      "alphabet": 1,
+      "members": {
+        "train": [
+          "8Y9J-ASSEMBLY1",
+          "9K6G-ASSEMBLY1",
+          "9K6H-ASSEMBLY1",
+          "9K6I-ASSEMBLY1"
+        ],
+        "test": [
+          "6ZWW-ASSEMBLY1"
+        ]
+      }
+    },
+    {
+      "length": 14,
+      "alphabet": 4,
+      "members": {
+        "train": [
+          "9K6Q-ASSEMBLY1"
+        ],
+        "test": [
+          "9K6R-ASSEMBLY1"
+        ]
+      }
+    }
+  ]
+}

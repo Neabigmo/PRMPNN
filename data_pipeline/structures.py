@@ -70,4 +70,11 @@ def from_payload(payload):
 
 
 def read_complex(path: Path):
-    return from_payload(torch.load(path, map_location="cpu", weights_only=False))
+    structure = from_payload(torch.load(path, map_location="cpu", weights_only=False))
+    if Path(path).stem != structure.id:
+        raise ValueError("Complex file ID differs from requested ID")
+    for chain, target, mask in zip((structure.protein, structure.rna),structure.targets,structure.interface):
+        chain.validate()
+        if target.shape != (chain.n,) or mask.shape != target.shape:
+            raise ValueError("Mismatched residue labels")
+    return structure

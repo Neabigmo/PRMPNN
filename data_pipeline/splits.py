@@ -36,6 +36,10 @@ class SplitManifests:
         ids = [row["complex_id"] for row in rows]
         if len(ids) != expected or len(set(ids)) != expected:
             raise ValueError(f"{split} expected {expected} unique complexes, got {len(set(ids))}")
+        with (self.manifest / "component_manifest.csv").open(newline="") as stream:
+            expected_ids = {row["complex_id"] for row in csv.DictReader(stream) if row["split"] == split}
+        if set(ids) != expected_ids:
+            raise ValueError(f"{split} membership differs from component manifest")
         return ids
 
     def components(self):
@@ -45,11 +49,11 @@ class SplitManifests:
         by_id = {}
         for row in rows:
             split, component, cid = row["split"], row["component_id"], row["complex_id"]
-            if split == "test" and self.checkpoint is None:
-                continue
             if component_splits.setdefault(component, split) != split or cid in by_id:
                 raise ValueError(f"duplicate/overlapping split component: {component}")
             by_id[cid] = component
+        if self.checkpoint is None:
+            return {cid: c for cid, c in by_id.items() if component_splits[c] != "test"}
         return by_id
 
     def path(self, split, complex_id):
@@ -74,6 +78,8 @@ class SplitManifests:
             for row in csv.DictReader(stream):
                 if row["split"] != split or row["complex_id"] not in ids:
                     continue
+                if row["complex_id"] in result:
+                    raise ValueError("Duplicate interface labels")
                 if float(row["threshold_angstrom"]) != 5.0:
                     raise ValueError("unexpected interface label threshold")
                 interface = tuple(torch.tensor(ast.literal_eval(row[f"{side}_interface_mask"]), dtype=torch.bool)

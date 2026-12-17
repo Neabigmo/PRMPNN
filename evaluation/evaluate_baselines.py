@@ -17,12 +17,16 @@ import torch
 from data_pipeline.splits import SplitManifests
 
 
-def align(paths, benchmark, components):
+def align(paths, benchmark, components, *, return_rows=False):
     expected = {(row["complex_id"],row["condition"],row["region"],row["seed"]): row
                 for row in benchmark["records"]}
+    if len(expected) != len(benchmark["records"]):
+        raise ValueError("Duplicate main benchmark rows")
     by_model = {}
     for path in paths:
         payload = json.loads(path.read_text())
+        if payload.get("split") != benchmark["split"]:
+            raise ValueError("Reference split differs from benchmark")
         models = payload["raw_records"]
         for model, source_rows in models.items():
             recorded = by_model.setdefault(model, {})
@@ -44,11 +48,15 @@ def align(paths, benchmark, components):
                                          repairs=src[f"{prefix}_repairs"], regressions=src[f"{prefix}_regressions"])
     result = {}
     for model, rows in by_model.items():
-        conditions = {row["condition"] for row in rows.values()}
-        coverage = {key for key in expected if key[1] in conditions}
+        coverage = {key for key in expected
+                    if not model.lower().startswith("ligandmpnn") or key[1].endswith("/protein")}
         if not rows or coverage != set(rows):
             raise ValueError(f"incomplete reference coverage for {model}")
         result[model] = summary(rows.values(),components)
+    if set(result) != {"NA-MPNN_official","NA-MPNN_retrained","LigandMPNN_official","LigandMPNN_retrained"}:
+        raise ValueError("Expected four distinct baseline models")
+    if return_rows:
+        return result, {name:list(rows.values()) for name,rows in by_model.items()}
     return result
 
 
@@ -59,12 +67,21 @@ def recompute(root, manifests, split, device):
 
     priors=PriorsBundle.load(device)
     baseline=ExternalBaselines(root,device)
-    labels=manifests.interface_labels(split)
-    readout=load_labels(manifests,split)
+    if split == "external":
+        from data_pipeline.external_inputs import external_inputs
+        if manifests.checkpoint is None:
+            raise PermissionError("Use the selected model for external comparisons")
+        ids, components, inputs = external_inputs(root)
+        labels = {cid:(s.interface, None) for cid,(s,_) in inputs.items()}
+        readout = {cid:pair[1] for cid,pair in inputs.items()}
+    else:
+        labels=manifests.interface_labels(split)
+        readout=load_labels(manifests,split)
+        ids=manifests.rows(split)
+        components=manifests.components()
     by_model={}
-    ids=manifests.rows(split)
     for n,cid in enumerate(ids,1):
-        s=read_complex(manifests.path(split,cid))
+        s=inputs[cid][0] if split=="external" else read_complex(manifests.path(split,cid))
         audited, _=labels[cid]
         s=replace(s,interface=audited).to(device)
         base_mask=readout[cid].to(device)
@@ -93,8 +110,24 @@ def recompute(root, manifests, split, device):
                                     condition=f"{scope}|{name}|{policy}/{side}",region=region,seed=seed))
         if n % 10 == 0 or n==len(ids):
             print(json.dumps({"split":split,"external_done":n,"total":len(ids)}),flush=True)
-    components=manifests.components()
-    return {name:summary(rows,components) for name,rows in by_model.items()}
+    return {name:summary(rows,components) for name,rows in by_model.items()}, by_model
+
+def verify_comparators(benchmark, records):
+    from evaluation.metrics import unique_predictions
+    def key(r):
+        return r["complex_id"], r["condition"], r["region"], r["seed"]
+    reference = {key(r):r for r in unique_predictions(benchmark["records"])}
+    if set(records) != {"NA-MPNN_official","NA-MPNN_retrained","LigandMPNN_official","LigandMPNN_retrained"}:
+        raise ValueError("Expected four external comparisons")
+    for method, predictions in records.items():
+        actual = {key(r):r for r in unique_predictions(predictions)}
+        required = {k for k in reference if not method.startswith("LigandMPNN") or k[1].endswith("/protein")}
+        if not required or required != actual.keys():
+            raise ValueError(f"Unmatched population for {method}")
+        for k,r in actual.items():
+            if r["sites"]!=reference[k]["sites"] or abs(r["prior"]-reference[k]["prior"])>1e-6:
+                raise ValueError(f"Unmatched baseline for {method} {k}")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -105,16 +138,23 @@ def main():
     args = parser.parse_args()
     benchmark = json.loads(args.benchmark.read_text())
     checkpoint = Path(benchmark["checkpoint"])
-    test = benchmark["split"] == "test"
+    test = benchmark["split"] in ("test","external")
     manifests=SplitManifests(args.root,checkpoint if test else None)
+    records = {}
     if args.references:
-        result=align(args.references,benchmark,manifests.components())
+        if benchmark["split"] == "external":
+            from data_pipeline.external_inputs import external_inputs
+            _, components, _ = external_inputs(args.root)
+        else:
+            components = manifests.components()
+        result,records=align(args.references,benchmark,components,return_rows=True)
     else:
-        result=recompute(args.root,manifests,benchmark["split"],
+        result,records=recompute(args.root,manifests,benchmark["split"],
                          "cuda" if torch.cuda.is_available() else "cpu")
+    verify_comparators(benchmark,records)
     args.output.parent.mkdir(parents=True,exist_ok=True)
     partial=args.output.with_suffix(".partial")
-    partial.write_text(json.dumps({"split":benchmark["split"],"input_mode":"backbone_only","models":result},indent=2))
+    partial.write_text(json.dumps({"split":benchmark["split"],"input_mode":"backbone_only","models":result,"paired_records":records},indent=2))
     partial.replace(args.output)
 
 

@@ -16,8 +16,9 @@ from prmpnn import PRMPNN, PriorsBundle
 from prmpnn.inference import decode, pin, prepare
 from prmpnn.model import ModelOptions
 from prmpnn.physics import ACTIVE_GATE, FEATURE_COUNT, GEOMETRY_COUNT, features
-from .build_cache import EncodedContexts, StaticInputs, load_library
-from .selector import branch_scores, validation_score
+from .build_cache import EncodedContexts, StaticInputs, load_library, fit_library
+from .selector import branch_scores, validation_score, passes_validation
+from evaluation.metrics import cluster_ci
 from .trainer import draw_task, optimization_step
 
 
@@ -30,7 +31,7 @@ def digest(priors) -> str:
 
 
 @torch.no_grad()
-def calibrate(model, priors, root, ids, device, static) -> None:
+def calibrate(model, priors, root, ids, device, static, field_transform=None) -> None:
     squares = [torch.zeros(1, FEATURE_COUNT, device=device) for _ in range(2)]
     counts = [0, 0]
     geom_sq = torch.zeros(2, 1, GEOMETRY_COUNT, device=device)
@@ -41,6 +42,8 @@ def calibrate(model, priors, root, ids, device, static) -> None:
         s = static.structures[cid].to(device)
         task = draw_task(s, random.Random(cid))
         ctx, fields = static.get(s, model)
+        if field_transform is not None:
+            fields = field_transform(fields)
         p = prepare(model, priors, s, task, ctx, fields)
         q = tuple(pin(p.tokens[i], p.visible[i], decode(p, i, p.tokens[i], p.visible[i]).softmax(-1)) for i in (0, 1))
         for i, field in enumerate(p.fields):
@@ -65,6 +68,11 @@ def calibrate(model, priors, root, ids, device, static) -> None:
 def assemble(best: dict, output: Path) -> None:
     protein = torch.load(best["protein"]["path"], map_location="cpu", weights_only=True)
     rna = torch.load(best["rna"]["path"], map_location="cpu", weights_only=True)
+    if protein["options"] != rna["options"] or any(
+        not torch.equal(value, rna["state"][key]) for key, value in protein["state"].items()
+        if not key.startswith("adapters.")
+    ):
+        raise ValueError("Incompatible branch configurations or templates")
     for key, value in rna["state"].items():
         if key.startswith("adapters.1."):
             protein["state"][key] = value
@@ -109,8 +117,17 @@ def main():
     if args.limit_train is not None:
         ids = ids[:args.limit_train]
 
+    train_ids = SplitManifests(args.root).rows("train")
+    if not ids or len(ids) != len(set(ids)) or not set(ids) <= set(train_ids):
+        raise ValueError("Training IDs must uniquely belong to Train")
+    if args.output.name == "prmpnn.pt" and (len(ids) != len(train_ids) or args.validation_count
+                                            or not args.validation_dir or epochs < 2 or epochs % 2):
+        raise ValueError("Formal output requires full train and validation with even epochs")
     opts = ModelOptions.from_config(cfg, rounds=rounds, site_steps=site_steps)
-    src_conf = args.root / "weights/prmpnn/conformers.pt"
+    src_conf = args.output.parent / "conformers.pt"
+    if (args.output.parent / "prmpnn.pt").exists():
+        raise FileExistsError("Use an empty staging directory to keep released weights and templates together")
+    fit_library(args.root, src_conf, ids)
     conformers = load_library(src_conf, device)
     model = PRMPNN(conformers, opts).to(device)
     priors = PriorsBundle.load(device)
@@ -126,9 +143,6 @@ def main():
     val_static = StaticInputs(contexts, device, budget_gib=int(cfg.get("val_context_budget_gib", 2)))
     best = {}
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    dst_conf = args.output.parent / "conformers.pt"
-    if not dst_conf.exists():
-        shutil.copyfile(src_conf, dst_conf)
 
     calibrate(model, priors, args.root, ids, device, static)
     print(json.dumps({
@@ -192,6 +206,20 @@ def main():
                 ep_data = json.loads(ep_rep.read_text())
                 trials.append((validation_score(ep_data["summary"]), ep_ck, ep_data, {"protein": ep, "rna": ep}))
         win_score, win_path, win_data, win_epochs = max(trials, key=lambda x: x[0])
+        if digest(priors) != before:
+            raise RuntimeError("frozen prior changed")
+        if args.output.name == "prmpnn.pt":
+            from collections import defaultdict
+            from statistics import mean
+            by_cid = defaultdict(lambda: defaultdict(list))
+            for row in win_data["records"]:
+                if row["region"] == "interface_5A" and row["condition"].endswith("/rna"):
+                    by_cid[row["complex_id"]][row["condition"]].append(row["delta_pp"])
+            averages = {cid: mean(mean(v) for v in groups.values()) for cid, groups in by_cid.items()}
+            _, ci, _ = cluster_ci(averages, SplitManifests(args.root).components())
+            rows = {k: v["interface_5A"] for k, v in win_data["summary"].items()}
+            if set(win_data["cids"]) != set(SplitManifests(args.root).rows("val")) or not passes_validation(rows, {"ci95_pp": ci}):
+                raise ValueError("Selected model did not pass full validation")
         shutil.copyfile(win_path, args.output)
         if args.output.name == "prmpnn.pt" and len(win_data["cids"]) == 205:
             sha = hashlib.sha256(args.output.read_bytes()).hexdigest()
