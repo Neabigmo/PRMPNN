@@ -105,7 +105,8 @@ def main(root: Path):
     bio = load(res / "experiments/biophysics_localization.json")
     rob = load(res / "experiments/robustness_pareto_decoys.json")
     deff = load(res / "experiments/data_efficiency.json")
-    af3 = load(res / "experiments/af3_cofolding.json")
+    af3_path = res / "experiments/af3_cofolding.json"
+    af3 = load(af3_path) if af3_path.exists() else None
     cases = load(res / "experiments/case_studies.json")
     external = load(res / "baselines/external.json")
     for name, payload in (
@@ -114,6 +115,8 @@ def main(root: Path):
         ("robustness_pareto_decoys", rob), ("data_efficiency", deff),
         ("af3_cofolding", af3), ("case_studies", cases),
     ):
+        if payload is None:
+            continue
         verify_provenance(payload, name, sha)
     if external.get("benchmark_checkpoint_sha256") != sha:
         raise ValueError("External baselines were not aligned against the sealed checkpoint")
@@ -366,18 +369,32 @@ def main(root: Path):
             else:
                 lines.append(f"| `{side}` | {cell(ch)} | 0 | — | — | — |")
 
-    lines.extend([
-        "",
-        f"## 7. AlphaFold 3 Single-Sequence Co-Folding Validation (`{af3['n_complexes_evaluated']}` complexes; cluster independence not verified here)",
-        "",
-        "| Condition | Mean ipTM ↑ | Median ipTM ↑ | Mean iPAE_min (Å) ↓ | Median Pocket iRMSD (Å) ↓ | ipTM ≥ 0.50 (%) |",
-        "|---|---:|---:|---:|---:|---:|",
-    ])
-    for cond, d in af3["summary"].items():
-        lines.append(
-            f"| `{cond}` | **{d['mean_iptm']:.3f}** | {d['median_iptm']:.3f} | {d['mean_ipae_min']:.2f} | "
-            f"{d['median_interface_irmsd']:.2f} | {d['high_conf_iptm_ge_050_pct']:.1f} |"
-        )
+    if af3 is None:
+        lines.extend([
+            "",
+            "## 7. AlphaFold 3 Single-Sequence Co-Folding Validation — NOT EXECUTED",
+            "",
+            "**This validation was not executed in the current run.** AlphaFold 3 co-folding",
+            "requires external structure-prediction inference (AF3 model weights and a separate",
+            "folding pipeline) which was not available in the execution environment. No panel",
+            "was folded and no co-folding metrics exist. This section is reported as absent",
+            "rather than fabricated; the validation remains open for a future environment",
+            "with AF3 access.",
+            "",
+        ])
+    else:
+        lines.extend([
+            "",
+            f"## 7. AlphaFold 3 Single-Sequence Co-Folding Validation (`{af3['n_complexes_evaluated']}` complexes; cluster independence not verified here)",
+            "",
+            "| Condition | Mean ipTM ↑ | Median ipTM ↑ | Mean iPAE_min (Å) ↓ | Median Pocket iRMSD (Å) ↓ | ipTM ≥ 0.50 (%) |",
+            "|---|---:|---:|---:|---:|---:|",
+        ])
+        for cond, d in af3["summary"].items():
+            lines.append(
+                f"| `{cond}` | **{d['mean_iptm']:.3f}** | {d['median_iptm']:.3f} | {d['mean_ipae_min']:.2f} | "
+                f"{d['median_interface_irmsd']:.2f} | {d['high_conf_iptm_ge_050_pct']:.1f} |"
+            )
 
     lines.extend([
         "",
