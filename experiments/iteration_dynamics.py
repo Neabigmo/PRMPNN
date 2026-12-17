@@ -77,7 +77,8 @@ def main():
         pr_logits = tuple(decode(prep, i, prep.tokens[i], prep.visible[i]) for i in (0, 1))
 
         observed_states = []
-        initialize(model, prep, iterations=2, observer=lambda s: observed_states.append(s))
+        # the dynamics must reflect the checkpoint being analysed, not a hardcoded schedule
+        initialize(model, prep, iterations=model.options.rounds, observer=lambda s: observed_states.append(s))
 
         # Record prior, round_0, round_1, round_2
         all_stage_logits = [("frozen_prior", pr_logits)] + [

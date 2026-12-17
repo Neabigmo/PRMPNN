@@ -19,6 +19,49 @@ def row(policy="alternating"):
                 mask_fp="m0", prior_fp="p0", model_fp="q0")
 
 
+def shard_fixture(tmp_path, ids, task_spec, *, name="ckpt.pt"):
+    """Build a merge-legitimate single shard: every complex evaluates exactly one
+    protein-only task (one mandatory global row) and explicitly skips everything
+    else, with provenance matching a real on-disk checkpoint file."""
+    import hashlib
+    import json as js
+    from evaluation.evaluate_prmpnn import task_specs
+    ckpt = tmp_path / name
+    ckpt.write_bytes(b"fixture-checkpoint-" + name.encode())
+    sha = hashlib.sha256(ckpt.read_bytes()).hexdigest()
+    scope, task_name, policy, seed = task_spec
+    tkey = f"{scope}|{task_name}|{policy}|{seed}"
+    all_keys = {f"{sc}|{t}|{p}|{sd}" for sc, t, p, sd in task_specs()}
+
+    def coverage(cid_list):
+        return {
+            cid: {"evaluated": 1, "skipped": sorted(all_keys - {tkey}), "rows": {tkey: 1}}
+            for cid in cid_list
+        }
+
+    def global_row(cid):
+        return dict(complex_id=cid, condition=f"{scope}|{task_name}|{policy}/protein",
+                    region="global", seed=seed, prior=0.5, model=0.75, delta_pp=25.0,
+                    repairs=1, regressions=0, sites=4,
+                    mask_fp="m" + cid, prior_fp="p" + cid, model_fp="q" + cid)
+
+    def write_shard(fname, cid_list, rows, sha_override=None, **extra):
+        payload = dict(source=[0, 1], cids=cid_list, split="val", checkpoint=str(ckpt),
+                       checkpoint_sha256=sha if sha_override is None else sha_override,
+                       records=rows, coverage=coverage(cid_list), skip=len(all_keys) - 1)
+        payload.update(extra)
+        path = tmp_path / fname
+        path.write_text(js.dumps(payload))
+        return path
+
+    return ckpt, sha, tkey, coverage, global_row, write_shard
+
+
+def first_spec():
+    from evaluation.evaluate_prmpnn import task_specs
+    return next(iter(task_specs()))
+
+
 def test_hybrid_stale_and_missing():
     main = paired([row()])
     candidate = dict(row(),condition="prmpnn/protein")
@@ -53,15 +96,11 @@ def test_baseline_refuses_partial_population(tmp_path):
 
 
 def test_shard_merge_rejects_empty_assigned_sources(tmp_path):
-    p = tmp_path/"part.json"
     ids = json.loads((ROOT/"data/splits/splits.json").read_text())["val"]
-    from evaluation.evaluate_prmpnn import task_specs
-    keys = {f"{sc}|{t}|{po}|{sd}" for sc, t, po, sd in task_specs()}
-    full = {cid: {"evaluated": len(keys), "skipped": []} for cid in ids}
-    p.write_text(json.dumps(dict(source=[0,1],cids=ids,split="val",checkpoint="file",
-                                 checkpoint_sha256="abc",records=[],coverage=full,skip=0)))
+    ckpt, sha, tkey, coverage, global_row, write_shard = shard_fixture(tmp_path, ids, first_spec())
+    p = write_shard("part.json", ids, [])
     with pytest.raises(ValueError,match="no records"):
-        merge([p],ROOT,"val","file")
+        merge([p],ROOT,"val",str(ckpt))
 
 
 
@@ -115,38 +154,54 @@ def test_paired_metrics_fingerprints_distinguish_disjoint_masks():
 def test_shard_merge_requires_complete_coverage(tmp_path):
     import json as js
     ids = js.loads((ROOT/"data/splits/splits.json").read_text())["val"]
-    from evaluation.evaluate_prmpnn import task_specs
-    keys = {f"{sc}|{t}|{p}|{sd}" for sc, t, p, sd in task_specs()}
+    spec = first_spec()
+    ckpt, sha, tkey, coverage, global_row, write_shard = shard_fixture(tmp_path, ids, spec)
 
-    def shard(coverage, records):
-        return dict(source=[0, 1], cids=ids, split="val", checkpoint="file",
-                    checkpoint_sha256="abc123",
-                    records=records, coverage=coverage, skip=0)
+    # Positive control: every complex evaluates one task and contributes exactly
+    # its mandatory global row. This is the minimum legitimate population.
+    rows = [global_row(cid) for cid in ids]
+    p = write_shard("full.json", ids, rows)
+    merge([p], ROOT, "val", str(ckpt))
 
-    # Non-empty shards with complete coverage accounting are legitimate.
-    first_spec = next(iter(task_specs()))
-    valid_row = dict(row(), complex_id=ids[0],
-                     condition=f"{first_spec[0]}|{first_spec[1]}|{first_spec[2]}/protein",
-                     seed=first_spec[3])
-    full = {cid: {"evaluated": len(keys), "skipped": []} for cid in ids}
-    p = tmp_path/"full.json"
-    p.write_text(js.dumps(shard(full, [valid_row])))
-    merge([p], ROOT, "val", "file")
+    # Coverage claims without matching rows must fail: the historical hole where
+    # 205 coverage declarations paired with a single record still merged.
+    p_sparse = write_shard("sparse.json", ids, rows[:1])
+    with pytest.raises(ValueError, match="Row count mismatch"):
+        merge([p_sparse], ROOT, "val", str(ckpt))
 
-    # A shard that lost one complex's coverage entirely must be rejected even
-    # though sibling shards and records look normal.
-    broken = {cid: {"evaluated": len(keys), "skipped": []} for cid in ids[1:]}
-    p2 = tmp_path/"broken.json"
-    p2.write_text(js.dumps(shard(broken, [valid_row])))
+    # A shard that lost one complex's coverage entirely must be rejected.
+    broken = write_shard("broken.json", ids, rows)
+    payload = js.loads(broken.read_text())
+    del payload["coverage"][ids[0]]
+    broken.write_text(js.dumps(payload))
     with pytest.raises(ValueError, match="coverage"):
-        merge([p2], ROOT, "val", "file")
+        merge([broken], ROOT, "val", str(ckpt))
 
     # Count mismatch: silently dropped tasks inside the coverage record.
-    miscount = {cid: {"evaluated": len(keys) - 1, "skipped": []} for cid in ids}
-    p3 = tmp_path/"miscount.json"
-    p3.write_text(js.dumps(shard(miscount, [valid_row])))
+    miscount = write_shard("miscount.json", ids, rows)
+    payload = js.loads(miscount.read_text())
+    for cid in ids:
+        payload["coverage"][cid]["evaluated"] = 0
+    miscount.write_text(js.dumps(payload))
     with pytest.raises(ValueError, match="Incomplete task accounting"):
-        merge([p3], ROOT, "val", "file")
+        merge([miscount], ROOT, "val", str(ckpt))
+
+    # Semantic minimum: an interface-only row population can be legitimately
+    # empty per-complex, but the mandatory global row for the designed side
+    # cannot vanish even when the declared count happens to match.
+    iface_rows = [dict(r, region="interface_5A") for r in rows]
+    p_iface = write_shard("iface.json", ids, iface_rows)
+    with pytest.raises(ValueError, match="mandatory global"):
+        merge([p_iface], ROOT, "val", str(ckpt))
+
+    # Declared counts must agree with actual rows per task, not merely exist.
+    lying = write_shard("lying.json", ids, rows)
+    payload = js.loads(lying.read_text())
+    for cid in ids:
+        payload["coverage"][cid]["rows"][tkey] = 2
+    lying.write_text(js.dumps(payload))
+    with pytest.raises(ValueError, match="Row count mismatch"):
+        merge([lying], ROOT, "val", str(ckpt))
 
 
 def test_verify_provenance_rejects_foreign_or_legacy_inputs():
@@ -160,25 +215,46 @@ def test_verify_provenance_rejects_foreign_or_legacy_inputs():
 def test_shard_merge_rejects_missing_or_mixed_provenance(tmp_path):
     import json as js
     ids = js.loads((ROOT/"data/splits/splits.json").read_text())["val"]
-    from evaluation.evaluate_prmpnn import task_specs
-    keys = {f"{sc}|{t}|{p}|{sd}" for sc, t, p, sd in task_specs()}
-    first_spec = next(iter(task_specs()))
-    valid_row = dict(row(), complex_id=ids[0],
-                     condition=f"{first_spec[0]}|{first_spec[1]}|{first_spec[2]}/protein",
-                     seed=first_spec[3])
-    full = {cid: {"evaluated": len(keys), "skipped": []} for cid in ids}
+    spec = first_spec()
+    ckpt, sha, tkey, coverage, global_row, write_shard = shard_fixture(tmp_path, ids, spec)
+    rows = [global_row(cid) for cid in ids]
 
-    def shard(sha):
-        return dict(source=[0, 1], cids=ids, split="val", checkpoint="file",
-                    records=[valid_row], coverage=full, skip=0,
-                    **({"checkpoint_sha256": sha} if sha else {}))
-
-    legacy = tmp_path/"legacy.json"
-    legacy.write_text(js.dumps(shard(None)))
+    legacy = write_shard("legacy.json", ids, rows)
+    payload = js.loads(legacy.read_text())
+    del payload["checkpoint_sha256"]
+    legacy.write_text(js.dumps(payload))
     with pytest.raises(ValueError, match="provenance"):
-        merge([legacy], ROOT, "val", "file")
+        merge([legacy], ROOT, "val", str(ckpt))
 
-    good = tmp_path/"good.json"
-    good.write_text(js.dumps(shard("sha-a")))
-    result = merge([good], ROOT, "val", "file")
-    assert result["checkpoint_sha256"] == "sha-a"
+    # Provenance that disagrees with the designated checkpoint bytes is rejected
+    # even when it is internally consistent.
+    foreign = write_shard("foreign.json", ids, rows, sha_override="0" * 64)
+    with pytest.raises(ValueError, match="designated checkpoint"):
+        merge([foreign], ROOT, "val", str(ckpt))
+
+    good = write_shard("good.json", ids, rows)
+    result = merge([good], ROOT, "val", str(ckpt))
+    assert result["checkpoint_sha256"] == sha
+
+    # Genuine two-shard mixing: shards partitioned across the same complexes but
+    # carrying different provenance must not merge.
+    def two_shard(sha_a, sha_b):
+        import hashlib
+        paths = []
+        for idx, part, sh in ((0, ids[0::2], sha_a), (1, ids[1::2], sha_b)):
+            tkey_rows = [global_row(cid) for cid in part]
+            cov = coverage(part)
+            payload = dict(source=[idx, 2], cids=part, split="val", checkpoint=str(ckpt),
+                           checkpoint_sha256=sh, records=tkey_rows, coverage=cov, skip=0)
+            path = tmp_path / f"shard{idx}_{sha_a[:4]}_{sha_b[:4]}.json"
+            path.write_text(js.dumps(payload))
+            paths.append(path)
+        return paths
+
+    mixed = two_shard(sha, "0" * 64)
+    with pytest.raises(ValueError, match="designated checkpoint"):
+        merge(mixed, ROOT, "val", str(ckpt))
+
+    consistent = two_shard(sha, sha)
+    out = merge(consistent, ROOT, "val", str(ckpt))
+    assert out["checkpoint_sha256"] == sha and len(out["records"]) == len(ids)

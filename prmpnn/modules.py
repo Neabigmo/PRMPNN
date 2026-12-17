@@ -69,7 +69,12 @@ class CrossPoseAttention(nn.Module):
         scores = scores.squeeze(2).masked_fill(~pose_valid[:, None, :], -1e4)
         attn = scores.softmax(dim=-1) * pose_valid[:, None, :]
         ctx = (attn.unsqueeze(-1) * v_vec).sum(dim=2).reshape(n, -1)
-        return self.out_proj(ctx)
+        # With every key masked the context vector is exactly zero, but the biased
+        # output projection would still emit a non-zero constant. A fully masked
+        # query must mean "no cross-chain context", identical to the explicit
+        # zero-vector branch used when no partner context exists at all.
+        out = self.out_proj(ctx)
+        return out * pose_valid.any(-1).to(out.dtype)[:, None]
 
 
 class CandidateCompetition(nn.Module):
@@ -84,6 +89,11 @@ class CandidateCompetition(nn.Module):
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         h = self.norm(x)
         attn_out, _ = self.attn(h, h, h, need_weights=False)
+        if not getattr(self, "attention_enabled", True):
+            # Attention-only ablation switch: bypassing the whole module would also
+            # remove the residual feed-forward sublayer, so module-level knockouts
+            # cannot attribute differences to candidate competition specifically.
+            attn_out = torch.zeros_like(attn_out)
         x = x + attn_out
         return x + self.ffn(x)
 

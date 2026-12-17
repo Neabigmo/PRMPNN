@@ -6,11 +6,19 @@ from data_pipeline.splits import SplitManifests
 from evaluation.metrics import summary
 
 
+TASK_SIDES = {"joint": ("protein", "rna"), "protein_only": ("protein",), "rna_only": ("rna",)}
+
+
 def merge(paths, root, split="val", checkpoint=None):
     manifests = SplitManifests(root, checkpoint if split == "test" else None)
     files = [json.loads(Path(path).read_text()) for path in paths]
     if not files:
         raise ValueError("no evaluation shards")
+    # The declared shard provenance is verified against the actual checkpoint
+    # bytes, not merely for internal consistency across shards: a complete set of
+    # consistently mislabeled shards must not merge.
+    import hashlib
+    checkpoint_sha = hashlib.sha256(Path(checkpoint).read_bytes()).hexdigest()
     n = files[0]["source"][1]
     expected = manifests.rows(split)
     indices = set()
@@ -24,6 +32,8 @@ def merge(paths, root, split="val", checkpoint=None):
         sha = obj.get("checkpoint_sha256")
         if sha is None:
             raise ValueError("Shard lacks checkpoint provenance; regenerate evaluation")
+        if sha != checkpoint_sha:
+            raise ValueError("Shard provenance does not match the designated checkpoint")
         shas.add(sha)
         if obj["cids"] != expected[idx::n]:
             raise ValueError("invalid shard assignment")
@@ -38,6 +48,13 @@ def merge(paths, root, split="val", checkpoint=None):
         cov_all = obj.get("coverage")
         if not isinstance(cov_all, dict):
             raise ValueError("Shard lacks per-complex coverage accounting")
+        # Index this shard's records by (complex, task) once so that declared
+        # per-task row counts can be verified against what is actually present.
+        from collections import defaultdict as _dd
+        actual_rows = _dd(list)
+        for row in obj["records"]:
+            task_key = row["condition"].rsplit("/", 1)[0] + f"|{row['seed']}"
+            actual_rows[(row["complex_id"], task_key)].append(row)
         for cid in obj["cids"]:
             cov = cov_all.get(cid)
             if cov is None:
@@ -50,6 +67,29 @@ def merge(paths, root, split="val", checkpoint=None):
                     f"Incomplete task accounting for {cid}: "
                     f"{cov.get('evaluated', 0)} evaluated + {len(skips)} skipped != {len(expected_keys)}"
                 )
+            declared = cov.get("rows")
+            if not isinstance(declared, dict) or set(declared) != expected_keys - skips:
+                raise ValueError(
+                    f"Per-task row accounting missing for {cid}: evaluated tasks must "
+                    "declare exactly the non-skipped task keys"
+                )
+            for task_key, count in declared.items():
+                present = actual_rows.get((cid, task_key), [])
+                if len(present) != count:
+                    raise ValueError(
+                        f"Row count mismatch for {cid} {task_key}: coverage declares "
+                        f"{count}, shard contains {len(present)}"
+                    )
+                # Semantic minimum: a legitimate evaluated task always produces one
+                # global-scope row per designed side. Interface and 4A readouts can
+                # be empty, but the design mask itself never is for a created task.
+                _, task_name, _, _ = task_key.split("|")
+                for side in TASK_SIDES[task_name]:
+                    if not any(r["region"] == "global" and r["condition"].endswith(f"/{side}")
+                               for r in present):
+                        raise ValueError(
+                            f"Missing mandatory global {side} row for {cid} {task_key}"
+                        )
         indices.add(idx)
         for row in obj["records"]:
             key = tuple(row[field] for field in ("complex_id", "condition", "region", "seed"))
@@ -118,7 +158,10 @@ def passes_validation(rows, rna_mean):
         r for condition, r in rows.items()
         if condition.startswith("interface_region|") and condition.endswith("/protein")
     ]
-    if len(rna) != 6 or not protein:
+    # The interface-region protocol designs protein in exactly four conditions:
+    # protein_only|protein_first plus the three joint policies. An incomplete
+    # evaluation must not pass merely because it happens to contain one of them.
+    if len(rna) != 6 or len(protein) != 4:
         raise ValueError("missing RNA or protein validation conditions")
     severe_loss = any(r["delta_pp"] < -3.0 and r["ci95_pp"][1] < 0.0 for r in rows.values())
     mean_protein = sum(r["delta_pp"] for r in protein) / len(protein)

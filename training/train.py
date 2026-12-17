@@ -123,10 +123,23 @@ def main():
     if args.output.name == "prmpnn.pt" and (len(ids) != len(train_ids) or args.validation_count
                                             or not args.validation_dir or epochs < 2 or epochs % 2):
         raise ValueError("Formal output requires full train and validation with even epochs")
+    # Descriptive architecture keys in the config are validated against the
+    # implementation constants they describe; they are not tuneable switches,
+    # because tensor layouts and trained weights depend on them.
+    from prmpnn.physics import PARTNER_CATEGORIES
+    if int(cfg.get("partner_categories", PARTNER_CATEGORIES)) != PARTNER_CATEGORIES:
+        raise ValueError("partner_categories is an architecture constant of the implementation, not a tuneable config key")
+    if cfg.get("partner_conformers", "all_collision_free") != "all_collision_free":
+        raise ValueError("partner_conformers is an architecture constant of the implementation, not a tuneable config key")
     opts = ModelOptions.from_config(cfg, rounds=rounds, site_steps=site_steps)
     src_conf = args.output.parent / "conformers.pt"
     if args.output.parent.exists() and any(args.output.parent.iterdir()):
         raise FileExistsError("Use an empty staging directory to keep released weights and templates together")
+    # The validation scratch directory receives epoch candidates and seals; the
+    # same hygiene applies there or stale candidates from earlier runs could be
+    # mistaken for this run's evidence.
+    if args.validation_dir and args.validation_dir.exists() and any(args.validation_dir.iterdir()):
+        raise FileExistsError("Use an empty validation directory to keep epoch candidates unambiguous")
     fit_library(args.root, src_conf, ids)
     conformers = load_library(src_conf, device)
     model = PRMPNN(conformers, opts).to(device)

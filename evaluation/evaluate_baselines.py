@@ -44,8 +44,18 @@ def align(paths, benchmark, components, *, return_rows=False):
                         raise ValueError(f"baseline protocol mismatch for {model} {key}")
                     if key in recorded:
                         raise ValueError(f"duplicate baseline row for {model} {key}")
-                    recorded[key] = dict(reference, model=after, delta_pp=100*(after-before),
-                                         repairs=src[f"{prefix}_repairs"], regressions=src[f"{prefix}_regressions"])
+                    # Legacy archives carry only scalar summaries, never per-position
+                    # predictions. Copying the benchmark row wholesale would inherit
+                    # the main model's content fingerprints and fabricate positional
+                    # evidence this row does not have: scalar equality of counts and
+                    # recoveries cannot prove identical scored positions. Strip every
+                    # fingerprint and mark the row as scalar-only evidence.
+                    row = {k: v for k, v in reference.items()
+                           if k not in ("mask_fp", "prior_fp", "model_fp", "model",
+                                        "delta_pp", "repairs", "regressions")}
+                    recorded[key] = dict(row, model=after, delta_pp=100*(after-before),
+                                         repairs=src[f"{prefix}_repairs"], regressions=src[f"{prefix}_regressions"],
+                                         evidence="scalar_legacy")
     result = {}
     for model, rows in by_model.items():
         coverage = {key for key in expected
@@ -113,23 +123,44 @@ def recompute(root, manifests, split, device):
     return {name:summary(rows,components) for name,rows in by_model.items()}, by_model
 
 def verify_comparators(benchmark, records):
+    """Pairing verification for external baselines, at two honesty levels.
+
+    Recomputed predictions carry genuine content fingerprints of their own scored
+    positions and prior references; those are compared exactly against the
+    benchmark. Legacy archives contain only scalar summaries: their rows can only
+    be verified on population keys and import-time scalar consistency, and the
+    returned mode records that positional pairing is unverifiable for them.
+    Inherited fingerprints are never accepted as evidence."""
     from evaluation.metrics import unique_predictions
     def key(r):
         return r["complex_id"], r["condition"], r["region"], r["seed"]
     reference = {key(r):r for r in unique_predictions(benchmark["records"])}
     if set(records) != {"NA-MPNN_official","NA-MPNN_retrained","LigandMPNN_official","LigandMPNN_retrained"}:
         raise ValueError("Expected four external comparisons")
+    modes = set()
     for method, predictions in records.items():
         actual = {key(r):r for r in unique_predictions(predictions)}
         required = {k for k in reference if not method.startswith("LigandMPNN") or k[1].endswith("/protein")}
         if not required or required != actual.keys():
             raise ValueError(f"Unmatched population for {method}")
+        legacy = any(r.get("evidence") == "scalar_legacy" for r in actual.values())
+        fingerprinted = any("mask_fp" in r for r in actual.values())
+        if legacy and fingerprinted:
+            raise ValueError(f"Mixed evidence levels within {method}")
         for k,r in actual.items():
+            if r.get("evidence") == "scalar_legacy":
+                # Scalar-only rows: population keys were matched above and protocol
+                # scalars were enforced at import time. Nothing further can be
+                # proven about positional identity for these rows.
+                continue
             if "mask_fp" not in r or "mask_fp" not in reference[k]:
                 raise ValueError("Comparator rows lack scoring fingerprints; regenerate evaluation")
             if (r["mask_fp"],r["prior_fp"]) != (reference[k]["mask_fp"],reference[k]["prior_fp"]):
                 raise ValueError(f"Unmatched baseline for {method} {k}")
-
+        modes.add("scalar_legacy" if legacy else "content_fingerprint")
+    if len(modes) != 1:
+        raise ValueError("Baselines use inconsistent evidence levels across methods")
+    return modes.pop()
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -137,6 +168,8 @@ def main():
     parser.add_argument("--references", type=Path, nargs="+")
     parser.add_argument("--benchmark", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--allow-scalar-legacy", action="store_true",
+                        help="accept archived scalar-only references whose positional pairing cannot be verified")
     args = parser.parse_args()
     benchmark = json.loads(args.benchmark.read_text())
     checkpoint = Path(benchmark["checkpoint"])
@@ -153,13 +186,22 @@ def main():
     else:
         result,records=recompute(args.root,manifests,benchmark["split"],
                          "cuda" if torch.cuda.is_available() else "cpu")
-    verify_comparators(benchmark,records)
+    mode = verify_comparators(benchmark,records)
+    if mode == "scalar_legacy" and not args.allow_scalar_legacy:
+        raise ValueError(
+            "References provide only scalar-level evidence (no per-position predictions). "
+            "Positional pairing cannot be verified for them; pass --allow-scalar-legacy to "
+            "accept this explicitly, or omit --references to recompute baselines with full "
+            "content verification."
+        )
     args.output.parent.mkdir(parents=True,exist_ok=True)
     partial=args.output.with_suffix(".partial")
     provenance = {"benchmark_checkpoint_sha256": benchmark.get("checkpoint_sha256")}
     if provenance["benchmark_checkpoint_sha256"] is None:
         raise ValueError("Reference benchmark lacks checkpoint provenance; regenerate it first")
-    partial.write_text(json.dumps({"split":benchmark["split"],"input_mode":"backbone_only","models":result,"paired_records":records,**provenance},indent=2))
+    partial.write_text(json.dumps({"split":benchmark["split"],"input_mode":"backbone_only",
+                                   "pairing_verification": mode,
+                                   "models":result,"paired_records":records,**provenance},indent=2))
     partial.replace(args.output)
 
 

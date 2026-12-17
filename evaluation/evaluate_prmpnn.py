@@ -78,6 +78,10 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
     if not 0 <= shard_id < num_shards:
         raise ValueError("invalid shard index")
     assigned = cids[shard_id::num_shards]
+    # Hash the checkpoint bytes before loading so the provenance record always
+    # describes the model that was actually evaluated, even if the file on disk
+    # were replaced while the run is in flight.
+    checkpoint_sha = hashlib.sha256(Path(checkpoint).read_bytes()).hexdigest()
     model = load_model(checkpoint, device)
     priors = PriorsBundle.load(device)
     cache = EncodedContexts(root / "cache/encoded", priors, device)
@@ -110,17 +114,19 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
         else:
             contexts = cache.get(structure, cached=(split == "val"))
             fields = model.fields(structure)
-        cov = {"evaluated": 0, "skipped": []}
+        cov = {"evaluated": 0, "skipped": [], "rows": {}}
         for scope, task_name, policy, seed in expected_tasks:
+            task_key = f"{scope}|{task_name}|{policy}|{seed}"
             task = task_for(
                 structure, scope, task_name, policy,
                 benchmark_seed(seed, cid, task_name, scope, policy),
             )
             if task is None:
-                cov["skipped"].append(f"{scope}|{task_name}|{policy}|{seed}")
+                cov["skipped"].append(task_key)
                 skipped += 1
                 continue
             cov["evaluated"] += 1
+            rows_before = len(records)
             details = {}
             pred = design_complex(
                 model, priors, structure, task, contexts=contexts, fields=fields, diagnostics=details
@@ -145,6 +151,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
                             row, condition=f"{scope}|{task_name}|{policy}/{name}",
                             complex_id=cid, seed=seed, region=region,
                         ))
+            cov["rows"][task_key] = len(records) - rows_before
         coverage[cid] = cov
         if i % 10 == 0 or i == len(assigned):
             print(json.dumps({
@@ -153,7 +160,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
             }), flush=True)
     result = {
         "split": split, "checkpoint": str(checkpoint), "input_mode": "backbone_only",
-        "checkpoint_sha256": hashlib.sha256(Path(checkpoint).read_bytes()).hexdigest(),
+        "checkpoint_sha256": checkpoint_sha,
         "source": list(source), "cids": assigned, "skip": skipped,
         "coverage": coverage,
         "records": records, "summary": summary(records, comp), "diagnostics": diagnostics,

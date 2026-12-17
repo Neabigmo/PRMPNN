@@ -1,6 +1,7 @@
 """Architectural and iterative mechanism ablations on the single final PRMPNN checkpoint."""
 from copy import deepcopy
 from dataclasses import replace
+from pathlib import Path
 
 import torch
 
@@ -13,12 +14,35 @@ from . import contexts, setup, write
 
 @torch.no_grad()
 def main():
-    args, base_model, priors, examples = setup(__doc__)
+    args, base_model, priors, examples = setup(__doc__, extra=(
+        ("--benchmark", dict(type=Path, required=True,
+                             help="merged benchmark evaluation supplying the full-model control rows")),
+    ))
     manifests = SplitManifests(args.root, args.checkpoint if args.split == "test" else None)
+    import json as _json
+    benchmark = _json.loads(args.benchmark.read_text())
+    if benchmark.get("checkpoint_sha256") != args.checkpoint_sha256:
+        raise ValueError(
+            "Control benchmark does not originate from this checkpoint; regenerate "
+            "the merged benchmark evaluation first"
+        )
+    control = {}
+    for r in benchmark["records"]:
+        if (r["condition"].startswith("interface_region|joint|joint_random/")
+                and r["region"] == "interface_5A" and r["seed"] == 20261190):
+            key = (r["complex_id"], r["condition"].rsplit("/", 1)[-1])
+            if key in control:
+                raise ValueError(f"Duplicate benchmark control row {key}")
+            control[key] = r
+    if not control:
+        raise ValueError("Benchmark carries no joint-random interface control rows")
     opts = base_model.options
 
     variants = {}
-    variants["full_prmpnn"] = deepcopy(base_model)
+    # The full-model reference is not re-predicted here: its rows are copied from
+    # the archived benchmark evaluation below, because re-prediction is not
+    # bit-exact across runs and the control is defined as the benchmark prediction
+    # for the identical task.
     variants["single_pass_no_iter"] = deepcopy(base_model)
     variants["single_pass_no_iter"].options = replace(opts, rounds=0, site_steps=0)
     variants["no_global_iteration"] = deepcopy(base_model)
@@ -53,10 +77,18 @@ def main():
             lambda mod, inp, out: torch.zeros_like(out))
         variants["protein_no_cross_pose_attention"] = m_nopose
 
+        # Attention-only knockout isolates candidate competition; bypassing the
+        # whole block also removes the residual feed-forward sublayer, so the two
+        # variants are reported separately and only the former licenses claims
+        # about competition specifically.
         m_nocomp = deepcopy(base_model)
-        m_nocomp.adapters[0].competition.register_forward_hook(
-            lambda mod, inp, out: inp[0])
+        m_nocomp.adapters[0].competition.attention_enabled = False
         variants["protein_no_candidate_competition"] = m_nocomp
+
+        m_noblock = deepcopy(base_model)
+        m_noblock.adapters[0].competition.register_forward_hook(
+            lambda mod, inp, out: inp[0])
+        variants["protein_no_competition_block"] = m_noblock
 
         m_hardsterics = deepcopy(base_model)
         m_hardsterics.options = replace(opts, p_soft_sterics=False, r_soft_sterics=False)
@@ -99,6 +131,12 @@ def main():
                     m, complex_id=s.id, condition=f"no_rna_stem_shield/{polymer}",
                     seed=20261190, region="interface_5A",
                 ))
+        # Full-model control rows are copied verbatim from the archived benchmark.
+        for polymer in ("protein", "rna"):
+            key = (s.id, polymer)
+            if key not in control:
+                raise ValueError(f"Missing archived full-model control for {key}")
+            rows.append(dict(control[key], condition=f"full_prmpnn/{polymer}"))
 
     write(args, rows, summary=summary(rows, manifests.components()))
 

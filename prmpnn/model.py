@@ -55,9 +55,14 @@ class ModelOptions:
 
 
 class PRMPNN(nn.Module):
-    """Bilateral protein-RNA inverse-folding adapter with unified Dueling physics and optional pose attention."""
+    """Bilateral protein-RNA inverse-folding adapter with unified Dueling physics and optional pose attention.
 
-    def __init__(self, conformers: ConformerLibrary, options: ModelOptions = ModelOptions()):
+    Options are mandatory: bare Python defaults used to construct a compact symmetric
+    variant that differs from the formal asymmetric configuration, so the same class
+    name described two different architectures depending on the entry point. Every
+    construction site must now state its configuration explicitly."""
+
+    def __init__(self, conformers: ConformerLibrary, options: ModelOptions):
         super().__init__()
         self.options = options
         p_pose = options.pose_attention if options.p_pose_attention is None else options.p_pose_attention

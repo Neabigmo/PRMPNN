@@ -101,17 +101,28 @@ def site_logits(model, prepared: Prepared, side: int, idx: int, base: torch.Tens
 
 def batch_site_logits(model, prepared: Prepared, side: int, ids: torch.Tensor,
                       base: torch.Tensor, belief: tuple[torch.Tensor, torch.Tensor],
-                      steps: int, *, tokens=None, visible=None, shift=None) -> torch.Tensor:
-    """Local self-consistent fixed-point refinement under exact causal prefix state."""
+                      steps: int, *, tokens=None, visible=None, shift=None,
+                      feature_override: torch.Tensor | None = None) -> torch.Tensor:
+    """Local self-consistent fixed-point refinement under exact causal prefix state.
+
+    feature_override replaces the freshly computed interaction features and is the
+    mechanism for counterfactual decision-time interventions: every other input
+    (causal prefix, beliefs, shifts, partner context, iteration count) is kept
+    bit-identical to the real decision, so output differences isolate the feature
+    contribution at the actual moment of commitment."""
     field, partner = prepared.fields[side], prepared.fields[1 - side]
     q = base.softmax(-1)
     output = base
     current_prior = base
-    data = features(field, partner, belief[side], belief[1 - side], ids)
+    data = features(field, partner, belief[side], belief[1 - side], ids) if feature_override is None else feature_override
     p_ctx = model.partner_context(side, field, partner, ids, prepared.contexts[1 - side].h[0], belief[1 - side])
     adapter = model.adapters[side]
     update_node = steps > 0 and tokens is not None
-    for _ in range(max(1, steps)):
+    # steps=0 means exactly zero local refinement: the uncorrected causal prior is
+    # returned. A clamped minimum of one iteration would still apply the direct
+    # candidate-logit correction, so zero-step ablations could not be interpreted
+    # as removing local correction.
+    for _ in range(steps):
         dh, dl = adapter(
             data, field.conformer_ok[ids], prepared.contexts[side].h[0][ids],
             current_prior, q, field.gate[ids], field.geometry[ids], field.exposed[ids],

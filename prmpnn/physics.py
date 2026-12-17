@@ -11,6 +11,10 @@ FEATURE_COUNT = 24
 GEOMETRY_COUNT = 31
 POSE_COUNT = 23
 ACTIVE_GATE = .05
+# Architecture constants, not tuneable hyperparameters: they shape tensor
+# layouts the trained weights depend on. The keys of the same name in
+# configs/default.json are descriptive; train.py refuses inconsistent values.
+PARTNER_CATEGORIES = 4
 
 
 def _norm(x):
@@ -300,7 +304,7 @@ def features(field, partner, q, partner_q, ids):
     backbone = _probe(field, ids, xyz, bk.flatten(1,2), bprops, partner.mask[k].flatten(1),
                       backbone_out.flatten(1,2), torch.zeros_like(backbone_out.flatten(1,2)),backbone=True)
     lookup = partner_q[k] if partner_q.ndim==2 else partner_q[torch.arange(len(ids),device=ids.device)[:,None],k]
-    mass, category = lookup.topk(4,dim=-1)
+    mass, category = lookup.topk(PARTNER_CATEGORIES,dim=-1)
     mass = mass / mass.sum(-1,keepdim=True)
     hood = k[...,None]
     supported = partner.conformer_ok[hood,category]

@@ -1,4 +1,5 @@
-"""Biophysical localization ('where repairs happen') and counterfactual channel attribution ('why repairs happen')."""
+"""Biophysical localization ('where repairs happen') and decision-time counterfactual
+channel attribution ('which interaction channels the repaired decisions causally depend on')."""
 from collections import defaultdict
 from dataclasses import replace
 
@@ -13,7 +14,7 @@ from evaluation.readout_labels import load_labels
 from prmpnn import design_complex
 from prmpnn.chemistry import PROTEIN_ALPHABET, RNA_ALPHABET
 from prmpnn.frames import virtual_cb
-from prmpnn.inference import direct_prior, initialize, pin, prepare
+from prmpnn.inference import _one_site, batch_site_logits, decode, direct_prior, initialize, pin, prepare
 from prmpnn.physics import ACTIVE_GATE, features
 from . import contexts, setup, write
 
@@ -269,41 +270,67 @@ def main():
                 stem_pairs[mname]["wc"] += int(wc_exact[seq[left], seq[right]].sum())
                 stem_pairs[mname]["wobble"] += int(wobble_exact[seq[left], seq[right]].sum())
 
-        # Counterfactual channel attribution on repaired sites
+        # Decision-time counterfactual channel attribution on repaired sites.
+        # The exact greedy trajectory is replayed; at each repaired interface site
+        # the causal pre-commitment state (only earlier positions visible, exact
+        # prefix decoding, self-consistency steps, partner context) is used to
+        # recompute the decision with full versus channel-group-masked interaction
+        # features. The replayed trajectory must reproduce the designed sequence
+        # bit-exactly, otherwise the measured states were not the real decision
+        # states and the complex raises rather than silently mis-attributing.
         prep = prepare(model, priors, st, t_if, ctx, fields)
         state = initialize(model, prep)
-        full_vis_belief = tuple(pin(m_if[i], torch.ones_like(m_if[i], dtype=torch.bool), state.belief[i]) for i in (0, 1))
+        rep = {}
         for side, ch_groups, store, mask_s in (
             (0, PROT_CHANNEL_GROUPS, prot_attr, pm),
             (1, RNA_CHANNEL_GROUPS, rna_attr, rm),
         ):
-            rep_sites = torch.where(mask_s & (b_if[side] != st.targets[side]) & (m_if[side] == st.targets[side]))[0]
-            if not len(rep_sites):
-                continue
-            f_side, p_side = fields[side], fields[1 - side]
-            raw_data = features(f_side, p_side, full_vis_belief[side], full_vis_belief[1 - side], rep_sites)
-            adapter = model.adapters[side]
-            base_lg = state.logits[side][rep_sites]
-            q_loc = base_lg.softmax(-1)
-            _, dl_full = adapter(
-                raw_data, f_side.conformer_ok[rep_sites], ctx[side].h[0][rep_sites],
-                base_lg, q_loc, f_side.gate[rep_sites], f_side.geometry[rep_sites],
-                f_side.exposed[rep_sites], candidate_only=True,
-            )
-            y_nat = st.targets[side][rep_sites]
-            y_wrong = b_if[side][rep_sites]
-            full_margin = (dl_full.gather(1, y_nat[:, None]) - dl_full.gather(1, y_wrong[:, None])).squeeze(-1)
-            for gname, ch_idx in ch_groups.items():
-                masked_data = raw_data.clone()
-                masked_data[..., ch_idx] = 0.0
-                _, dl_m = adapter(
-                    masked_data, f_side.conformer_ok[rep_sites], ctx[side].h[0][rep_sites],
-                    base_lg, q_loc, f_side.gate[rep_sites], f_side.geometry[rep_sites],
-                    f_side.exposed[rep_sites], candidate_only=True,
+            sites = torch.where(mask_s & (b_if[side] != st.targets[side]) & (m_if[side] == st.targets[side]))[0]
+            rep[side] = (set(sites.tolist()), ch_groups, store)
+        if any(rep[side][0] for side in (0, 1)):
+            tokens = tuple(t.clone() for t in prep.tokens)
+            visible = tuple(v.clone() for v in prep.visible)
+            rollouts = tuple(
+                w.start_rollout(c, t, v, rank, design_mask=design, delta_h_struct=shift)
+                for w, c, t, v, rank, design, shift in zip(
+                    prep.wrappers, prep.contexts, tokens, visible,
+                    prep.task.ranks, prep.task.design, state.shift,
                 )
-                m_margin = (dl_m.gather(1, y_nat[:, None]) - dl_m.gather(1, y_wrong[:, None])).squeeze(-1)
-                drops = (full_margin - m_margin).clamp_min(0.0).tolist()
-                store[gname].extend(drops)
+            )
+            for side, i in prep.task.order:
+                wrapper, rollout = prep.wrappers[side], rollouts[side]
+                prior = wrapper.advance_site(rollout, i)
+                if i in rep[side][0] and fields[side].gate[i] > ACTIVE_GATE:
+                    belief = tuple(pin(t, v, p) for t, v, p in zip(tokens, visible, state.belief))
+                    ids = torch.tensor([i], device=device)
+                    base = decode(prep, side, tokens[side], visible[side], state.shift[side])[i][None]
+                    kw = dict(tokens=tokens[side][None], visible=visible[side][None], shift=state.shift[side])
+                    f_side, p_side = fields[side], fields[1 - side]
+                    data_full = features(f_side, p_side, belief[side], belief[1 - side], ids)
+                    steps = model.options.site_steps
+                    full = batch_site_logits(model, prep, side, ids, base, belief, steps, **kw)[0]
+                    y_nat, y_wrong = int(st.targets[side][i]), int(b_if[side][i])
+                    full_margin = float(full[y_nat] - full[y_wrong])
+                    for gname, ch_idx in rep[side][1].items():
+                        masked = data_full.clone()
+                        masked[..., ch_idx] = 0.0
+                        m_out = batch_site_logits(model, prep, side, ids, base, belief, steps,
+                                                  feature_override=masked, **kw)[0]
+                        # Signed drop: positive means the channel group helped the
+                        # native identity win at the actual decision moment; negative
+                        # means it argued against the repair. No truncation.
+                        rep[side][2][gname].append(
+                            full_margin - float(m_out[y_nat] - m_out[y_wrong]))
+                logits = _one_site(model, prep, state, side, i, tokens, visible, model.options.site_steps, prior)
+                value = logits.argmax()
+                tokens[side][i] = value
+                visible[side][i] = True
+                wrapper.commit_site(rollout, i, value)
+            if not all(torch.equal(tokens[sd], m_if[sd]) for sd in (0, 1)):
+                raise ValueError(
+                    f"Attribution replay diverged from the benchmark trajectory for {cid}: "
+                    "measured states cannot be certified as the real decision states"
+                )
 
         records.append({"complex_id": cid, "pair_transitions": transitions})
 
@@ -359,10 +386,20 @@ def main():
     }
 
     def norm_attr(store):
-        means = {k: float(np.mean(v)) if v else 0.0 for k, v in store.items()}
-        tot = max(sum(means.values()), 1e-6)
-        return {k: {"mean_logit_drop": round(val, 4), "share_pct": round(100.0 * val / tot, 2), "n_sites": len(store[k])}
-                for k, val in means.items()}
+        out = {}
+        for k, v in store.items():
+            if not v:
+                out[k] = {"mean_signed_logit_drop": None, "median_signed_logit_drop": None,
+                          "frac_positive": None, "n_sites": 0}
+                continue
+            arr = np.asarray(v)
+            out[k] = {
+                "mean_signed_logit_drop": round(float(arr.mean()), 4),
+                "median_signed_logit_drop": round(float(np.median(arr)), 4),
+                "frac_positive": round(float((arr > 0).mean()), 3),
+                "n_sites": len(v),
+            }
+        return out
 
     write(
         args, records,

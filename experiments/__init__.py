@@ -26,6 +26,10 @@ def setup(description, extra=()):
     manifests = SplitManifests(args.root, args.checkpoint if args.split == "test" else None)
     labels = manifests.interface_labels(args.split)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    # Hash the checkpoint bytes at load time: the provenance written at the end
+    # of the experiment must describe the model actually used, even if the file
+    # on disk were replaced mid-run.
+    args.checkpoint_sha256 = checkpoint_sha256(args.checkpoint)
     model = load_model(args.checkpoint,device)
     priors = PriorsBundle.load(device)
 
@@ -54,8 +58,9 @@ def checkpoint_sha256(path):
 def write(args, records, **metadata):
     args.output.parent.mkdir(parents=True,exist_ok=True)
     tmp=args.output.with_suffix(".partial")
+    sha = getattr(args, "checkpoint_sha256", None) or checkpoint_sha256(args.checkpoint)
     tmp.write_text(json.dumps({"split":args.split,"checkpoint":str(args.checkpoint),
-                               "checkpoint_sha256":checkpoint_sha256(args.checkpoint),
+                               "checkpoint_sha256":sha,
                                "input_mode":"backbone_only",
                                "records":records,**metadata},indent=2))
     tmp.replace(args.output)

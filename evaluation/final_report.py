@@ -45,6 +45,12 @@ def verify_provenance(payload, name, sha256):
         )
 
 
+def cell(text) -> str:
+    """Escape a dynamic table cell: condition names carry literal pipes which
+    split columns in most Markdown renderers even inside backticks."""
+    return str(text).replace("|", "\\|")
+
+
 def render_summary_table(raw_ts: dict) -> list[str]:
     test_sum = raw_ts.get("summary", raw_ts)
     lines = [
@@ -61,7 +67,7 @@ def render_summary_table(raw_ts: dict) -> list[str]:
             md = r.get("model_recovery", r.get("model"))
             pv = format(r["p_holm"], ".4g") if "p_holm" in r else "—"
             lines.append(
-                f"| `{cond}` | `{region}` | {100*pr:.2f} | {100*md:.2f} | "
+                f"| `{cell(cond)}` | `{region}` | {100*pr:.2f} | {100*md:.2f} | "
                 f"**{r['delta_pp']:+.3f}** | [{lo:+.3f}, {hi:+.3f}] | {r['complexes']} | "
                 f"{r['repairs']} | {r['regressions']} | {pv} |"
             )
@@ -109,8 +115,13 @@ def main(root: Path):
     from evaluation.metrics import summary
     verify_comparators(load(res / "benchmark/TEST_SUMMARY.json"),external.get("paired_records",{}))
     ext = {model:summary(records,groups) for model,records in external["paired_records"].items()}
-    abl = abl_payload["summary"]
-    hyb = hyb_payload["summary"]
+    pairing_mode = external.get("pairing_verification")
+    if pairing_mode is None:
+        raise ValueError("Baseline comparison lacks a pairing-verification declaration; regenerate it")
+    # Display tables are re-derived from the verified records themselves rather
+    # than trusting payload summaries that could in principle disagree with them.
+    abl = summary(abl_payload["records"], groups)
+    hyb = summary(hyb_payload["records"], groups)
 
     opts = tsum.get("options", {})
     n_components = len(set(groups.values()))
@@ -132,6 +143,14 @@ def main(root: Path):
         "## 2. External Baselines (`Train-1641` Retrained & Official Upstream Pretrained)",
         "",
     ]
+    if pairing_mode == "scalar_legacy":
+        lines.append(
+            "> **Pairing evidence level: scalar-only.** These comparisons were imported "
+            "from archived scalar summaries. Population keys and scalar protocol consistency "
+            "are verified, but per-position pairing with the benchmark cannot be proven for "
+            "them; treat exact small-margin differences with caution.",
+            "",
+        )
 
     for mname, stats in ext.items():
         lines.extend([
@@ -144,11 +163,16 @@ def main(root: Path):
             r = regs.get("interface_5A")
             if r:
                 lo, hi = r["ci95_pp"]
-                lines.append(f"| `{cname}` | {r['delta_pp']:+.3f} | [{lo:+.3f}, {hi:+.3f}] | {r['repairs']} | {r['regressions']} | {r['complexes']} |")
+                lines.append(f"| `{cell(cname)}` | {r['delta_pp']:+.3f} | [{lo:+.3f}, {hi:+.3f}] | {r['repairs']} | {r['regressions']} | {r['complexes']} |")
         lines.append("")
 
     lines.extend([
         "## 3. Nested data fractions and a control conditional on design masks and ranks",
+        "",
+        "Each fraction arm is an independently trained model with its own templates and "
+        "calibration fitted on its own subset; the checkpoint reference carried by this "
+        "file identifies the sealed benchmark the arms are aligned against, not a shared "
+        "model. Predictions across arms are matched by content fingerprint.",
         "",
         "| Training Regimen | Train Complexes | Protein 5Å Gain (pp) | RNA 5Å Gain (pp) |",
         "|---|---:|---:|---:|",
@@ -255,21 +279,29 @@ def main(root: Path):
     # totals alone cannot establish retention; only these four-way counts can.
     transitions = {}
     complexes_with_pairs = 0
+    complexes_total = 0
+    complexes_missing = 0
     for record in bio.get("records", []):
+        complexes_total += 1
         pt = record.get("pair_transitions") or {}
         if not pt:
+            complexes_missing += 1
             continue
         complexes_with_pairs += 1
         for title, counts in pt.items():
             acc = transitions.setdefault(title, {"retained": 0, "lost": 0, "gained": 0, "neither": 0})
             for k in acc:
+                missing = [kk for kk in acc if kk not in counts]
+                if missing:
+                    raise ValueError(f"Pair-transition record missing classes {missing}; regenerate the analysis")
                 acc[k] += counts.get(k, 0)
     if transitions:
         lines.extend([
             "",
             "### 6.2b Paired stem base-pair transitions at identical proxy pairs",
             "",
-            f"Aggregated over `{complexes_with_pairs}` complexes with designed stem pairs. "
+            f"Aggregated over `{complexes_with_pairs}` of `{complexes_total}` analysed complexes "
+            f"with designed stem pairs (`{complexes_missing}` contribute no pairs and are excluded). "
             "`retained` = canonical before and after, `lost` = canonical only before, "
             "`gained` = canonical only after, `neither` = non-canonical in both.",
             "",
@@ -286,16 +318,30 @@ def main(root: Path):
 
     lines.extend([
         "",
-        "### 6.3 Descriptive channel perturbations on repaired sites",
+        "### 6.3 Decision-time channel interventions on repaired sites",
         "",
+        "At each repaired interface site the exact greedy trajectory is replayed and one "
+        "channel group is masked at the causal decision moment (only earlier positions "
+        "visible). Positive signed margin drops mean the group helped the native identity "
+        "win; negative values mean it argued against the repair. Replay fidelity is "
+        "verified bit-exactly against the benchmark trajectory per complex.",
+        "",
+        "| Side | Channel group | Sites | Mean signed drop | Median signed drop | Fraction positive |",
+        "|---|---|---:|---:|---:|---:|",
     ])
     for side in ("protein", "rna"):
         for ch, d in bio["channel_attribution"][side].items():
-            lines.append(f"- **`{side}` · {ch}**: `{d['share_pct']:.1f}%` of positive margin (`Δlogit = {d['mean_logit_drop']:.3f}`).")
+            if d.get("n_sites"):
+                lines.append(
+                    f"| `{side}` | {cell(ch)} | {d['n_sites']} | {d['mean_signed_logit_drop']:+.3f} | "
+                    f"{d['median_signed_logit_drop']:+.3f} | {d['frac_positive']:.2f} |"
+                )
+            else:
+                lines.append(f"| `{side}` | {cell(ch)} | 0 | — | — | — |")
 
     lines.extend([
         "",
-        f"## 7. AlphaFold 3 Single-Sequence Co-Folding Validation (`{af3['n_complexes_evaluated']}` Independent Clusters)",
+        f"## 7. AlphaFold 3 Single-Sequence Co-Folding Validation (`{af3['n_complexes_evaluated']}` complexes; cluster independence not verified here)",
         "",
         "| Condition | Mean ipTM ↑ | Median ipTM ↑ | Mean iPAE_min (Å) ↓ | Median Pocket iRMSD (Å) ↓ | ipTM ≥ 0.50 (%) |",
         "|---|---:|---:|---:|---:|---:|",
@@ -322,6 +368,22 @@ def main(root: Path):
             f"- **Decoy `{dk}` (`n={d['n_complexes']}`)**: Prior win rate `{d['prior_win_rate_pct']:.1f}%` (AUROC `{d['prior_auroc_pct']:.1f}%`) vs "
             f"**PRMPNN `{d['prmpnn_win_rate_pct']:.1f}%` (AUROC `{d['prmpnn_auroc_pct']:.1f}%`)**."
         )
+    pareto = rob.get("temperature_pareto_summary")
+    if pareto:
+        lines.extend([
+            "",
+            "**Sampling temperature Pareto** (mean interface accuracy / sequence diversity trade-off):",
+            "",
+            "| Temperature | Method | Prot Mean Acc (%) | Prot Diversity (%) | RNA Mean Acc (%) | RNA Diversity (%) |",
+            "|---:|---|---:|---:|---:|---:|",
+        ])
+        for temp, methods in sorted(pareto.items(), key=lambda kv: float(kv[0])):
+            for method in sorted(methods):
+                d = methods[method]
+                lines.append(
+                    f"| `{temp}` | `{cell(method)}` | {d['protein']['mean_acc']:.2f} | {d['protein']['diversity']:.2f} | "
+                    f"{d['rna']['mean_acc']:.2f} | {d['rna']['diversity']:.2f} |"
+                )
 
     lines.extend([
         "",
@@ -333,6 +395,45 @@ def main(root: Path):
             f"- **`{c['complex_id']}`**: Protein `{c['protein_delta_pp']:+.2f} pp` (`{c['protein_repairs']}/{c['protein_regressions']}`), "
             f"RNA `{c['rna_delta_pp']:+.2f} pp` (`{c['rna_repairs']}/{c['rna_regressions']}`)."
         )
+
+    cohort_path = res / "benchmark/EXTERNAL_SUMMARY.json"
+    if cohort_path.exists():
+        cohort = load(cohort_path)
+        verify_provenance(cohort, "EXTERNAL_SUMMARY", sha)
+        lines.extend([
+            "",
+            "## 10. Prospective Temporal-Holdout Cohort",
+            "",
+            "Complexes released after the benchmark construction cutoff, never touched during "
+            "model selection. Small cohort; intervals are wide by construction.",
+            "",
+        ])
+        sens = cohort.get("complete_anchor_sensitivity")
+        for label, block in (("full cohort", cohort.get("summary")), ("complete-anchor sensitivity", sens)):
+            if not block:
+                continue
+            lines.append(f"**{label}**:")
+            lines.append("")
+            lines.append("| Condition | Region | Prior (%) | PRMPNN (%) | Gain (pp) | Cluster 95% CI (pp) | Complexes |")
+            lines.append("|---|---:|---:|---:|---:|---:|---:|")
+            for cond in sorted(block):
+                r = block[cond].get("interface_5A")
+                if not r or not cond.startswith("interface_region|joint|joint_random"):
+                    continue
+                lo, hi = r["ci95_pp"]
+                lines.append(
+                    f"| `{cell(cond)}` | interface_5A | {100*r['prior_recovery']:.2f} | {100*r['model_recovery']:.2f} | "
+                    f"**{r['delta_pp']:+.3f}** | [{lo:+.3f}, {hi:+.3f}] | {r['complexes']} |"
+                )
+            lines.append("")
+    else:
+        lines.extend([
+            "",
+            "## 10. Prospective Temporal-Holdout Cohort",
+            "",
+            "_Not yet evaluated. The cohort pipeline is prepared; results are added here once "
+            "the sealed corrected model has been evaluated against it._",
+        ])
 
     (res / "benchmark/FINAL_REPORT.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("Wrote clean FINAL_REPORT.md")
