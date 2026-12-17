@@ -12,6 +12,26 @@ from data_pipeline.splits import SplitManifests
 from prmpnn.conformers import ConformerLibrary, build_conformer_library
 
 
+def container_memory_bytes():
+    """Detect the effective memory limit of the current container, or None.
+
+    cgroup v2 writes "max" when unlimited; v1 writes a huge sentinel. Both are
+    treated as no detectable limit, as is any unreadable path (e.g. Windows)."""
+    for candidate in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
+        try:
+            raw = Path(candidate).read_text().strip()
+            if raw == "max":
+                continue
+            value = int(raw)
+            # v1 unlimited is a huge sentinel near LONG_MAX; anything above 1 TiB
+            # is not a real workload limit for this use.
+            if 0 < value < (1 << 40):
+                return value
+        except (OSError, ValueError):
+            continue
+    return None
+
+
 class EncodedContexts:
     def __init__(self, directory, priors, device):
         self.directory = Path(directory)

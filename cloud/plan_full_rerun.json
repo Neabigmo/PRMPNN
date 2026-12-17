@@ -1,0 +1,138 @@
+[
+  {
+    "name": "smoke_train",
+    "command": "python -u training/train.py --root . --config configs/default.json --output weights/smoke/candidate.pt --validation-dir weights/smoke/val --limit-train 64 --epochs 2",
+    "outputs": [
+      "weights/smoke/candidate.pt"
+    ],
+    "purpose": "End-to-end smoke test of the corrected pipeline on a small subset. Must succeed before any full run starts."
+  },
+  {
+    "name": "full_train",
+    "command": "python -u training/train.py --root . --config configs/default.json --output weights/prmpnn/prmpnn.pt --validation-dir weights/prmpnn/val",
+    "outputs": [
+      "weights/prmpnn/prmpnn.pt",
+      "weights/prmpnn/conformers.pt",
+      "weights/prmpnn/training_summary.json",
+      "weights/prmpnn/validation_seal.json"
+    ],
+    "purpose": "Formal full Train-1641 retraining with corrected Ser templates, validation selection and sealing."
+  },
+  {
+    "name": "test_shard_0",
+    "command": "python -u evaluation/evaluate_prmpnn.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --unlock-test-final --shard-id 0 --num-shards 4 --output results/benchmark/shards/test_0.json",
+    "outputs": [
+      "results/benchmark/shards/test_0.json"
+    ]
+  },
+  {
+    "name": "test_shard_1",
+    "command": "python -u evaluation/evaluate_prmpnn.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --unlock-test-final --shard-id 1 --num-shards 4 --output results/benchmark/shards/test_1.json",
+    "outputs": [
+      "results/benchmark/shards/test_1.json"
+    ]
+  },
+  {
+    "name": "test_shard_2",
+    "command": "python -u evaluation/evaluate_prmpnn.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --unlock-test-final --shard-id 2 --num-shards 4 --output results/benchmark/shards/test_2.json",
+    "outputs": [
+      "results/benchmark/shards/test_2.json"
+    ]
+  },
+  {
+    "name": "test_shard_3",
+    "command": "python -u evaluation/evaluate_prmpnn.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --unlock-test-final --shard-id 3 --num-shards 4 --output results/benchmark/shards/test_3.json",
+    "outputs": [
+      "results/benchmark/shards/test_3.json"
+    ]
+  },
+  {
+    "name": "merge_test",
+    "command": "python -u training/selector.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --shards results/benchmark/shards/test_0.json results/benchmark/shards/test_1.json results/benchmark/shards/test_2.json results/benchmark/shards/test_3.json --output results/benchmark/TEST_SUMMARY.json",
+    "outputs": [
+      "results/benchmark/TEST_SUMMARY.json"
+    ],
+    "purpose": "Shards run serially on the single GPU (parallel shard execution is not the default); merge enforces coverage, provenance and semantic minimums."
+  },
+  {
+    "name": "baselines_recompute",
+    "command": "python -u evaluation/evaluate_baselines.py --root . --benchmark results/benchmark/TEST_SUMMARY.json --output results/baselines/external.json",
+    "outputs": [
+      "results/baselines/external.json"
+    ],
+    "purpose": "Recompute path (no --references): full content-fingerprint pairing evidence."
+  },
+  {
+    "name": "ablation",
+    "command": "python -u experiments/ablation_study.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --benchmark results/benchmark/TEST_SUMMARY.json --output results/experiments/ablation_study.json",
+    "outputs": [
+      "results/experiments/ablation_study.json"
+    ]
+  },
+  {
+    "name": "alternating_hybrid",
+    "command": "python -u experiments/alternating_hybrid.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --benchmark results/benchmark/TEST_SUMMARY.json --output results/experiments/alternating_hybrid.json",
+    "outputs": [
+      "results/experiments/alternating_hybrid.json"
+    ]
+  },
+  {
+    "name": "iteration_dynamics",
+    "command": "python -u experiments/iteration_dynamics.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --output results/experiments/iteration_dynamics.json",
+    "outputs": [
+      "results/experiments/iteration_dynamics.json"
+    ]
+  },
+  {
+    "name": "biophysics",
+    "command": "python -u experiments/biophysics_localization.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --output results/experiments/biophysics_localization.json",
+    "outputs": [
+      "results/experiments/biophysics_localization.json"
+    ]
+  },
+  {
+    "name": "robustness",
+    "command": "python -u experiments/robustness_pareto_decoys.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --output results/experiments/robustness_pareto_decoys.json",
+    "outputs": [
+      "results/experiments/robustness_pareto_decoys.json"
+    ]
+  },
+  {
+    "name": "case_studies",
+    "command": "python -u experiments/case_studies.py --root . --split test --checkpoint weights/prmpnn/prmpnn.pt --output results/experiments/case_studies.json",
+    "outputs": [
+      "results/experiments/case_studies.json"
+    ]
+  },
+  {
+    "name": "data_efficiency",
+    "command": "python -u experiments/data_efficiency.py --root . --checkpoint weights/prmpnn/prmpnn.pt --output results/experiments/data_efficiency.json --train-blind",
+    "outputs": [
+      "results/experiments/data_efficiency.json"
+    ],
+    "purpose": "Four nested fractions plus the partner-blind control, each an independently fitted model; merge requires the completed TEST_SUMMARY as reference population."
+  },
+  {
+    "name": "af3_cofolding",
+    "command": "python -u evaluation/evaluate_af3_cofolding.py --panel results/af3/panel.json --outputs-root results/af3/outputs --output results/experiments/af3_cofolding.json --checkpoint weights/prmpnn/prmpnn.pt",
+    "outputs": [
+      "results/experiments/af3_cofolding.json"
+    ],
+    "manual_prerequisite": "AF3 folding happens on the external AlphaFold server: export the panel (sequences from sealed benchmark + baseline predictions), submit folds manually, stage downloaded outputs under results/af3/outputs/. This step fails until those inputs exist; treat it as a follow-up stage if folding latency blocks the core delivery."
+  },
+  {
+    "name": "external_cohort",
+    "command": "python -u evaluation/evaluate_prmpnn.py --root . --split external --checkpoint weights/prmpnn/prmpnn.pt --output results/benchmark/EXTERNAL_SUMMARY.json",
+    "outputs": [
+      "results/benchmark/EXTERNAL_SUMMARY.json"
+    ],
+    "purpose": "Prospective temporal-holdout evaluation; the only genuinely blind evidence in the report."
+  },
+  {
+    "name": "final_report",
+    "command": "python -u evaluation/final_report.py .",
+    "outputs": [
+      "results/benchmark/FINAL_REPORT.md"
+    ]
+  }
+]

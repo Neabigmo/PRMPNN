@@ -93,7 +93,12 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
     skipped = 0
     coverage = {}
     expected_tasks = list(task_specs())
+    # Phase-level timing: the cloud review showed validation can cost more than
+    # training without anyone being able to say why. Waiting, structure reads,
+    # context encoding, inference and writing are accumulated separately.
+    timing = {"read_s": 0.0, "encode_s": 0.0, "inference_s": 0.0}
     for i, cid in enumerate(assigned, 1):
+        tick = time.monotonic()
         if split == "external":
             structure = external[cid][0]
         elif static is not None and cid in static.structures:
@@ -104,16 +109,19 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
                 raise ValueError("Complex file ID differs from manifest")
             if static is not None and split != "test":
                 static.structures[cid] = structure
+        timing["read_s"] += time.monotonic() - tick
         labels, _ = audited[cid]
         structure = replace(structure, interface=labels).to(device)
         base_readout = readout[cid].to(device)
         if base_readout.shape != structure.targets[1].shape:
             raise ValueError(f"RNA scoring mask length mismatch: {cid}")
+        tick = time.monotonic()
         if static is not None and split != "test":
             contexts, fields = static.get(structure, model)
         else:
             contexts = cache.get(structure, cached=(split == "val"))
             fields = model.fields(structure)
+        timing["encode_s"] += time.monotonic() - tick
         cov = {"evaluated": 0, "skipped": [], "rows": {}}
         for scope, task_name, policy, seed in expected_tasks:
             task_key = f"{scope}|{task_name}|{policy}|{seed}"
@@ -128,9 +136,11 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
             cov["evaluated"] += 1
             rows_before = len(records)
             details = {}
+            tick = time.monotonic()
             pred = design_complex(
                 model, priors, structure, task, contexts=contexts, fields=fields, diagnostics=details
             )
+            timing["inference_s"] += time.monotonic() - tick
             diagnostics.append(dict(details, complex_id=cid, scope=scope, task=task_name, policy=policy, seed=seed))
             reference_key = (cid, scope, task_name, policy, seed)
             baseline = static.references.get(reference_key) if static is not None else None
@@ -158,6 +168,9 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
                 "split": split, "shard": shard_id, "done": i, "total": len(assigned),
                 "seconds": time.monotonic() - started,
             }), flush=True)
+    timing["total_s"] = round(time.monotonic() - started, 2)
+    timing["complexes"] = len(assigned)
+    timing["tasks_evaluated"] = sum(c["evaluated"] for c in coverage.values())
     result = {
         "split": split, "checkpoint": str(checkpoint), "input_mode": "backbone_only",
         "checkpoint_sha256": checkpoint_sha,
@@ -165,6 +178,7 @@ def evaluate(root, split, checkpoint, source, out, device, count=0, allow_test=F
         "coverage": coverage,
         "records": records, "summary": summary(records, comp), "diagnostics": diagnostics,
         "base_readout_labels_available": any(r["region"] == "base_readout_4A" for r in records),
+        "timing": {k: (round(v, 2) if isinstance(v, float) else v) for k, v in timing.items()},
     }
     if split == "external":
         incomplete = {cid for cid,(s,_) in external.items() if not s.rna.atom_mask[:,15].all()}

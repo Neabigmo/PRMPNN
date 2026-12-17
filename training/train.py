@@ -131,6 +131,25 @@ def main():
         raise ValueError("partner_categories is an architecture constant of the implementation, not a tuneable config key")
     if cfg.get("partner_conformers", "all_collision_free") != "all_collision_free":
         raise ValueError("partner_conformers is an architecture constant of the implementation, not a tuneable config key")
+    # Context cache budgets are per-process memory. On a memory-capped container
+    # several processes each caching up to their budget can collectively exceed
+    # the limit and get the largest one SIGKILLed (the historical exit-137
+    # failure mode). Budgets are validated against the container limit when one
+    # is detectable; the check is skipped where cgroups are unavailable.
+    from training.build_cache import container_memory_bytes
+    total_budget_gib = int(cfg.get("train_context_budget_gib", 35)) + int(cfg.get("val_context_budget_gib", 2))
+    container = container_memory_bytes()
+    if container is not None:
+        # Reserve headroom for the python processes, model, activations, CUDA
+        # context, system page cache and packaging. 10 GiB is conservative for
+        # this workload on a single GPU; document any tighter fit explicitly.
+        headroom_gib = 10
+        if total_budget_gib + headroom_gib > container / 2**30:
+            raise ValueError(
+                f"context cache budgets ({total_budget_gib} GiB) plus {headroom_gib} GiB headroom "
+                f"exceed the container memory limit ({container / 2**30:.1f} GiB); lower "
+                "train_context_budget_gib in the config rather than risking an OOM kill"
+            )
     opts = ModelOptions.from_config(cfg, rounds=rounds, site_steps=site_steps)
     src_conf = args.output.parent / "conformers.pt"
     if args.output.parent.exists() and any(args.output.parent.iterdir()):
