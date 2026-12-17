@@ -160,6 +160,12 @@ def main():
     if args.validation_dir and args.validation_dir.exists() and any(args.validation_dir.iterdir()):
         raise FileExistsError("Use an empty validation directory to keep epoch candidates unambiguous")
     fit_library(args.root, src_conf, ids)
+    if args.validation_dir is not None:
+        # Epoch candidates are evaluated beside their own conformer library:
+        # load_model resolves conformers.pt next to the checkpoint path, so the
+        # validation staging directory needs a copy of this run's fit.
+        args.validation_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src_conf, args.validation_dir / "conformers.pt")
     conformers = load_library(src_conf, device)
     model = PRMPNN(conformers, opts).to(device)
     priors = PriorsBundle.load(device)
