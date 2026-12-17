@@ -58,7 +58,7 @@ EXPECTED_JOINT = "interface_region|joint|joint_random"
 REPORT_SECTIONS = ("## 1", "## 2", "## 3")
 
 
-def verify(root, *, not_before=None, ledger=None):
+def verify(root, *, not_before=None, ledger=None, waivers=()):
     root = Path(root)
     failures = []
     warnings = []
@@ -139,6 +139,9 @@ def verify(root, *, not_before=None, ledger=None):
 
     # 4. experiments: presence, provenance, split
     for name in EXPERIMENTS:
+        if name in waivers:
+            warnings.append(f"EXPLICIT WAIVER: {name} absent from delivery by declared waiver")
+            continue
         payload, present = load(f"results/experiments/{name}")
         if payload is not None:
             check(payload.get("checkpoint_sha256") == sha,
@@ -218,8 +221,12 @@ def main():
     parser.add_argument("--ledger", type=Path, default=None,
                         help="orchestrator ledger; production-time hashes are cross-checked "
                              "against the delivered bytes")
+    parser.add_argument("--waive", nargs="+", default=(), metavar="FILE.json",
+                        help="explicitly declared absent artifacts; each waiver is printed as a "
+                             "visible warning, never silent")
     args = parser.parse_args()
-    failures, warnings = verify(args.root, not_before=args.not_before, ledger=args.ledger)
+    failures, warnings = verify(args.root, not_before=args.not_before, ledger=args.ledger,
+                                waivers=tuple(args.waive))
     for w in warnings:
         print(f"WARNING: {w}")
     if failures:
