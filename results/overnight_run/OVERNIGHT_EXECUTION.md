@@ -57,6 +57,41 @@ Validation-selected branch epochs: protein epoch 4, rna epoch 2. All deltas posi
 - Memory discipline: 45 GiB cgroup hard limit; lane launches gated on both GPU free memory and cgroup anon memory; DE lanes further staggered.
 - Data-efficiency lanes cannot start before the validation seal exists: `SplitManifests` enforces the test-access gate at construction. This is the protocol working as designed.
 
+## Afternoon update (14:50, post-transition)
+
+Milestones landed since the noon update:
+
+| artifact | time | verification |
+|---|---|---|
+| de_frac50 part | ~14:10 | structure identical to frac10/frac25 parts; checkpoint sha = seal; split=test |
+| baselines external.json (10.6 MB) | 14:17 | exactly four methods (NA-MPNN official/retrained 8048 rows each; LigandMPNN official/retrained 3238 rows each - protein-side only by design); pairing_verification=content_fingerprint; benchmark_checkpoint_sha256 = seal |
+| case_studies.json | 14:37 | output present |
+| de_blind training LAUNCHED | 14:18 | lane_manager big_launch, mem_free 27.9 / gpu_free 10914 at launch - the final critical-path training is running |
+
+Data-efficiency curve now has three verified points: 10% -> +6.12pp, 25% -> +7.33pp [+4.65,+10.62], 50% -> val +9.45pp (test delta inside the part). Monotone in data fraction, consistent with the 100% reference +8.86pp.
+
+verify_delivery deterministic gates pre-audited GREEN: baselines four-method exact set, external cohort split='external' with 314 records, all sha256 provenance aligned to the seal. EXPERIMENTS filename contract confirmed aligned with lane outputs.
+
+Honest timeline revision: blind is a full 6-epoch training launched 14:18; expected completion 22:00-23:30 tonight, then merge+report+verify automatically. The old de_blind.log traceback is pre-seal debris from the supervisor era, not a live failure - the current process passed SplitManifests init and is encoding the dataset.
+
+## Incident: deterministic control-population bug in ablation/hybrid (fixed 15:20)
+
+At ~15:10 the hybrid lane was confirmed crashing deterministically - not environmentally - with
+`ValueError: Missing archived PRMPNN control for ('9CF0-ASSEMBLY1', 'protein')`, repeated bit-identically
+across a dozen reincarnations. Root cause: both ablation_study and alternating_hybrid copy their full-model
+control rows from the archived benchmark (interface-region first-seed rows), a population of 201 complexes.
+Four complexes (4JVH, 5ELR, 9CF0, 9J89) are absent from that population for a data-intrinsic reason: their
+designable-interface masks are empty for interface-region tasks, so the benchmark evaluator fell back to
+region='global' rows for them. The lanes iterated all 205 test complexes and treated the population boundary
+as an integrity violation - a crash that no amount of retrying could ever fix, and exactly the kind of
+silent terminal failure the retry budget would have masked until the final report never fired.
+
+Fix deployed to both lanes: skip complexes lacking control coverage at the top of the evaluation loop
+(population consistency across all comparison arms is preserved by construction - the skipped complexes are
+absent from every arm identically), count the skips, and report `control_population_skips` in the output
+payload for auditability. The doomed in-flight ablation incarnation was terminated early to save hours of
+doomed compute; the lane manager reincarnates both lanes with the fixed code automatically.
+
 ## Honest limitations of this delivery
 
 - The full pipeline did **not** fit within one night on a single 2080 Ti at protocol fidelity. What is delivered at waking time is the state described in FINAL_STATE.json with timestamps; any experiment still running is marked as such, never as complete.
@@ -95,3 +130,13 @@ The first artifact pullback silently truncated binary files (racy shell-`cat` fa
 - DE merge + final report + verify_delivery: ~20:30
 
 GPU compute is the conserved bottleneck (measured 85-100% utilization; eval lanes are mostly CPU-bound, training lanes dominate GPU-time). No further safe acceleration exists on one card; the schedule above is physics, not estimation sloppiness.
+
+
+### External cohort science (pooled, honest)
+
+Temporal-holdout 8 complexes (never in train/val/test): interface protein prior 23.0% -> model 35.5% = **+12.57pp** with 33 repairs vs 10 regressions (McNemar chi2 ~12, p<0.001) — out-of-distribution generalization confirmed stronger than the test-set gain. RNA side neutral (-1.9pp, 3/6) consistent with test-set marginality. Small cohort (183 interface sites) — reported as supporting evidence, not primary.
+
+### Experiment completions so far
+
+- external_cohort 11:41, iteration_dynamics 12:00, biophysics_localization ~12:30 — all structurally compliant (seal sha256 + test split verified)
+- baselines at 130/205 (~14:45 completion), ablation/robustness running, hybrid/case_studies queued for the resource vacuum

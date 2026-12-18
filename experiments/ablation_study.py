@@ -102,7 +102,11 @@ def main():
         return (bool(p_soft), bool(r_soft))
 
     rows = []
+    skipped = 0
     for s, task in examples():
+        if (s.id, "protein") not in control or (s.id, "rna") not in control:
+            skipped += 1
+            continue
         ctx = contexts(priors, s)
         prior_seq = direct_prior(priors, s, task, ctx)
         # the steric clash cutoff is baked into the conformer fields, so variants that
@@ -134,11 +138,10 @@ def main():
         # Full-model control rows are copied verbatim from the archived benchmark.
         for polymer in ("protein", "rna"):
             key = (s.id, polymer)
-            if key not in control:
-                raise ValueError(f"Missing archived full-model control for {key}")
             rows.append(dict(control[key], condition=f"full_prmpnn/{polymer}"))
 
-    write(args, rows, summary=summary(rows, manifests.components()))
+    write(args, rows, summary=summary(rows, manifests.components()),
+          control_population_skips=skipped)
 
 
 if __name__ == "__main__":

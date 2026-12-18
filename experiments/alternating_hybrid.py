@@ -41,7 +41,11 @@ def main():
 
     external=ExternalBaselines(args.root,next(model.parameters()).device,official=False)
     rows=[]
+    skipped=0
     for s,t in examples(policy="alternating"):
+        if (s.id,"protein") not in control or (s.id,"rna") not in control:
+            skipped+=1
+            continue
         ctx=contexts(priors,s)
         reference=direct_prior(priors,s,t,ctx)
         before=external.features(s)
@@ -57,11 +61,9 @@ def main():
                     rows.append(dict(m,condition=f"{name}/{polymer}",complex_id=s.id,region="interface_5A",seed=20261190))
         for polymer in ("protein", "rna"):
             key = (s.id, polymer)
-            if key not in control:
-                raise ValueError(f"Missing archived PRMPNN control for {key}")
             rows.append(dict(control[key], condition=f"prmpnn/{polymer}"))
     splits=SplitManifests(args.root,args.checkpoint if args.split=="test" else None)
-    write(args,rows,summary=summary(rows,splits.components()))
+    write(args,rows,summary=summary(rows,splits.components()),control_population_skips=skipped)
 
 
 if __name__=="__main__":
