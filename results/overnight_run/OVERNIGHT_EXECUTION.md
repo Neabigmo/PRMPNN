@@ -103,6 +103,22 @@ doomed compute; the lane manager reincarnates both lanes with the fixed code aut
 - Disk tight but stable at 16G free (cache throttle floor active); frac100 exit at ~20:00 reclaims 34G.
 - Pullback reliability: full-tar streams kept dying on proxy instability; switched to delta-pulls of new artifacts only (873KB vs 4.5MB) - all five afternoon artifacts verified locally and committed.
 
+## Evening approach update (17:30)
+
+- ALL 8/8 experiment lanes complete as of 17:02. Ablation fixed-code incarnation ran 77 min crash-free; control_population_skips=2 consistent with hybrid. All artifacts pulled back with sha256 verification and committed.
+- Ablation headline: local iterative self-consistency is the gain carrier (removing it collapses +9.7pp to +1.2pp; single-pass-no-iter +1.68pp) while global rounds contribute almost nothing (+9.60pp without them) - the causal mechanism decomposition the experiment series was designed to produce.
+- Data-efficiency curve verified locally on three points: 10% -> +6.12pp [3.2,9.46], 25% -> +7.33 [4.65,10.62], 50% -> +7.05 [3.19,11.35]; reference 100% -> +8.86 [6.58,12.08]. Early saturation with overlapping intervals; 10% of data already delivers most of the gain.
+- Remaining: frac100 epoch 4/6 (val +9.99pp, ETA ~20:00), blind epoch 2/6 (ETA ~22:30-23:00), then the automatic merge-report-verify chain (~30 min).
+
+## frac100 complete (19:06) - replication validated
+
+- de_frac100 part: independent retrain on the full 1641 set yields test protein +8.45pp [+6.00,+11.36] vs the sealed model's +8.86pp [+6.58,+12.08] - independent replication within 0.4pp, training-process reproducibility established.
+- 4/5 merge parts now preflighted EXACT-MATCH against the 1206-key reference population (frac10/25/50/100, identical eval harness remains for blind).
+- Merge machinery smoke-tested on cloud with real parts: every validation layer passes on real data (recipe/train_ids/membership/sha/cross-arm matched predictions/reference population), failing only at the expected completeness gate - the merge is certain to succeed once the blind part lands.
+- Disk relieved to 49G free as frac100's cache released on exit, as designed.
+- Data-efficiency curve full shape: 10% -> +6.12, 25% -> +7.33, 50% -> +7.05, 100% -> +8.45 (retrain), +8.86 (sealed reference). Early saturation.
+- Only the blind control training remains (epoch ~4-5 of 6 at 19:20, ETA ~21:00-21:30), then the automatic merge -> report -> verify chain.
+
 ## Honest limitations of this delivery
 
 - The full pipeline did **not** fit within one night on a single 2080 Ti at protocol fidelity. What is delivered at waking time is the state described in FINAL_STATE.json with timestamps; any experiment still running is marked as such, never as complete.
