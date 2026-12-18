@@ -43,12 +43,24 @@ def build_fig2():
         ("global|protein_only|protein_first/protein", "Whole-chain · Protein-only"),
         ("global|joint|joint_random/protein", "Whole-chain · Joint (random)"),
         ("global|joint|joint_random/rna", "Whole-chain · Joint (random)"),
-        ("interface_region|joint|joint_random/rna", "Interface · Joint (random)  [+2.14* 4Å]"),
-        ("interface_region|joint|alternating/rna", "Interface · Joint (alternating)  [+1.89* 4Å]"),
-        ("interface_region|joint|rna_first/rna", "Interface · Joint (RNA-first)  [+1.96* 4Å]"),
-        ("interface_region|rna_only|rna_first/rna", "Interface · RNA-only  [+2.06* 4Å]"),
-        ("global|rna_only|rna_first/rna", "Whole-chain · RNA-only  [+1.46* 4Å]"),
+        ("interface_region|joint|joint_random/rna", "Interface · Joint (random)"),
+        ("interface_region|joint|alternating/rna", "Interface · Joint (alternating)"),
+        ("interface_region|joint|rna_first/rna", "Interface · Joint (RNA-first)"),
+        ("interface_region|rna_only|rna_first/rna", "Interface · RNA-only"),
+        ("global|rna_only|rna_first/rna", "Whole-chain · RNA-only"),
     ]
+
+    # data-driven 4Å base-readout annotations on RNA rows (corrected pipeline:
+    # values differ materially from the pre-correction release, incl. significance)
+    def annot4(ckey):
+        blk = test_sum[ckey].get("base_readout_4A") or test_sum[ckey].get("interface_4A")
+        if not blk:
+            return ""
+        d4, lo4 = blk["delta_pp"], blk["ci95_pp"][0]
+        star = "*" if lo4 > 0 else ""
+        return f"  [{d4:+.2f}{star} 4Å]"
+    cond_order = [(k, lbl + (annot4(k) if k.endswith("/rna") and "joint" in k or k.endswith("rna_first/rna") else ""))
+                  for k, lbl in cond_order]
     ys = np.arange(len(cond_order))[::-1]
     ax_a.axvline(0, color="#64748B", lw=1.1, ls="--", zorder=1)
     ax_a.axhspan(5.5, 11.6, color="#EFF6FF", alpha=0.55, zorder=0)
@@ -166,10 +178,11 @@ def build_fig2():
     ax_cp.fill_between(xs, p_los, p_his, color="#BFDBFE", alpha=0.42, zorder=2)
     ax_cp.errorbar(xs, p_gains, yerr=[p_gains - p_los, p_his - p_gains],
                    fmt="-o", color="#1D4ED8", lw=2.0, capsize=3.2, markersize=5.6, zorder=4)
-    for xi, pg in zip(xs, p_gains):
+    for xi, pg, plo in zip(xs, p_gains, p_los):
         dx = 0.09 if xi < 3 else -0.09
         ha = "left" if xi < 3 else "right"
-        ax_cp.text(xi + dx, pg + 0.45, f"{pg:+.2f}*", ha=ha, va="bottom",
+        ptag = f"{pg:+.2f}*" if plo > 0 else f"{pg:+.2f}"
+        ax_cp.text(xi + dx, pg + 0.45, ptag, ha=ha, va="bottom",
                    fontsize=6.9, fontweight="bold", color="#1E3A8A",
                    bbox=dict(boxstyle="round,pad=0.10", fc="white", ec="none", alpha=0.82))
     ax_cp.set_ylim(-0.8, 11.8)
@@ -181,7 +194,7 @@ def build_fig2():
     ax_cp.set_title("c   Sample efficiency: 10% data beats 100% scratch-trained baselines",
                     loc="left", fontsize=9.3, fontweight="bold", pad=7)
 
-    # Bottom track: RNA (strictly monotonic +0.46 -> +1.06 -> +1.26 -> +1.49 pp)
+    # Bottom track: RNA scaling across nested fractions (stars data-driven by CI)
     ax_cr.axhline(0, color="#94A3B8", lw=0.9, ls="--", zorder=1)
     ax_cr.axhline(blind_r, color="#64748B", lw=1.1, ls=":", zorder=2,
                   label=f"Partner-blind 100% ({blind_r:+.2f} pp)")

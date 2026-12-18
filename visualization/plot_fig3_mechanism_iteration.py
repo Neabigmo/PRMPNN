@@ -128,17 +128,25 @@ def build_fig3():
     ax_c.bar(ox, rg_5a, w, color="#EF4444", edgecolor="#7F1D1D", lw=0.9, label="RNA 5Å gain (pp)")
     ax_c.bar(ox + w, rg_4a, w, color="#F59E0B", edgecolor="#78350F", lw=0.9, label="RNA 4Å hotspot gain (pp)")
 
+    # data-driven significance stars: 95% CI excludes zero (corrected pipeline:
+    # several RNA schedules are non-significant and must not be starred)
+    sig_p = [tsum[pk]["interface_5A"]["ci95_pp"][0] > 0 for _, pk, _ in orders]
+    sig_r5 = [tsum[rk]["interface_5A"]["ci95_pp"][0] > 0 for _, _, rk in orders]
+    sig_r4 = [tsum[rk]["base_readout_4A"]["ci95_pp"][0] > 0 for _, _, rk in orders]
     for i in range(4):
-        ax_c.text(ox[i] - w, pg[i] + 0.18, f"+{pg[i]:.2f}*", ha="center", va="bottom", fontsize=6.5, color="#1E3A8A", fontweight="bold")
-        ax_c.text(ox[i], rg_5a[i] + 0.18, f"+{rg_5a[i]:.2f}*", ha="center", va="bottom", fontsize=6.5, color="#991B1B", fontweight="bold")
-        ax_c.text(ox[i] + w, rg_4a[i] + 0.18, f"+{rg_4a[i]:.2f}*", ha="center", va="bottom", fontsize=6.5, color="#92400E", fontweight="bold")
+        sp = "*" if sig_p[i] else ""
+        s5 = "*" if sig_r5[i] else ""
+        s4 = "*" if sig_r4[i] else ""
+        ax_c.text(ox[i] - w, pg[i] + 0.18, f"+{pg[i]:.2f}{sp}", ha="center", va="bottom", fontsize=6.5, color="#1E3A8A", fontweight="bold")
+        ax_c.text(ox[i], rg_5a[i] + 0.18, f"+{rg_5a[i]:.2f}{s5}", ha="center", va="bottom", fontsize=6.5, color="#991B1B", fontweight="bold")
+        ax_c.text(ox[i] + w, rg_4a[i] + 0.18, f"+{rg_4a[i]:.2f}{s4}", ha="center", va="bottom", fontsize=6.5, color="#92400E", fontweight="bold")
 
     ax_c.set_xticks(ox)
     ax_c.set_xticklabels([lbl for lbl, _, _ in orders], fontsize=7.5)
     ax_c.set_ylim(0, 11.4)
     ax_c.set_ylabel("Paired Test-205 Gain (pp)", fontsize=8.1, fontweight="bold")
     ax_c.legend(frameon=False, fontsize=6.7, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 1.02))
-    ax_c.set_title("c   Complete order-invariance across causal schedules (*p < 0.02)",
+    ax_c.set_title("c   Protein order-invariance across causal schedules (*95% CI excl. 0)",
                    loc="left", fontsize=9.4, fontweight="bold", pad=8)
 
     fig.savefig(OUT_DIR / "fig3_mechanism_iteration.pdf", bbox_inches="tight")
