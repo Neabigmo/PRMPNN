@@ -1,0 +1,19 @@
+{
+  "ts": 1797596124.0100307,
+  "state": {
+    "blind_running": false,
+    "part_frac10": true,
+    "part_frac25": true,
+    "part_frac50": true,
+    "part_frac100": true,
+    "part_blind": true,
+    "exp_ablation": true,
+    "exp_hybrid": true,
+    "exp_iteration": true,
+    "exp_biophysics": true,
+    "exp_robustness": true,
+    "exp_case_studies": true,
+    "exp_baselines": true,
+    "exp_external_cohort": true
+  }
+}

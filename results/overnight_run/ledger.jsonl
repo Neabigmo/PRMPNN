@@ -261,3 +261,70 @@
 {"step": "lane_manager", "ts": 1797572575.6492805, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
 {"step": "lane_manager", "ts": 1797572575.6495695, "event": "retry_queued", "lane": "hybrid"}
 {"step": "lane_manager", "ts": 1797572575.7670298, "event": "launch", "lane": "hybrid", "pid": 40695, "gpu_free": 7990, "mem_free": 17.0}
+{"step": "lane_manager", "ts": 1797573047.4399004, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797573047.440187, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797573047.6734364, "event": "launch", "lane": "hybrid", "pid": 41291, "gpu_free": 7810, "mem_free": 16.9}
+{"step": "lane_manager", "ts": 1797573519.5771012, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797573519.5773835, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797573519.7731812, "event": "launch", "lane": "hybrid", "pid": 41872, "gpu_free": 7802, "mem_free": 16.9}
+{"step": "lane_manager", "ts": 1797573991.5139716, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797573991.5142446, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797573991.7016072, "event": "launch", "lane": "hybrid", "pid": 42407, "gpu_free": 7800, "mem_free": 16.9}
+{"step": "lane_manager", "ts": 1797574463.7120683, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797574463.7123637, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797574463.8854408, "event": "launch", "lane": "hybrid", "pid": 42987, "gpu_free": 7780, "mem_free": 16.9}
+{"step": "lane_manager", "ts": 1797574664.9926765, "event": "launch", "lane": "case_studies", "pid": 43344, "gpu_free": 8388, "mem_free": 17.0}
+{"step": "lane_manager", "ts": 1797574684.9930923, "event": "adopted_existing_output", "lane": "external_cohort"}
+{"step": "lane_manager", "ts": 1797574730.275057, "event": "big_launch", "lane": "de_blind", "pid": 43585, "mem_free": 27.9, "gpu_free": 10914}
+{"step": "lane_manager", "ts": 1797574975.9309986, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797574975.93128, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797574976.0484133, "event": "launch", "lane": "hybrid", "pid": 43865, "gpu_free": 8228, "mem_free": 25.5}
+{"step": "lane_manager", "ts": 1797575538.2120833, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797575538.212367, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797575854.7200017, "event": "complete", "lane": "case_studies", "rc": 0, "ok": true}
+{"step": "lane_manager", "ts": 1797575854.9893427, "event": "launch", "lane": "hybrid", "pid": 44707, "gpu_free": 11022, "mem_free": 20.8}
+{"step": "lane_manager", "ts": 1797576281.0134058, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797576281.013691, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797576281.2354302, "event": "launch", "lane": "hybrid", "pid": 45353, "gpu_free": 10962, "mem_free": 18.0}
+{"step": "lane_manager", "ts": 1797576662.331647, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797576662.3322575, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797576662.527551, "event": "launch", "lane": "hybrid", "pid": 45839, "gpu_free": 10962, "mem_free": 17.8}
+{"step": "lane_manager", "ts": 1797577178.8167481, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797577178.8170216, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797577179.0976043, "event": "launch", "lane": "hybrid", "pid": 46365, "gpu_free": 10962, "mem_free": 17.8}
+{"step": "lane_manager", "ts": 1797577695.3120396, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797577695.3123343, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797577695.5209577, "event": "launch", "lane": "hybrid", "pid": 46923, "gpu_free": 10962, "mem_free": 17.8}
+{"step": "lane_manager", "ts": 1797577760.580234, "event": "complete", "lane": "ablation", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797577760.5805066, "event": "retry_queued", "lane": "ablation"}
+{"step": "lane_manager", "ts": 1797577760.8289974, "event": "launch", "lane": "ablation", "pid": 47221, "gpu_free": 11502, "mem_free": 17.8}
+{"step": "lane_manager", "ts": 1797578187.006319, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797578187.006506, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797578187.2167568, "event": "launch", "lane": "hybrid", "pid": 47692, "gpu_free": 11312, "mem_free": 17.8}
+{"step": "lane_manager", "ts": 1797578658.5712707, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797578658.5715399, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797578658.765808, "event": "launch", "lane": "hybrid", "pid": 48215, "gpu_free": 10892, "mem_free": 17.7}
+{"step": "lane_manager", "ts": 1797579220.229055, "event": "complete", "lane": "ablation", "rc": -15, "ok": false}
+{"step": "lane_manager", "ts": 1797579220.2292607, "event": "retry_queued", "lane": "ablation"}
+{"step": "lane_manager", "ts": 1797579220.4105103, "event": "launch", "lane": "ablation", "pid": 48800, "gpu_free": 10502, "mem_free": 17.7}
+{"step": "lane_manager", "ts": 1797579285.551523, "event": "complete", "lane": "hybrid", "rc": 0, "ok": true}
+{"step":"meta_watchdog","event":"revive_lane_manager","ts":1797579680}
+{"step": "lane_manager", "ts": 1797579681.0667417, "event": "start", "lanes": ["baselines", "ablation", "biophysics", "robustness", "hybrid", "iteration", "case_studies", "external_cohort"]}
+{"step": "lane_manager", "ts": 1797579726.1122375, "event": "adopted_existing_output", "lane": "baselines"}
+{"step": "lane_manager", "ts": 1797579726.117785, "event": "external_process_adopted", "lane": "ablation"}
+{"step": "lane_manager", "ts": 1797579726.118046, "event": "adopted_existing_output", "lane": "biophysics"}
+{"step": "lane_manager", "ts": 1797579726.122176, "event": "external_process_adopted", "lane": "robustness"}
+{"step": "lane_manager", "ts": 1797579726.122339, "event": "adopted_existing_output", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797579726.122433, "event": "adopted_existing_output", "lane": "iteration"}
+{"step": "lane_manager", "ts": 1797579726.1225173, "event": "adopted_existing_output", "lane": "case_studies"}
+{"step": "lane_manager", "ts": 1797579726.122599, "event": "adopted_existing_output", "lane": "external_cohort"}
+{"step": "watchdog", "ts": 1797582570.9321558, "event": "timeout"}
+{"step":"meta_watchdog","event":"revive_watchdog","ts":1797582681}
+{"step": "watchdog", "ts": 1797582681.7640574, "event": "start_v3"}
+{"step": "de_merge", "ts": 1797595943.9793897, "event": "launch", "pid": 60785}
+{"step": "de_merge", "ts": 1797595943.9796488, "event": "launch", "pid": 60785}
+{"step": "final_report", "ts": 1797596003.987847, "event": "launch", "pid": 60883}
+{"step": "final_report", "ts": 1797596003.9880626, "event": "launch", "pid": 60883}
+{"step": "verify_delivery", "ts": 1797596063.9962006, "event": "launch", "pid": 60982}
+{"step": "verify_delivery", "ts": 1797596063.9964147, "event": "launch", "pid": 60982}
+{"step": "watchdog", "ts": 1797596124.0104506, "event": "ALL_DONE"}
