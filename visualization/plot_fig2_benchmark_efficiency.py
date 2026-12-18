@@ -22,11 +22,11 @@ plt.rcParams.update({
 
 
 def build_fig2():
-    raw_ts = json.loads((ROOT / "archive/historical/results/benchmark/TEST_SUMMARY.json").read_text(encoding="utf-8"))
+    raw_ts = json.loads((ROOT / "results/benchmark/TEST_SUMMARY.json").read_text(encoding="utf-8"))
     test_sum = raw_ts.get("summary", raw_ts)
-    ext = json.loads((ROOT / "archive/historical/results/baselines/external.json").read_text(encoding="utf-8"))["models"]
-    hyb = json.loads((ROOT / "archive/historical/results/experiments/alternating_hybrid.json").read_text(encoding="utf-8"))["summary"]
-    deff = json.loads((ROOT / "archive/historical/results/experiments/data_efficiency.json").read_text(encoding="utf-8"))
+    ext = json.loads((ROOT / "results/baselines/external.json").read_text(encoding="utf-8"))["models"]
+    hyb = json.loads((ROOT / "results/experiments/alternating_hybrid.json").read_text(encoding="utf-8"))["summary"]
+    deff = json.loads((ROOT / "results/experiments/data_efficiency.json").read_text(encoding="utf-8"))
 
     fig = plt.figure(figsize=(14.2, 7.6), dpi=300)
     gs = gridspec.GridSpec(2, 2, width_ratios=[1.22, 1.0], height_ratios=[1.0, 1.05], wspace=0.28, hspace=0.36)

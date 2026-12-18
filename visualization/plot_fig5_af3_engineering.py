@@ -23,7 +23,7 @@ plt.rcParams.update({
 
 def build_fig5():
     af3 = json.loads((ROOT / "archive/historical/results/experiments/af3_cofolding.json").read_text(encoding="utf-8"))
-    rob = json.loads((ROOT / "archive/historical/results/experiments/robustness_pareto_decoys.json").read_text(encoding="utf-8"))
+    rob = json.loads((ROOT / "results/experiments/robustness_pareto_decoys.json").read_text(encoding="utf-8"))
 
     fig = plt.figure(figsize=(14.4, 7.6), dpi=300)
     gs = gridspec.GridSpec(2, 2, width_ratios=[1.05, 1.0], height_ratios=[1.02, 1.0], wspace=0.28, hspace=0.38)

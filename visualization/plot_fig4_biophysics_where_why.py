@@ -22,7 +22,7 @@ plt.rcParams.update({
 
 
 def build_fig4():
-    bio = json.loads((ROOT / "archive/historical/results/experiments/biophysics_localization.json").read_text(encoding="utf-8"))
+    bio = json.loads((ROOT / "results/experiments/biophysics_localization.json").read_text(encoding="utf-8"))
 
     fig = plt.figure(figsize=(15.0, 8.8), dpi=300)
     gs = gridspec.GridSpec(2, 3, height_ratios=[1.0, 1.06], width_ratios=[1.02, 1.04, 1.10], wspace=0.42, hspace=0.42)
@@ -198,6 +198,12 @@ def build_fig4():
     ax_f = fig.add_subplot(gs_bot[0, 2])
     pa = bio["channel_attribution"]["protein"]
     ra = bio["channel_attribution"]["rna"]
+    # corrected-pipeline schema: compute share_pct from mean_signed_logit_drop
+    # (same normalization as build_macros.py shares())
+    for attr in (pa, ra):
+        tot = sum(v["mean_signed_logit_drop"] for v in attr.values())
+        for v in attr.values():
+            v["share_pct"] = 100.0 * v["mean_signed_logit_drop"] / tot
 
     p_order = sorted(pa.items(), key=lambda kv: kv[1]["share_pct"])
     r_order = sorted(ra.items(), key=lambda kv: kv[1]["share_pct"])
