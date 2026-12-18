@@ -1,0 +1,16 @@
+{
+  "blind_running": false,
+  "part_frac10": true,
+  "part_frac25": true,
+  "part_frac50": false,
+  "part_frac100": false,
+  "part_blind": false,
+  "exp_ablation": false,
+  "exp_hybrid": false,
+  "exp_iteration": false,
+  "exp_biophysics": false,
+  "exp_robustness": false,
+  "exp_case_studies": false,
+  "exp_baselines": false,
+  "exp_external_cohort": true
+}

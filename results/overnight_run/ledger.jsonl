@@ -1,0 +1,236 @@
+{"step": "supervisor", "ts": 1797531685.729638, "event": "start_v2"}
+{"step": "supervisor", "ts": 1797531974.7446213, "event": "start_v2"}
+{"step": "supervisor", "ts": 1797532778.115969, "event": "start_v2"}
+{"step": "supervisor", "ts": 1797534403.8664672, "event": "start_v2"}
+{"step": "supervisor", "ts": 1797542267.7562194, "event": "start_v2"}
+{"step": "full_train", "ts": 1797548927.831441, "event": "sealed", "sha256": "720a07bac572072120bd80a67e8c0cfc55087e58f90752263b02170f00b09d9c"}
+{"step": "shard0", "ts": 1797548927.9039855, "event": "launch", "pid": 14142}
+{"step": "shard1", "ts": 1797548947.9900935, "event": "launch", "pid": 14284}
+{"step": "shard2", "ts": 1797548968.0536907, "event": "launch", "pid": 14426}
+{"step": "shard3", "ts": 1797548988.1377382, "event": "launch", "pid": 14568}
+{"step": "shard4", "ts": 1797549008.2309935, "event": "launch", "pid": 14710}
+{"step": "supervisor", "ts": 1797549028.369595, "event": "gpu_wait", "for_lane": "shard5", "free": 840}
+{"step": "supervisor", "ts": 1797549073.4753985, "event": "gpu_wait", "for_lane": "shard5", "free": 1396}
+{"step": "supervisor", "ts": 1797549118.6261513, "event": "gpu_wait", "for_lane": "shard5", "free": 1678}
+{"step": "supervisor", "ts": 1797549163.7986374, "event": "gpu_wait", "for_lane": "shard5", "free": 2836}
+{"step": "supervisor", "ts": 1797549208.9274137, "event": "gpu_wait", "for_lane": "shard5", "free": 2816}
+{"step": "supervisor", "ts": 1797549254.0338469, "event": "gpu_wait", "for_lane": "shard5", "free": 2802}
+{"step": "supervisor", "ts": 1797549299.1626472, "event": "gpu_wait", "for_lane": "shard5", "free": 2802}
+{"step": "supervisor", "ts": 1797549344.280206, "event": "gpu_wait", "for_lane": "shard5", "free": 2802}
+{"step": "supervisor", "ts": 1797549389.4261982, "event": "gpu_wait", "for_lane": "shard5", "free": 2802}
+{"step": "supervisor", "ts": 1797549434.5750406, "event": "gpu_wait", "for_lane": "shard5", "free": 2802}
+{"step": "supervisor", "ts": 1797549479.704332, "event": "gpu_wait", "for_lane": "shard5", "free": 2802}
+{"step": "supervisor", "ts": 1797549524.8745615, "event": "gpu_wait", "for_lane": "shard5", "free": 2792}
+{"step": "supervisor", "ts": 1797549569.982709, "event": "gpu_wait", "for_lane": "shard5", "free": 2782}
+{"step": "supervisor", "ts": 1797549615.118245, "event": "gpu_wait", "for_lane": "shard5", "free": 2782}
+{"step": "supervisor", "ts": 1797549660.2326107, "event": "gpu_wait", "for_lane": "shard5", "free": 2782}
+{"step": "supervisor", "ts": 1797549705.3358905, "event": "gpu_wait", "for_lane": "shard5", "free": 2782}
+{"step": "supervisor", "ts": 1797549750.420346, "event": "gpu_wait", "for_lane": "shard5", "free": 2782}
+{"step": "supervisor", "ts": 1797549795.5206807, "event": "gpu_wait", "for_lane": "shard5", "free": 2782}
+{"step": "shard5", "ts": 1797549840.6090934, "event": "launch", "pid": 15417}
+{"step": "shard6", "ts": 1797549860.658226, "event": "launch", "pid": 15559}
+{"step": "shard7", "ts": 1797549880.7060723, "event": "launch", "pid": 15701}
+{"step": "supervisor", "ts": 1797549900.8199708, "event": "gpu_wait", "for_lane": "de_frac10", "free": 3682}
+{"step": "supervisor", "ts": 1797549960.9497967, "event": "gpu_wait", "for_lane": "de_frac10", "free": 652}
+{"step": "de_frac10", "ts": 1797550021.0384927, "event": "launch", "pid": 15964}
+{"step": "supervisor", "ts": 1797550141.2275534, "event": "gpu_wait", "for_lane": "de_frac25", "free": 1706}
+{"step": "supervisor", "ts": 1797550201.4313824, "event": "gpu_wait", "for_lane": "de_frac25", "free": 594}
+{"step": "de_frac25", "ts": 1797550261.4753344, "event": "launch", "pid": 16240}
+{"step": "supervisor", "ts": 1797550381.6144557, "event": "gpu_wait", "for_lane": "de_frac50", "free": 2630}
+{"step": "supervisor", "ts": 1797550441.8527708, "event": "gpu_wait", "for_lane": "de_frac50", "free": 1138}
+{"step": "supervisor", "ts": 1797550501.9911616, "event": "gpu_wait", "for_lane": "de_frac50", "free": 704}
+{"step": "supervisor", "ts": 1797550562.5151157, "event": "gpu_wait", "for_lane": "de_frac50", "free": 704}
+{"step": "supervisor", "ts": 1797550622.654667, "event": "gpu_wait", "for_lane": "de_frac50", "free": 682}
+{"step": "supervisor", "ts": 1797550682.8162131, "event": "gpu_wait", "for_lane": "de_frac50", "free": 682}
+{"step": "supervisor", "ts": 1797550742.9866948, "event": "gpu_wait", "for_lane": "de_frac50", "free": 638}
+{"step": "supervisor", "ts": 1797550803.0931678, "event": "gpu_wait", "for_lane": "de_frac50", "free": 638}
+{"step": "supervisor", "ts": 1797550863.222048, "event": "gpu_wait", "for_lane": "de_frac50", "free": 638}
+{"step": "supervisor", "ts": 1797550923.346068, "event": "gpu_wait", "for_lane": "de_frac50", "free": 634}
+{"step": "supervisor", "ts": 1797550983.495325, "event": "gpu_wait", "for_lane": "de_frac50", "free": 634}
+{"step": "supervisor", "ts": 1797551043.5805032, "event": "gpu_wait", "for_lane": "de_frac50", "free": 634}
+{"step": "supervisor", "ts": 1797551103.6847734, "event": "gpu_wait", "for_lane": "de_frac50", "free": 600}
+{"step": "supervisor", "ts": 1797551163.7921715, "event": "gpu_wait", "for_lane": "de_frac50", "free": 600}
+{"step": "supervisor", "ts": 1797551223.9560544, "event": "gpu_wait", "for_lane": "de_frac50", "free": 600}
+{"step": "supervisor", "ts": 1797551284.0401301, "event": "gpu_wait", "for_lane": "de_frac50", "free": 3448}
+{"step": "supervisor", "ts": 1797551344.1402535, "event": "gpu_wait", "for_lane": "de_frac50", "free": 2978}
+{"step": "supervisor", "ts": 1797551404.2898843, "event": "gpu_wait", "for_lane": "de_frac50", "free": 2952}
+{"step": "supervisor", "ts": 1797551464.403595, "event": "gpu_wait", "for_lane": "de_frac50", "free": 2938}
+{"step": "de_frac50", "ts": 1797551524.6315463, "event": "launch", "pid": 17197}
+{"step": "supervisor", "ts": 1797551645.3161838, "event": "gpu_wait", "for_lane": "de_frac100", "free": 970}
+{"step": "supervisor", "ts": 1797551705.585309, "event": "gpu_wait", "for_lane": "de_frac100", "free": 3598}
+{"step": "supervisor", "ts": 1797551765.7062829, "event": "gpu_wait", "for_lane": "de_frac100", "free": 1246}
+{"step": "supervisor", "ts": 1797551825.8350523, "event": "gpu_wait", "for_lane": "de_frac100", "free": 1230}
+{"step": "supervisor", "ts": 1797551886.0288153, "event": "gpu_wait", "for_lane": "de_frac100", "free": 5762}
+{"step": "supervisor", "ts": 1797551946.1952565, "event": "gpu_wait", "for_lane": "de_frac100", "free": 5696}
+{"step": "supervisor", "ts": 1797552006.338528, "event": "gpu_wait", "for_lane": "de_frac100", "free": 5268}
+{"step": "supervisor", "ts": 1797552066.9145617, "event": "gpu_wait", "for_lane": "de_frac100", "free": 5268}
+{"step": "supervisor", "ts": 1797552126.997261, "event": "gpu_wait", "for_lane": "de_frac100", "free": 5260}
+{"step": "de_frac100", "ts": 1797552187.084026, "event": "launch", "pid": 17803}
+{"step": "supervisor", "ts": 1797552307.4279914, "event": "gpu_wait", "for_lane": "de_blind", "free": 5582}
+{"step": "supervisor", "ts": 1797552367.546769, "event": "gpu_wait", "for_lane": "de_blind", "free": 4810}
+{"step": "supervisor", "ts": 1797552427.6909983, "event": "gpu_wait", "for_lane": "de_blind", "free": 2536}
+{"step": "supervisor", "ts": 1797552487.8109298, "event": "gpu_wait", "for_lane": "de_blind", "free": 1986}
+{"step": "supervisor", "ts": 1797552547.914745, "event": "gpu_wait", "for_lane": "de_blind", "free": 1986}
+{"step": "supervisor", "ts": 1797552608.0392776, "event": "gpu_wait", "for_lane": "de_blind", "free": 1986}
+{"step": "supervisor", "ts": 1797552668.1865547, "event": "gpu_wait", "for_lane": "de_blind", "free": 1986}
+{"step": "supervisor", "ts": 1797552728.3357694, "event": "gpu_wait", "for_lane": "de_blind", "free": 1986}
+{"step": "supervisor", "ts": 1797552788.4395769, "event": "gpu_wait", "for_lane": "de_blind", "free": 1986}
+{"step": "supervisor", "ts": 1797552848.5792418, "event": "gpu_wait", "for_lane": "de_blind", "free": 1986}
+{"step": "watchdog", "ts": 1797553406.4971063, "event": "start_v3"}
+{"step": "lane_manager", "ts": 1797555819.100968, "event": "start", "lanes": ["baselines", "ablation", "biophysics", "robustness", "hybrid", "iteration", "case_studies", "external_cohort"]}
+{"step": "lane_manager", "ts": 1797555944.3059742, "event": "start", "lanes": ["baselines", "ablation", "biophysics", "robustness", "hybrid", "iteration", "case_studies", "external_cohort"]}
+{"step": "watchdog", "ts": 1797555946.3772285, "event": "start_v3"}
+{"step": "lane_manager", "ts": 1797556008.1189506, "event": "start", "lanes": ["baselines", "ablation", "biophysics", "robustness", "hybrid", "iteration", "case_studies", "external_cohort"]}
+{"step": "watchdog", "ts": 1797556008.9204462, "event": "start_v3"}
+{"step": "lane_manager", "ts": 1797556651.4512548, "event": "external_process_adopted", "lane": "baselines"}
+{"step": "lane_manager", "ts": 1797557363.8249056, "event": "start", "lanes": ["baselines", "ablation", "biophysics", "robustness", "hybrid", "iteration", "case_studies", "external_cohort"]}
+{"step": "watchdog", "ts": 1797557365.1671445, "event": "start_v3"}
+{"step": "lane_manager", "ts": 1797557408.9379961, "event": "launch", "lane": "baselines", "pid": 22357, "gpu_free": 9042, "mem_free": 20.0}
+{"step": "lane_manager", "ts": 1797557429.110437, "event": "launch", "lane": "ablation", "pid": 22573, "gpu_free": 8592, "mem_free": 19.0}
+{"step": "lane_manager", "ts": 1797557449.2782528, "event": "launch", "lane": "biophysics", "pid": 22719, "gpu_free": 6506, "mem_free": 18.0}
+{"step": "lane_manager", "ts": 1797557491.739062, "event": "start", "lanes": ["baselines", "ablation", "biophysics", "robustness", "hybrid", "iteration", "case_studies", "external_cohort"]}
+{"step": "lane_manager", "ts": 1797557536.7431746, "event": "external_process_adopted", "lane": "baselines"}
+{"step": "lane_manager", "ts": 1797557536.7464862, "event": "external_process_adopted", "lane": "ablation"}
+{"step": "lane_manager", "ts": 1797557536.7489626, "event": "external_process_adopted", "lane": "biophysics"}
+{"step": "lane_manager", "ts": 1797557536.8627036, "event": "launch", "lane": "robustness", "pid": 23003, "gpu_free": 4464, "mem_free": 16.9}
+{"step": "lane_manager", "ts": 1797557557.2133656, "event": "launch", "lane": "hybrid", "pid": 23225, "gpu_free": 4194, "mem_free": 16.5}
+{"step": "lane_manager", "ts": 1797557577.363553, "event": "launch", "lane": "iteration", "pid": 23433, "gpu_free": 2812, "mem_free": 15.4}
+{"step": "lane_manager", "ts": 1797557642.465167, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797557642.465438, "event": "retry_queued", "lane": "hybrid"}
+{"step":"operator","event":"manual_triage","killed":["iteration","hybrid"],"reason":"gpu exhaustion risk to frac lanes; manager will auto-retry","ts":1797557752}
+{"step": "lane_manager", "ts": 1797557777.90413, "event": "complete", "lane": "iteration", "rc": -9, "ok": false}
+{"step": "lane_manager", "ts": 1797557777.9044006, "event": "retry_queued", "lane": "iteration"}
+{"step": "lane_manager", "ts": 1797557778.054642, "event": "launch", "lane": "hybrid", "pid": 23864, "gpu_free": 2962, "mem_free": 15.8}
+{"step": "lane_manager", "ts": 1797558160.0374715, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797558160.1761956, "event": "launch", "lane": "iteration", "pid": 24348, "gpu_free": 2456, "mem_free": 15.8}
+{"step": "lane_manager", "ts": 1797558180.3137152, "event": "lanes_failed_terminal", "lanes": ["hybrid"]}
+{"step": "lane_manager", "ts": 1797558225.5016482, "event": "lanes_failed_terminal", "lanes": ["hybrid"]}
+{"step": "lane_manager", "ts": 1797558270.633991, "event": "lanes_failed_terminal", "lanes": ["hybrid"]}
+{"step": "lane_manager", "ts": 1797558315.79627, "event": "lanes_failed_terminal", "lanes": ["hybrid"]}
+{"step": "lane_manager", "ts": 1797558361.0056849, "event": "lanes_failed_terminal", "lanes": ["hybrid"]}
+{"step": "lane_manager", "ts": 1797558406.6173992, "event": "lanes_failed_terminal", "lanes": ["hybrid"]}
+{"step": "lane_manager", "ts": 1797558451.7123027, "event": "lanes_failed_terminal", "lanes": ["hybrid"]}
+{"step": "lane_manager", "ts": 1797558496.8748777, "event": "lanes_failed_terminal", "lanes": ["hybrid"]}
+{"step": "lane_manager", "ts": 1797558542.1443565, "event": "lanes_failed_terminal", "lanes": ["hybrid"]}
+{"step": "lane_manager", "ts": 1797558587.1865475, "event": "complete", "lane": "iteration", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797558587.2712753, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797558632.412821, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797558677.6033733, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797558722.8632054, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797558767.9527798, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797558813.1044302, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797558858.412233, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797558903.7190084, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797558948.8878238, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797558994.1218474, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797559039.2329953, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797559084.3608, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797559129.5250092, "event": "lanes_failed_terminal", "lanes": ["hybrid", "iteration"]}
+{"step": "lane_manager", "ts": 1797559155.1911423, "event": "start", "lanes": ["baselines", "ablation", "biophysics", "robustness", "hybrid", "iteration", "case_studies", "external_cohort"]}
+{"step": "lane_manager", "ts": 1797559200.1971402, "event": "external_process_adopted", "lane": "baselines"}
+{"step": "lane_manager", "ts": 1797559200.2016566, "event": "external_process_adopted", "lane": "ablation"}
+{"step": "lane_manager", "ts": 1797559200.204392, "event": "external_process_adopted", "lane": "biophysics"}
+{"step": "lane_manager", "ts": 1797559200.206863, "event": "external_process_adopted", "lane": "robustness"}
+{"step": "lane_manager", "ts": 1797560782.632934, "event": "launch", "lane": "hybrid", "pid": 26723, "gpu_free": 5550, "mem_free": 21.3}
+{"step": "lane_manager", "ts": 1797560802.812866, "event": "launch", "lane": "iteration", "pid": 26932, "gpu_free": 4388, "mem_free": 20.3}
+{"step": "lane_manager", "ts": 1797560822.973813, "event": "launch", "lane": "case_studies", "pid": 27078, "gpu_free": 2808, "mem_free": 19.3}
+{"step": "lane_manager", "ts": 1797560978.3131878, "event": "complete", "lane": "case_studies", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797560978.3134832, "event": "retry_queued", "lane": "case_studies"}
+{"step": "lane_manager", "ts": 1797560978.4337404, "event": "launch", "lane": "case_studies", "pid": 27384, "gpu_free": 2606, "mem_free": 19.3}
+{"step": "lane_manager", "ts": 1797561133.7009377, "event": "complete", "lane": "case_studies", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797561133.7012248, "event": "retry_queued", "lane": "case_studies"}
+{"step": "lane_manager", "ts": 1797561540.2888741, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797561540.289158, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797561540.4185462, "event": "launch", "lane": "hybrid", "pid": 27969, "gpu_free": 3704, "mem_free": 20.3}
+{"step": "lane_manager", "ts": 1797561560.6153407, "event": "launch", "lane": "case_studies", "pid": 28180, "gpu_free": 2542, "mem_free": 19.3}
+{"step": "lane_manager", "ts": 1797561716.317523, "event": "complete", "lane": "case_studies", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797561716.3178117, "event": "retry_queued", "lane": "case_studies"}
+{"step": "lane_manager", "ts": 1797562168.7297661, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797562168.7299595, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797562168.8747597, "event": "launch", "lane": "hybrid", "pid": 28818, "gpu_free": 3664, "mem_free": 20.3}
+{"step": "lane_manager", "ts": 1797562189.0922093, "event": "launch", "lane": "case_studies", "pid": 29025, "gpu_free": 2502, "mem_free": 19.3}
+{"step": "lane_manager", "ts": 1797562344.3826466, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797562344.3829384, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797562570.3966153, "event": "complete", "lane": "case_studies", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797562570.3969052, "event": "retry_queued", "lane": "case_studies"}
+{"step": "lane_manager", "ts": 1797562570.5323422, "event": "launch", "lane": "hybrid", "pid": 29483, "gpu_free": 3604, "mem_free": 20.3}
+{"step": "lane_manager", "ts": 1797562590.636297, "event": "launch", "lane": "case_studies", "pid": 29691, "gpu_free": 2442, "mem_free": 19.3}
+{"step": "lane_manager", "ts": 1797562700.763164, "event": "complete", "lane": "case_studies", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797562700.873172, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797562746.005779, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797562791.185287, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797562836.3650203, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797562881.4966636, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797562926.6577072, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797562971.8855553, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563017.138193, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563062.291239, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563107.4405751, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563152.519658, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797563152.5199816, "event": "retry_queued", "lane": "hybrid"}
+{"step": "lane_manager", "ts": 1797563152.6767304, "event": "launch", "lane": "hybrid", "pid": 30438, "gpu_free": 3584, "mem_free": 20.3}
+{"step": "lane_manager", "ts": 1797563172.8503416, "event": "launch", "lane": "external_cohort", "pid": 30646, "gpu_free": 2422, "mem_free": 19.3}
+{"step": "lane_manager", "ts": 1797563192.8628235, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563237.950247, "event": "complete", "lane": "external_cohort", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797563237.950414, "event": "retry_queued", "lane": "external_cohort"}
+{"step": "lane_manager", "ts": 1797563238.0552282, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563283.2544794, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563328.443027, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563373.59334, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563418.7108536, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563463.867191, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563509.1400783, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563554.2843323, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563599.4343426, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563644.5503452, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563689.8280294, "event": "lanes_failed_terminal", "lanes": ["case_studies"]}
+{"step": "lane_manager", "ts": 1797563734.8705869, "event": "complete", "lane": "hybrid", "rc": 1, "ok": false}
+{"step": "lane_manager", "ts": 1797563735.0149436, "event": "launch", "lane": "external_cohort", "pid": 31264, "gpu_free": 3104, "mem_free": 20.3}
+{"step": "lane_manager", "ts": 1797563755.0314114, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797563800.2471976, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797563845.3585773, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797563890.4265666, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797563935.5179243, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797563980.7272015, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564025.8170857, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564070.9048498, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564115.9583373, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564161.055083, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564206.1625462, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564251.2705362, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564296.3831546, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564341.5000536, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564386.6157215, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564431.721947, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564476.8332548, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564521.93558, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564567.040745, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564612.1467605, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564657.261564, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564702.4819818, "event": "launch", "lane": "ablation", "pid": 32181, "gpu_free": 2736, "mem_free": 20.2}
+{"step": "lane_manager", "ts": 1797564722.5001585, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564767.5920205, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564812.680125, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564857.7967937, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564902.9031878, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564948.006971, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797564993.113171, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797565038.2330441, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797565083.3579333, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797565128.4603956, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797565173.6193185, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797565218.8339796, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797565263.9553094, "event": "lanes_failed_terminal", "lanes": ["hybrid", "case_studies"]}
+{"step": "lane_manager", "ts": 1797565309.0372398, "event": "complete", "lane": "external_cohort", "rc": 0, "ok": true}
+{"step": "lane_manager", "ts": 1797565309.1744711, "event": "big_launch", "lane": "de_frac100", "pid": 32869, "mem_free": 27.2, "gpu_free": 7974}
+{"step": "lane_manager", "ts": 1797565323.1303954, "event": "start", "lanes": ["baselines", "ablation", "biophysics", "robustness", "hybrid", "iteration", "case_studies", "external_cohort"]}
+{"step": "lane_manager", "ts": 1797565368.1354682, "event": "external_process_adopted", "lane": "baselines"}
+{"step": "lane_manager", "ts": 1797565368.1383746, "event": "external_process_adopted", "lane": "ablation"}
+{"step": "lane_manager", "ts": 1797565368.1420877, "event": "external_process_adopted", "lane": "biophysics"}
+{"step": "lane_manager", "ts": 1797565368.1446984, "event": "external_process_adopted", "lane": "robustness"}
+{"step":"meta_watchdog","event":"revive_lane_manager","ts":1797565517}
+{"step": "lane_manager", "ts": 1797565518.0486007, "event": "start", "lanes": ["baselines", "ablation", "biophysics", "robustness", "hybrid", "iteration", "case_studies", "external_cohort"]}
+{"step": "lane_manager", "ts": 1797565563.1175356, "event": "external_process_adopted", "lane": "baselines"}
+{"step": "lane_manager", "ts": 1797565563.1218216, "event": "external_process_adopted", "lane": "ablation"}
+{"step": "lane_manager", "ts": 1797565563.1266844, "event": "external_process_adopted", "lane": "biophysics"}
+{"step": "lane_manager", "ts": 1797565563.1303096, "event": "external_process_adopted", "lane": "robustness"}

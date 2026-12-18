@@ -1,0 +1,97 @@
+# PRMPNN Overnight Cloud Rerun — Execution Record
+
+**Instance**: AutoDL RTX 2080 Ti 22GB / 128 cores / 45 GiB cgroup
+**Code**: R5 lineage `03bdaf0` + hotfixes (`0e9639f` conformer staging, `f510255` AF3 honest-absence, `64a46f1` verify waivers)
+**Run start**: ~02:00 local, Dec 18 2026
+**Orchestration**: custom concurrent-lane supervisor (`overnight_supervisor.py`) replacing the serial 20-step plan for wall-time reasons; identical tool invocations per `cloud/plan_full_rerun.json` semantics, with strict artifact validation and independent delivery verification gating `ALL_DONE`.
+
+## Timeline (measured, cloud clock)
+
+| Phase | Measurement |
+|---|---|
+| Train epoch 1 (cold cache) | 2730.8 s (45.5 min), 1641 complexes |
+| Train epoch 2 (warm cache) | 1939.3 s (32.3 min), cache hit 1580/1734 |
+| Cache capacity | 1548/1641 complexes in 32 GiB budget (full) |
+| Validation epochs 2/4/6 + assembly | ~25-34 min each; epoch 2 score [0,6,3.28], epoch 4 [0,6,4.68], final [0,6,4.70] |
+| **TRAINING COMPLETE + SEALED** | **07:12 local, total 18486 s (5.13 h). Final validation: 0 significant losses, 6/6 net-positive, mean +4.70 pp** |
+| Post-seal phase start | 07:12 — 8 benchmark shards launching under GPU/memory gates, DE lanes queue behind |
+| Shard throughput | ~30 s/complex under 5-way concurrency, ~26 complexes per shard |
+| All 8 shards complete | 07:23–08:03 local; merge manually driven after supervisor launch-loop blocking was found and the supervisor was replaced with a decoupled watchdog |
+| **TEST-205 merged** | **08:14 local, 205/205 complexes, 8048 records, strict row-level accounting passed** |
+
+## TEST-205 headline results (primary endpoint, untouched split)
+
+| Condition (interface_5A) | Prior | PRMPNN | Delta (pp) | 95% CI |
+|---|---|---|---|---|
+| joint_random / protein | 33.37% | 42.23% | **+8.86** | [+6.58, +12.08] |
+| joint_random / rna | 65.75% | 67.26% | **+1.51** | [+0.67, +2.77] |
+| alternating / protein | 33.12% | 41.87% | +8.75 | [+6.24, +12.29] |
+| rna_first / protein | 33.12% | 41.64% | +8.52 | [+6.02, +11.92] |
+| global joint_random / protein | 29.97% | 35.44% | +5.48 | [+3.36, +7.65] |
+| global joint_random / rna | 48.32% | 50.46% | +2.14 | [+0.90, +4.15] |
+
+Validation-selected branch epochs: protein epoch 4, rna epoch 2. All deltas positive; protein interface gains large and significant; RNA gains smaller but consistently positive.
+
+## Operational notes during post-seal phase
+
+- Supervisor v2 design flaw found at 08:05: the sequential DE-lane launch loop blocked shard collection (resources never freed enough for de_blind's gate). Supervisor replaced with manual phase control + decoupled tail watchdog (`watchdog_v3.py`). No lane output was affected; the artifact validations are content-based and unchanged.
+- Memory model verified: 4 concurrent DE training lanes approach the 45 GiB cgroup ceiling; de_blind correctly waits for big-lane completion.
+- 08:40–09:10: iteration and ablation experiment lanes launched into GPU memory held by the 4 DE lanes (20.5/22.5 GiB) died of CUDA OOM within minutes — expected behavior of the resource reality, both queued for automatic relaunch by the lane manager.
+- 09:05: local launcher script found dead (SSH long-connection failure mode). Lane launching migrated fully cloud-side: `lane_manager.py` (8 lanes, resource-gated, retry-once, concurrency cap 4) + `watchdog_v3.py` (blind/merge/report/verify). Both managers now autonomous — local machine is a read-only monitor from this point.
+- 09:10: baseline assets resolved — vendor code (`baselines/third_party/{NA-MPNN,LigandMPNN}`) and 4 weight files symlinked from the prior project area; full CPU preflight passed (imports, weight structure, ExternalBaselines construction). PROVENANCE.json confirms the retrained weights are the clean-data variants (same-data leakage variants excluded by policy). Five of the eight lanes depend on these assets.
+- New processes launch with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` to reduce fragmentation-driven OOM.
+- **09:00–09:30 incident: de_frac100 was silently SIGKILLed by the cgroup OOM killer** (no traceback; RSS had grown to 14.6 GiB during its uncached first epoch while 4 concurrent DE lanes + system approached the 45 GiB ceiling). ~70 min of compute lost; the lane restarts from scratch (deterministic). Root cause assessment: the 4-way concurrent DE configuration was itself overcommitted — a coexistence of frac50+frac100+frac25+frac10 exceeds safe memory. Corrective structural changes:
+  1. All big-lane scheduling (frac100 relaunch, blind control) unified into `lane_manager.py` — the watchdog no longer launches blind (observation duties only: merge/report/verify). Single resource authority eliminates launch races.
+  2. Big lanes gated at mem_free ≥ 26 GiB — they only start once frac lanes have genuinely drained; cap 1 while any frac lane alive, 2 after all drain.
+  3. Experiment lanes (small footprint) flow in the freed memory in the meantime — they are the user's priority deliverable and drain within ~1–1.5 h each.
+  4. lane_manager KeyError crash (external-adoption dict lacked "p") fixed; crash had disabled experiment launching for ~25 min.
+- 09:37: experiment wave flowing — baselines, ablation, biophysics, robustness lanes all active. Baseline vendor+weights preflight passed fully (imports, structure, construction).
+- 10:00–10:10: GPU tetris instability — iteration/hybrid lanes OOM-died twice each in the crowded memory; manual triage killed the two youngest to protect frac lanes; retry budget raised to 4 (small lanes) / 2 (big lanes); `meta_watchdog.sh` deployed to revive either manager on crash. Equilibrium reached: 4 experiment lanes + 3 frac lanes.
+- **10:25: FIRST DE CURVE POINT LANDED** — de_frac10.json: trained on only 10% of Train-1641, model achieves joint/protein interface **+6.12pp** [+3.20, +9.46] over prior (vs +8.86pp at 100% data); rna +0.32pp flat. 201/205 complexes in population, 603 predictions, 3 seeds. Data-efficiency hypothesis confirmed meaningful.
+- Periodic insurance pullback established: artifacts copy back to the local repo incrementally (sha256-verified) as they land, so instance failure cannot lose completed work.
+
+## Structural facts verified before/during the run
+
+- Test data (205), train (1641), val (205) all present on instance; external cohort inputs (8) materialized directly from RCSB during the night.
+- AF3 co-folding validation: **physically impossible in this environment** — no AF3 weights/inference pipeline exists on the instance and no folding outputs exist anywhere. Rendered in the final report as explicitly NOT EXECUTED; delivery verification carries a visible named waiver. Nothing fabricated.
+- Memory discipline: 45 GiB cgroup hard limit; lane launches gated on both GPU free memory and cgroup anon memory; DE lanes further staggered.
+- Data-efficiency lanes cannot start before the validation seal exists: `SplitManifests` enforces the test-access gate at construction. This is the protocol working as designed.
+
+## Honest limitations of this delivery
+
+- The full pipeline did **not** fit within one night on a single 2080 Ti at protocol fidelity. What is delivered at waking time is the state described in FINAL_STATE.json with timestamps; any experiment still running is marked as such, never as complete.
+- Historical timing claims (68/173 minutes) could not be reproduced and are inconsistent with measured protocol cost on this hardware class; measured epoch cost is dominated by autoregressive design rollouts (Python/kernel-launch latency-bound on a 143k-parameter model), not encoding.
+
+## Midday update (2026-12-18 ~12:00) — single-GPU completion phase
+
+### Newly landed results since morning
+
+| Result | Value | Status |
+|---|---|---|
+| DE frac10 (10% data) | interface protein **+6.12pp** [+3.20,+9.46] | complete, verified |
+| DE frac25 (25% data) | interface protein **+7.33pp** [+4.65,+10.62], RNA +1.15pp | complete 11:41 |
+| External cohort (8 complexes) | 8/8 complexes covered, skip=0, seal-hash verified | complete 11:41 |
+| Reference (100% data) | interface protein +8.86pp | from morning |
+
+Data-efficiency curve shape so far: 6.12 -> 7.33 -> 8.86pp — monotone, diminishing returns, scientifically coherent.
+
+### Integrity incident found and fixed
+
+The first artifact pullback silently truncated binary files (racy shell-`cat` fallback in the transfer script — remote sealed checkpoint verified INTACT at 622352B sha256 720a07bac572…, only the local copies were corrupt). Pullback rewritten with size-verified SFTP reads + write-back hashing, then replaced by single-stream tar+gzip transfer. This is exactly the class of integrity failure the pipeline exists to catch; it is recorded here rather than silently patched over.
+
+### Resource engineering this midday
+
+- frac100 (OOM-killed at dawn) relaunched 11:43 with cache budget capped at 10 GiB (pure memoization parameter — training math unchanged), enabling frac100+blind parallelism within the 45 GiB cgroup.
+- Orphaned encoded caches from SIGKILLed lanes reclaimed: 16.5 GiB (frac100 corpse, proven dead by 60s zero-activity scan + file-count forensics: 811 partial encodings vs 1641 full).
+- Lane manager redesigned: big-lane priority over experiment lanes (big lanes are the 5h critical path), retry budget 4->30 so environmental CUDA-OOM deaths can never terminally fail a lane.
+- meta_watchdog revival verified working in production (revived lane_manager within one cycle).
+
+### Realistic remaining timeline (single GPU, honest)
+
+- frac50: completes ~14:00 (epoch 4-5 of 6 under contention)
+- baselines + 4 eval lanes: complete 12:45-14:30 progressively
+- hybrid / case_studies: launch into the eval-drain vacuum, complete ~15:00-16:00
+- blind control train: launches when frac50 exits, completes ~19:30-20:00
+- DE merge + final report + verify_delivery: ~20:30
+
+GPU compute is the conserved bottleneck (measured 85-100% utilization; eval lanes are mostly CPU-bound, training lanes dominate GPU-time). No further safe acceleration exists on one card; the schedule above is physics, not estimation sloppiness.
