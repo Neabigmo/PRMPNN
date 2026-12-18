@@ -92,6 +92,17 @@ absent from every arm identically), count the skips, and report `control_populat
 payload for auditability. The doomed in-flight ablation incarnation was terminated early to save hours of
 doomed compute; the lane manager reincarnates both lanes with the fixed code automatically.
 
+## Late-afternoon update (16:40)
+
+- robustness_pareto_decoys.json completed 15:53 (7/8 experiment lanes done; only ablation remains, running fixed code, ETA ~17:45 based on measured iteration rate of the doomed incarnation reaching position 156/205 in 95 min).
+- hybrid completed post-fix in ~10 min, control_population_skips=2 (9CF0/9J89; 4JVH/5ELR never yield tasks at all - consistent decomposition).
+- lane_manager restarted to zero the retry counters (hybrid had reached 25/30 on the deterministic crash); adoption logic verified safe - no double-launch of big lanes, outputs adopted as DONE.
+- Merge preflight extended: frac10/frac25/frac50 all EXACT-MATCH the 1206-key reference population, recipe/split/sha verified. Only frac100 and blind parts outstanding.
+- blind epoch 1 completed in 84 min (faster than frac100's 103 min - less contention now); completion ETA ~23:00.
+- Robustness science preview: PRMPNN noise-robustness gap widens with sigma (sigma=0.3: 33.9 vs NA-MPNN 23.7); charge-swap decoy win rate 87.2% vs prior 71.5%.
+- Disk tight but stable at 16G free (cache throttle floor active); frac100 exit at ~20:00 reclaims 34G.
+- Pullback reliability: full-tar streams kept dying on proxy instability; switched to delta-pulls of new artifacts only (873KB vs 4.5MB) - all five afternoon artifacts verified locally and committed.
+
 ## Honest limitations of this delivery
 
 - The full pipeline did **not** fit within one night on a single 2080 Ti at protocol fidelity. What is delivered at waking time is the state described in FINAL_STATE.json with timestamps; any experiment still running is marked as such, never as complete.
