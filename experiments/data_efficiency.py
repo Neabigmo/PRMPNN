@@ -105,7 +105,10 @@ def train_subset_official_recipe(frac: float, sub_ids: list[str], cfg: dict, roo
     grad_clips = (float(cfg["protein"].get("gradient_clip", 1.4)), float(cfg["rna"].get("gradient_clip", 1.0)))
     model = PRMPNN(sub_lib, opts).to(device)
 
-    budget_gib = max(4, round(20 * len(sub_ids) / 1641))
+    # Cache budget is a pure memoization parameter (encoding is deterministic in
+    # the inputs) — it trades RAM for wall-clock, never training math. The 10 GiB
+    # cap lets two full-data lanes coexist inside the 45 GiB container limit.
+    budget_gib = max(4, min(10, round(20 * len(sub_ids) / 1641)))
     static = StaticInputs(contexts, device, budget_gib=budget_gib)
     calibrate(model, priors, root, sub_ids, device, static,
               field_transform=scrub_partner_fields if partner_blind else None)
